@@ -1,0 +1,18 @@
+{
+  "version": "1.4.10",
+  "validationDate": "2026-12-02",
+  "releaseArchiveMembersCompared": 95,
+  "membersIdenticalByteForByte": 83,
+  "releaseArchiveSHA256": "0d0b4ce19f0cc89b8c8644a2fe02ac2a8544382978a0a597ca17bd8fdac31512",
+  "mainAndCompatibilityPluginsSHA256": {
+    "Optional/Ysmir - Immersive Illusion Spells Patch.esp": "6ea9521e670af6e219635a1ae54b6ddf1414fbcc3e526433e7cebf1d105de9d3",
+    "Plugins/Skyrim/Ysmir - Shout System Overhaul.esp": "e1c76da7a0f24561e659d24b15397517bc03e1d590cbd0ce1e40526e80f66369",
+    "Plugins/USSEP/Ysmir - Shout System Overhaul.esp": "57b23bba3196c45d0c101f4fd1fae7e15f4fd0d974e03699df6c1aea5c5a88af"
+  },
+  "papyrusScriptsWithIdenticalDecompilation": 12,
+  "papyrusScriptsWithIdenticalDisassemblyExcludingTwoTimestamps": 12,
+  "mainOfflineAssertions": 422,
+  "compatibilityPatchOfflineChecks": 56,
+  "vortexInstallerScenarios": 33,
+  "inGameTestDuringSourceRebuild": false
+}

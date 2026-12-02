@@ -1,5 +1,85 @@
 # Changelog
 
+## 1.4.10 — 2026-11-29
+
+- Removed the 99 Magic Resistance and 500 armor that Ice Form and Dragonborn Frost granted to frozen targets. Follow-up damage uses the target's usual defenses.
+
+## 1.4.9 — 2026-11-29
+
+- Fire Breath and Frost Breath now leave 30-second fire or frost walls at their original hazard impacts. The dedicated wall damage effects carry MagicShout and scale with unspent dragon souls.
+
+## 1.4.8 — 2026-11-27
+
+- Restored Skyrim's release thunder for Clear Skies and Marked for Death at all three ranks. Marked for Death plays the thunder once through its Health damage effect.
+
+## 1.4.7 — 2026-11-27
+
+- Storm Call uses a dedicated mesh that improves the visibility of the descending bolt when looking straight at the target. It uses Skyrim's original impact.
+
+## 1.4.6 — 2026-11-27
+
+- Removed the console batch for learning every Word of Power. Word walls still teach and unlock words.
+- Throw Voice uses Skyrim's impact wave and distraction voice at all three ranks. The Immersive Illusion Spells option retains its radial blindness, target conditions and soul scaling on the second and third words.
+- Each of the three Nord heroes now shares level-150 stats and their eleven Forceful Tongue perks across Sovngarde, the Elder Scroll vision and Call of Valor. The English installer automatically forwards USSEP's Sovngarde hero fixes when USSEP is active.
+
+## 1.4.5 — 2026-11-26
+
+- Rebuilt the ten player shout voice sets from the original English performances. Second- and third-word release lines add echo at the original pitch. Single-word lines and openings use the original recordings.
+- Restored the vanilla burst for both Storm Call release layers at all three ranks.
+- On load, Ysmir also clears previously learned boss shouts listed by the optional Truth in Legends patch in the patch center.
+- The combined playtest package includes Immersive Illusion Spells compatibility and the 81-word batch. Fragments of Akatosh 1.0.2 incorporates its own word fix.
+
+## 1.4.4 — 2026-11-26
+
+- Whirlwind Sprint applies a one-second, nine-foot cloak on each original dash. Hostile targets receive Shield Charge's force-10 push through the same projectile-free delivery used by Karstaag. The previous path tracker and per-target polling have been removed.
+- Integrated the three shared Community Shaders shout menu models. Throw Voice uses the corrected front wave with its original striped material. The Immersive Illusion Spells patch 1.2.1 selects this model while retaining its second- and third-word blindness.
+
+## 1.4.3 — 2026-11-26
+
+- Storm Call uses Skyrim's emitter positions, lightning projectile and impact, with 600 acquisition. Its private copy of the damage effect adds the MagicShout keyword.
+- Integrates Kotoy's 300-damage Overpowered Soul Tear records, including the cone, death listener, native reanimation and +100 perk. Projectile, impact and reanimation visuals come from Dawnguard.
+- Whirlwind Sprint samples the end of the native dash after the voice animation stops and gives nearby enemies time to consume the final path segment.
+
+## 1.4.2 — 2026-11-26
+
+- Gives the player 100 additional commanded-actor slots when Dawnguard's Soul Tear spell raises a corpse.
+- Whirlwind Sprint tracks positions from shout wind-up through the native dash. Contact with each hostile actor uses the caster's recorded path and the two actors' dimensions.
+- Storm Call's original impact sound explosion now also displays a world-aligned bolt at the strike point. Each rank uses its existing damage event.
+
+## 1.4.1 — 2026-11-26
+
+- Restores official armor stacking for Marked for Death and the original stagger and target eligibility for Dismay. Player fear also reaches hostile members of the previously excluded species.
+- Uses the vanilla exterior and interior ranges for both Aura Whisper colors. Summoned Heroes of Sovngarde inherit level 150 from their private templates and carry their own FT perks once.
+- Applies Whirlwind Sprint’s one-second collision cloak directly alongside each native dash. Drops six identical Skyrim overrides.
+
+## 1.4.0 — 2026-11-26
+
+- Rebuilds player shouts from the winning official spells. Applies the fourteen selected enhancements, keeps the original DLC death and resurrection chain, and restores native Throw Voice placement.
+- Retains the five-second baseline, word-wall unlocks, soul scaling and 1.3.3 audiovisual assets. Scales Durnehviir through its original game-time timer and Battle Fury on the actual recipient.
+- Ports the temporary player clock from Slow Time Edit, keeps the original lightning damage ratio, and restores Dragon Aspect’s native defenses alongside its level-100 combat summon.
+- Updates the Immersive Illusion Spells patch to 1.2.0. Only its three-word shout record needs an override.
+
+## 1.3.3 — 2026-11-25
+
+- Restores Dawnguard's lethal hit sequence, Health-based death listener, ash-effect link and secondary reanimation spell for Soul Tear. Keeps projectile penetration and the additional commanded-actor allowance.
+- Expands the bounds of Storm Call's private lightning beam and mesh. Slow Time applies its player-speed perk before casting the world effect. Dragon Aspect keeps its 20% recovery reduction at every soul count.
+- Gives every Throw Voice rank a visible aimed missile and the original impact and noise marker. Whirlwind Sprint knocks hostile actors away with a fixed force of 10.
+- Adds an optional Fragments of Akatosh patch for dragon shouts sharing player words and updates the Immersive Illusion Spells patch to carry its blindness on the new projectile.
+
+## 1.3.2 — 2026-11-25
+
+- Fire Breath displays Skyrim's original inventory model. Its shout and all three ranks use the game's `MAGINVShoutFire` static. The Forceful Tongue mesh has been removed from the package.
+
+## 1.3.1 — 2026-11-25
+
+- Unrelenting Force uses Skyrim's original release recordings for one, two and three words and its original flying push wave. Clear Skies and Storm Call retain their Storm Voice thunder. The Thundering Shouts player recordings carry the same echoes as 1.3.0.
+
+## 1.3.0 — 2026-11-25
+
+- Restores the release cues on all three ranks of Clear Skies and Elemental Fury and on the Battle Fury weapon enchantment.
+- Loads Thundering Shouts player dialogue from Ysmir's own voice archive. Fire Breath uses the original release, flight and cast-loop recordings. Frost Breath uses Airgetlam for its release and the original flight recording.
+- The other 25 player shouts use Storm Voice release effects. Dragon Aspect uses its three dedicated recordings, Animal Allegiance gains its named release, and Cyclone draws from three Storm Voice whirlwind takes. All sound bindings are native. The runtime retains four official masters and twelve scripts.
+
 ## 1.2.5 — 2026-11-16
 
 - Removes all five Miraak-specific shout cooldown overrides, restoring inheritance from the official game records. Player and Nord hero five-second recovery remains intact.

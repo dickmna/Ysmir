@@ -15,6 +15,10 @@
     "file": "dlc1magicsoulrendscript.pex",
     "sha256": "013729afaa437b9cefd0773b0f054f8d56c1a9172d2063177e8726684700f33f"
   },
+  "dlc2attachashpileondeath25": {
+    "file": "dlc2attachashpileondeath25.pex",
+    "sha256": "a5ddcb903b5ea460b1215d6b787d29c95dd211fdd2f5e544410451fe797571f9"
+  },
   "dlc2cycloneeffectscript": {
     "file": "dlc2cycloneeffectscript.pex",
     "sha256": "bcac7a18289a5603abda3543fe0eab3d8bfa8b301e50df66dee7a3a5de4383fe"
@@ -22,6 +26,10 @@
   "dlc2dbancientdragonbornscript": {
     "file": "dlc2dbancientdragonbornscript.pex",
     "sha256": "45c797735961e2a657fc34c2c69c3b7fb9d751457e817d9ab3d4d8bb885975ce"
+  },
+  "dlc2dbsummonancientscript": {
+    "file": "dlc2dbsummonancientscript.pex",
+    "sha256": "b4beb8a19256455712bb43cc31ed438821e6d68f7766036f5c7a4e2e876e3c84"
   },
   "dlc2dragonbornaspectartscript": {
     "file": "dlc2dragonbornaspectartscript.pex",
@@ -34,6 +42,10 @@
   "dlc2tamedragoneffectscript": {
     "file": "dlc2tamedragoneffectscript.pex",
     "sha256": "fe10dccd1c32cde33f70df243cc56e6f63760058dbda9755f7e146df96b78c00"
+  },
+  "dlc2voicebattlefuryscript": {
+    "file": "dlc2voicebattlefuryscript.pex",
+    "sha256": "e7bf6738240010b3fa0731815c9609ddd7df784f2678884e6f8d07e9d8f119cc"
   },
   "dlc2voicebendwilleffectscript": {
     "file": "dlc2voicebendwilleffectscript.pex",
@@ -55,6 +67,10 @@
     "file": "magiceffectshadersonendscript.pex",
     "sha256": "d8adf71420f9e66242dafd3973c01ccd6e2b830070b02693df06ecaaaae0d3db"
   },
+  "magicimodbeginloopend": {
+    "file": "magicimodbeginloopend.pex",
+    "sha256": "826578a3aac32d3e8ae58c46c16c14ff57289083c3be692280fd3a1e15af1e5c"
+  },
   "magicimodscript": {
     "file": "magicimodscript.pex",
     "sha256": "a898bdf810cf256de0a0990be1f441228c2525e574b36f50bb5602c70bf75df2"
@@ -62,6 +78,10 @@
   "magicplaceexplosionscript": {
     "file": "magicplaceexplosionscript.pex",
     "sha256": "388d9b1e3281e9f2cfabe05a3443e89c54c02ffc6f01f860220e440cd8cdf844"
+  },
+  "magicplayeffectshaderonhitscript": {
+    "file": "magicplayeffectshaderonhitscript.pex",
+    "sha256": "4bea54aa2629bc082c2b378dc84bd35df33cfa53d3b4fdb7473ca31e1d2c9626"
   },
   "magicprojectilestormscript": {
     "file": "magicprojectilestormscript.pex",

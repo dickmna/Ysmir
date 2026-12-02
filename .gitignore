@@ -15,9 +15,11 @@ __pycache__/
 *.dll
 *.exe
 inputs/strings/
+inputs/quest-interface/
 inputs/ft/
 inputs/elemental/
 inputs/sprint/
+package/sound/
 verify-decompiled/
 dist/
 baselines/

@@ -33,9 +33,20 @@ sealed partial class YsmirBuild
         mod.Remove(new[]{K("Skyrim",0x2C593),K("Skyrim",0x2C594)});
         var active=new Keyword(NewKey(),SkyrimRelease.SkyrimSE){EditorID="YSMR_ElementalFuryActive"};mod.Keywords.Add(active);
         for(int tier=0;tier<3;tier++) {
-            var voice=mod.Spells[K("Skyrim",new uint[]{0x2C595,0x9CD4E,0x9CD4F}[tier])];
-            voice.Name=Txt("Elemental Fury");
-            var e=mod.MagicEffects[voice.Effects[0].BaseEffect.FormKey];
+            var key=K("Skyrim",new uint[]{0x2C595,0x9CD4E,0x9CD4F}[tier]);
+            var carrier=mod.Spells[key].Effects[0].BaseEffect.FormKey;
+            var display=mod.Spells[key].MenuDisplayObject.FormKey;
+            var voice=(Spell)Copy(official[key],key);
+            voice.MenuDisplayObject.SetTo(display);
+            voice.Effects[0].BaseEffect.SetTo(carrier);
+            var e=mod.MagicEffects[carrier];
+            if(carrier==K("Skyrim",0x2C56F)) {
+                // Haknir's combat buff also uses this original weapon-enchantment effect.
+                e=(MagicEffect)Copy(e,NewKey());
+                e.EditorID="YSMR_Elemental_VoiceElementalFury1";
+                voice.Effects[0].BaseEffect.SetTo(e.FormKey);
+                mod.Remove(new[]{carrier});
+            }
             // Recasting any rank replaces the previous rank through native
             // keyword dispelling; no stacked speed bonuses or extra script.
             e.Keywords=new(){new FormLink<IKeywordGetter>(active.FormKey)};
@@ -61,60 +72,157 @@ sealed partial class YsmirBuild
         }
     }
     void Sprint() {
-        // Reuse the reference's hostile-only cloak. Zero additional damage.
-        var effect=(MagicEffect)Copy(sprint.MagicEffects[K(WS,0x800)],NewKey());effect.EditorID="YSMR_SprintStagger";
-        var hit=Spell("YSMR_SprintStaggerSpell",TargetType.Aimed);hit.CastType=CastType.Concentration;
-        hit.Effects.Add(Eff(effect.FormKey,1,0,1));
-        var cloak=(MagicEffect)Copy(sprint.MagicEffects[K(WS,0x802)],NewKey());cloak.EditorID="YSMR_SprintCollision";
-        cloak.Archetype=new MagicEffectCloakArchetype{Association=new FormLink<ISpellGetter>(hit.FormKey)};
+        // Karstaag's cloak delivers a projectile-free push to each hostile actor.
+        // Its boss-state and blocking conditions belong to that encounter.
+        var nativePush=Orig<IMagicEffectGetter>("Dragonborn",0x29EC9);
+        var push=Effect("YSMR_SprintStagger",nativePush.Archetype.Type,nativePush.TargetType);
+        push.CastType=nativePush.CastType;
+        push.Flags|=MagicEffect.Flag.Hostile|MagicEffect.Flag.NoMagnitude;
+        push.Conditions.Add(nativePush.Conditions.Single(c=>c.Data is IIsHostileToActorConditionDataGetter).DeepCopy());
+        push.VirtualMachineAdapter=Orig<IMagicEffectGetter>("Skyrim",0x10CAAD).VirtualMachineAdapter!.DeepCopy();
+
+        // The concentration variant of Whirlwind Cloak has no random roll.
+        var contact=(Spell)Copy(Orig<ISpellGetter>("Dragonborn",0x17734),NewKey());
+        contact.EditorID="YSMR_SprintStaggerSpell";
+        var hit=contact.Effects.Single();
+        hit.BaseEffect.SetTo(push.FormKey);
+        hit.Data!.Magnitude=0;
+
+        var cloak=(MagicEffect)Copy(sprint.MagicEffects[K(WS,0x802)],NewKey());
+        cloak.EditorID="YSMR_SprintCollision";
+        ((MagicEffectCloakArchetype)cloak.Archetype).Association.SetTo(contact.FormKey);
         cloak.Flags &= ~(MagicEffect.Flag.PowerAffectsMagnitude|MagicEffect.Flag.PowerAffectsDuration);
-        var collision=Spell("YSMR_SprintCollisionSpell");collision.Effects.Add(Eff(cloak.FormKey,9,0,1));
-        fixedMagnitude.Add(collision.FormKey);fixedDuration.Add(collision.FormKey);
-        // Keep geometry in a separate native helper cast, so the movement buff
-        // can grow in duration without growing the collision radius or lifetime.
-        for(int i=0;i<3;i++) {
-            var voice=mod.Spells[K("Skyrim",new uint[]{0x2F7BE,0x2F7BF,0x2F7C0}[i])];
+        foreach(var voice in Words("Skyrim",0x2F7BA)) {
             fixedMagnitude.Add(voice.FormKey);
-            var movement=mod.MagicEffects[voice.Effects.Last().BaseEffect.FormKey];
-            Prop(Script(movement,"magicCastAnotherSpellScript"),"CastSpellName",collision.FormKey);
+            fixedDuration.Add(voice.FormKey);
+            voice.Effects.Add(Eff(cloak.FormKey,9,0,1));
         }
     }
     void SoulTear() {
-        // A private native Cone retains the original visual, speed, range and
-        // zero spread, but survives actor collisions. Do not change the shared
-        // projectile, which Dawnguard quest effects also use.
-        var projectile=(Projectile)Copy(Orig<IProjectileGetter>("Dawnguard",0x7CBB),NewKey());
-        projectile.EditorID="YSMR_SoulTearPiercing";projectile.Type=Projectile.TypeEnum.Cone;
-        foreach(var id in new uint[]{0x7CB5,0x15714,0x1AA33,0x7CB3})
-            mod.MagicEffects[K("Dawnguard",id)].Projectile.SetTo(projectile.FormKey);
-        // Keep each rank's complete payload and original death/reanimation script.
-        foreach(var id in new uint[]{0x15716,0x15715,0x38BD})magnitudeExtras.Add(K("Dawnguard",id));
-        // FT's first two ranks gain functional damage; third rank retains vanilla 300.
-        var three=mod.Spells[K("Dawnguard",0x38BD)];
-        three.Effects.Single(e=>e.BaseEffect.FormKey==K("Dawnguard",0x1AA33)).Data!.Magnitude=300;
+        // Kotoy's 300-damage ESP is a build input. Remap every private link, including
+        // the death listener's SpellRef and the reanimation effect's command-limit perk.
+        var names=new Dictionary<uint,string>{
+            [0xAA01]="YSMR_SoulTearPiercing", [0xFB02]="YSMR_SoulTearCommandLimit",
+            [0xFB03]="YSMR_SoulTearReanimate", [0xFB04]="YSMR_SoulTearReanimateSpell"
+        };
+        var keys=names.Keys.ToDictionary(id=>new FormKey(soulTear.ModKey,id), id=>NewKey());
+        foreach(var source in soulTear.EnumerateMajorRecords()) {
+            var key=source.FormKey;
+            bool local=keys.TryGetValue(key,out var newKey);
+            var record=Copy(source,local?newKey:key);
+            if(local)record.EditorID=names[key.ID];
+            record.RemapLinks(keys);
+            if(record is Projectile missile) {
+                var vanilla=Orig<IProjectileGetter>("Dawnguard",0x7CBB);
+                missile.Model=vanilla.Model!.DeepCopy();
+                missile.MuzzleFlashDuration=vanilla.MuzzleFlashDuration;
+                missile.FadeDuration=vanilla.FadeDuration;
+            } else if(record is MagicEffect effect) {
+                var vanilla=Orig<IMagicEffectGetter>("Dawnguard",local?0x7CB4:key.ID);
+                effect.Name=vanilla.Name?.DeepCopy();
+                effect.Description=vanilla.Description?.DeepCopy();
+                effect.HitEffectArt.SetTo(vanilla.HitEffectArt.FormKey);
+                effect.ImpactData.SetTo(vanilla.ImpactData.FormKey);
+                effect.ImageSpaceModifier.SetTo(vanilla.ImageSpaceModifier.FormKey);
+                if(!vanilla.MenuDisplayObject.IsNull)effect.MenuDisplayObject.SetTo(vanilla.MenuDisplayObject.FormKey);
+                if(local) {
+                    effect.Sounds=new();
+                    foreach(var sound in vanilla.Sounds!)effect.Sounds.Add(sound.DeepCopy());
+                }
+            } else if(record is Spell spell) {
+                var vanilla=Orig<ISpellGetter>("Dawnguard",local?0x7CBA:key.ID);
+                spell.Name=vanilla.Name?.DeepCopy();
+                spell.Description=vanilla.Description.DeepCopy();
+                var menu=!local && ft.Spells.TryGetValue(key,out var visual) && !visual.MenuDisplayObject.IsNull
+                    ? M(visual.MenuDisplayObject.FormKey) : vanilla.MenuDisplayObject.FormKey;
+                spell.MenuDisplayObject.SetTo(menu);
+            }
+        }
+        magnitudeExtras.Add(keys[new FormKey(soulTear.ModKey,0xFB04)]);
+    }
+    void DragonAspectRecovery() {
+        // Isolate the head's 20% recovery modifier from the rank's scalable armor and damage.
+        var spell=mod.Spells[K("Dragonborn",0x1DF99)];
+        var entry=spell.Effects.Single(e=>e.BaseEffect.FormKey==K("Dragonborn",0x1DF9A));
+        var recovery=Spell("YSMR_DragonAspectRecovery");
+        recovery.Effects.Add(entry.DeepCopy());
+        fixedMagnitude.Add(recovery.FormKey);
+        magnitudeExtras.Add(recovery.FormKey);
+        var relay=Effect("YSMR_DragonAspectRecoveryCast",MagicEffectArchetype.TypeEnum.Script);
+        relay.Flags |= MagicEffect.Flag.NoMagnitude|MagicEffect.Flag.NoDuration;
+        Prop(Script(relay,"magicCastAnotherSpellScript"),"CastSpellName",recovery.FormKey);
+        spell.Effects[spell.Effects.IndexOf(entry)]=Eff(relay.FormKey);
+    }
+    void SlowTime() {
+        var source=EditEffect(K("Skyrim",0x48ACD));
+        var world=(MagicEffect)Copy(source,NewKey());
+        world.EditorID="YSMR_SlowTimeWorld";
+        world.Sounds?.Clear(); // A single release is already bound to each outer effect.
+        var innerKeys=new List<FormKey>();
+        var immunity=new Perk(NewKey(),SkyrimRelease.SkyrimSE){EditorID="YSMR_SlowTimePlayerClock",NumRanks=1};
+        mod.Perks.Add(immunity);
+        // Slow Time Edit grants the perk before the nested Voice cast. Skyrim queries this
+        // entry point without a reliable magic-item argument, including on the first frame.
+        immunity.Effects.Add(new PerkEntryPointModifyValue{
+            EntryPoint=APerkEntryPointEffect.EntryType.ModPlayerMagicSlowdown,PerkConditionTabCount=2,
+            Modification=PerkEntryPointModifyValue.ModificationType.Set,Value=1});
+        int rank=0;
+        foreach(var voice in Words("Skyrim",0x48AC9)) {
+            var original=voice.Effects.Single();
+            var inner=Spell("YSMR_SlowTimeWorldSpell"+(++rank));
+            inner.Type=SpellType.Voice;
+            inner.Flags=(SpellDataFlag)1; // Manual cost, as in Slow Time Edit.
+            inner.Effects.Add(original.DeepCopy());
+            inner.Effects[0].BaseEffect.SetTo(world.FormKey);
+            innerKeys.Add(inner.FormKey);
+            fixedMagnitude.Add(inner.FormKey);
+            magnitudeExtras.Add(inner.FormKey);
+            var relay=Effect("YSMR_SlowTimeCast"+rank,MagicEffectArchetype.TypeEnum.Script);
+            relay.Name=source.Name?.DeepCopy();
+            relay.Description=Txt("Slows the world for <dur> seconds while you move at normal speed.");
+            relay.MenuDisplayObject.SetTo(M(ft.MagicEffects[source.FormKey].MenuDisplayObject.FormKey));
+            relay.Flags=(MagicEffect.Flag)0x28C00; // Original reference flags, HasPerk evaluated at start.
+            relay.PerkToApply.SetTo(immunity.FormKey);
+            var alreadyActive=new HasPerkConditionData();alreadyActive.Perk.Link.SetTo(immunity.FormKey);
+            relay.Conditions.Add(Cond(alreadyActive,0));
+            var cast=Script(relay,"magicCastAnotherSpellScript");
+            cast.Properties.Add(new ScriptBoolProperty{Name="AimAtTargets",Flags=ScriptProperty.Flag.Edited,Data=false});
+            Prop(cast,"CastSpellName",inner.FormKey);
+            voice.Effects[0]=Eff(relay.FormKey,0,0,(uint)original.Data!.Duration);
+        }
+        // Dragon Aspect explicitly enumerates the three outer voice spells. Give the world
+        // effect the same duration so that its clock and the temporary player perk expire together.
+        var head=mod.Perks[K("Dragonborn",0x1DF9B)];
+        var tab=head.Effects.OfType<PerkEntryPointModifyValue>()
+            .Where(p=>p.EntryPoint==APerkEntryPointEffect.EntryType.ModSpellDuration)
+            .SelectMany(p=>p.Conditions).Single(t=>t.Conditions.Any(c=>c.Data is GetIsIDConditionData id &&
+                id.Object.Link.FormKey==K("Skyrim",0x48AD0)));
+        tab.Conditions.Last().Flags |= Condition.Flag.OR;
+        for(int i=0;i<innerKeys.Count;i++)tab.Conditions.Add(Cond(Is(innerKeys[i]),or:i<innerKeys.Count-1));
     }
     static ConditionFloat Cond(ConditionData data,float compare=1,CompareOperator op=CompareOperator.EqualTo,bool or=false) =>
         new(){Data=data,ComparisonValue=compare,CompareOperator=op,Flags=or?Condition.Flag.OR:0};
     static GetIsIDConditionData Is(FormKey key) {var d=new GetIsIDConditionData();d.Object.Link.SetTo(key);return d;}
     static IsInListConditionData In(FormKey key) {var d=new IsInListConditionData();d.FormList.Link.SetTo(key);return d;}
+    const string StormBeamModel = @"ysmir\storm\lightning.nif";
+
     void Storm() {
-        var effects=new HashSet<FormKey>();
-        var shout=mod.Shouts[K("Skyrim",0x7097D)];
-        foreach(var word in shout.WordsOfPower) {
-            var s=mod.Spells[word.Spell.FormKey];
-            foreach(var e in s.Effects){effects.Add(e.BaseEffect.FormKey);if(e.Data!.Area>0)e.Data.Area=600;}
-        }
-        foreach(var key in effects) {
-            var e=mod.MagicEffects.TryGetValue(key,out var v)?v:(MagicEffect)Copy(Res(key),key);
-            if(new uint[]{0xE3F0A,0xE3F09,0xD5E81}.Contains(key.ID))e.Description=Txt("Summons a lightning storm for <dur> seconds. Its bolts damage Health and Magicka.");
-        }
-        // Keep the game's original emitter and FT's configuration. The private
-        // damage copy receives MagicShout in KeywordsAndCleanup, allowing the
-        // original Companion's Insight perk to handle its own protection rules.
-        Copy(Orig<IMagicEffectGetter>("Skyrim",0xE4CB6),K("Skyrim",0xE4CB6));
-        foreach(var name in new[]{"StormCallLightningBolt01","StormCallLightningBolt02","StormCallLightningBolt03"}) {
-            var original=official.Values.OfType<ISpellGetter>().Single(s=>s.EditorID==name);
-            Copy(original,original.FormKey);magnitudeExtras.Add(original.FormKey);
+        foreach(var voice in Words("Skyrim",0x7097D))
+            voice.Effects[0].Data!.Area=600;
+        // The staff of Jyrik Gauldurson also uses the stock projectile.
+        var beam=(Projectile)Copy(Orig<IProjectileGetter>("Skyrim",0xE4CB5),NewKey());
+        beam.EditorID="YSMR_StormLightningProjectile";
+        beam.Model!.File=StormBeamModel;
+        var damage=(MagicEffect)Copy(Orig<IMagicEffectGetter>("Skyrim",0xE4CB6),NewKey());
+        damage.EditorID="YSMR_Shout_ShockDamageBoltStormAimed";
+        damage.Projectile.SetTo(beam.FormKey);
+        damage.Keywords??=new();
+        if(!damage.Keywords.Any(x=>x.FormKey==K("Skyrim",0x46B99)))
+            damage.Keywords.Add(new FormLink<IKeywordGetter>(K("Skyrim",0x46B99)));
+        foreach(var id in new uint[]{0xE4CB7,0xE98A2,0xE98A3}) {
+            var spell=EditSpell(K("Skyrim",id));
+            spell.Effects.Single().BaseEffect.SetTo(damage.FormKey);
+            magnitudeExtras.Add(spell.FormKey);
         }
     }
     FormList List(string name,IEnumerable<FormKey> items) {
@@ -128,21 +236,14 @@ sealed partial class YsmirBuild
         fixedMagnitude.AddRange(slowIDs);
         var magnitudeExceptions=List("YSMR_FixedMagnitudeSpells",fixedMagnitude.Distinct());
         var durationExceptions=List("YSMR_FixedDurationSpells",fixedDuration.Distinct());
-        // HasKeyword on the magic-item tab is the same native pattern used by
-        // BCE's Empowered Voice. No allowlist and no third-party form references.
+        var voices=mod.Shouts.SelectMany(sh=>sh.WordsOfPower.Select(w=>w.Spell.FormKey));
+        var soulSpells=List("YSMR_ShoutsFormListMagnitude",voices.Concat(magnitudeExtras).Distinct());
+        // A Voice spell can consist entirely of untagged vanilla effects. Match its identity
+        // on the Spell tab, plus the existing MagicShout route for spells from other authors.
         foreach(var (entry,exceptions) in new[]{(APerkEntryPointEffect.EntryType.ModSpellMagnitude,magnitudeExceptions),(APerkEntryPointEffect.EntryType.ModSpellDuration,durationExceptions)}) {
             var p=new PerkEntryPointModifyActorValue{EntryPoint=entry,PerkConditionTabCount=3,Priority=10,ActorValue=ActorValue.DragonSouls,Value=.025f,Modification=PerkEntryPointModifyActorValue.ModificationType.MultiplyOnePlusAVMult};
             var keyword=new HasKeywordConditionData();keyword.Keyword.Link.SetTo(K("Skyrim",0x46B99));
-            p.Conditions.Add(Tab(1,Cond(keyword),Cond(In(exceptions.FormKey),0)));perk.Effects.Add(p);
+            p.Conditions.Add(Tab(1,Cond(keyword,or:true),Cond(In(soulSpells.FormKey)),Cond(In(exceptions.FormKey),0)));perk.Effects.Add(p);
         }
-        var playerTime=new PerkEntryPointModifyValue{EntryPoint=APerkEntryPointEffect.EntryType.ModPlayerMagicSlowdown,PerkConditionTabCount=1,Priority=100,Modification=PerkEntryPointModifyValue.ModificationType.Set,Value=1};perk.Effects.Add(playerTime);
-        // The Ritual Stone's native pattern: add 100 only when evaluating the
-        // actual secondary reanimation spell, not the outer Voice spell.
-        var soulTearLimit=new PerkEntryPointModifyValue{EntryPoint=APerkEntryPointEffect.EntryType.ModCommandedActorLimit,PerkConditionTabCount=2,Priority=0,Modification=PerkEntryPointModifyValue.ModificationType.Add,Value=100};
-        soulTearLimit.Conditions.Add(Tab(1,Cond(Is(K("Dawnguard",0x7CBA)))));perk.Effects.Add(soulTearLimit);
-        mod.MagicEffects[K("Skyrim",0x48ACD)].Flags &= ~MagicEffect.Flag.PowerAffectsMagnitude;
-        // FT's fixed PushForce is a script parameter, not a spell magnitude.
-        foreach(var script in ((MagicEffect)Named("FT_VoiceUnrelentingForceEffect03")).VirtualMachineAdapter?.Scripts??[])
-            if(script.Name.Equals("VoicePushEffectScript",StringComparison.OrdinalIgnoreCase))script.Name="YSMR_VoicePush";
     }
 }

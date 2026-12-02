@@ -51,8 +51,8 @@
   },
   {
     "path": "meshes/ysmir/resources/maginvshoutthrowvoice.nif",
-    "bytes": 33108,
-    "sha256": "7141c98a3fab6fb2122af0e28d276b6a37e9d5a791f2a6e34b42a3cd767226ab"
+    "bytes": 33332,
+    "sha256": "f05c7a0539ed9064a430af0fb3b67e85a5b499bfef706757120532cc9a7a91bf"
   },
   {
     "path": "meshes/ysmir/resources/maginvshoutelementalfury.nif",
@@ -95,13 +95,28 @@
     "sha256": "2623e674494415bf48190e36ea6bf8274279494690984a3988dd0248ea7b2c4c"
   },
   {
-    "path": "meshes/ysmir/inventory/fire.nif",
-    "bytes": 33382,
-    "sha256": "bc5d6838c20529a90ad00fa8778e08bfe234e99845afaa20246c1dc00fcbe4a5"
-  },
-  {
     "path": "meshes/ysmir/inventory/bendwill.nif",
     "bytes": 33266,
     "sha256": "98a388ff89356cedb96c9528f13b36e364d11596304463f376ebad764172c663"
+  },
+  {
+    "path": "meshes/ysmir/inventory/maginvshoutselfwhite.nif",
+    "bytes": 33327,
+    "sha256": "ad217d37ca5e0346c48756cd201e15e2dc658c211caf1a66987703b1edce282d"
+  },
+  {
+    "path": "meshes/ysmir/inventory/maginvshoutpinkmagic.nif",
+    "bytes": 33396,
+    "sha256": "0c42cf2cf008e385130337448e1d0e0de55e5b435fb48cc039c82a10fb016a33"
+  },
+  {
+    "path": "meshes/ysmir/inventory/maginvshoutfrost.nif",
+    "bytes": 33405,
+    "sha256": "5edf69030883067821c6f2ee613a90a302b9d5de5ffc5e3c668a891f0df5e008"
+  },
+  {
+    "path": "meshes/ysmir/storm/lightning.nif",
+    "bytes": 2450,
+    "sha256": "62f83abedc12daf9e2e50a0d49f00aa2bd01d612bcc31145a95fa442d8929d26"
   }
 ]

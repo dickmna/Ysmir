@@ -1,0 +1,137 @@
+{
+  "Skyrim.esm:013E07": [
+    "YSMR_SFX_UnrelentingForceA",
+    "YSMR_SFX_UnrelentingForceB",
+    "YSMR_SFX_UnrelentingForceC"
+  ],
+  "Skyrim.esm:02395A": [
+    "Skyrim.esm:000F88",
+    "Skyrim.esm:000F89",
+    "Skyrim.esm:000F8A"
+  ],
+  "Skyrim.esm:02F7BA": [
+    "Skyrim.esm:03F3D7",
+    "Skyrim.esm:03F3D7",
+    "Skyrim.esm:03F3D7"
+  ],
+  "Skyrim.esm:032920": [
+    "Skyrim.esm:09CE58",
+    "Skyrim.esm:09CE58",
+    "Skyrim.esm:09CE58"
+  ],
+  "Skyrim.esm:032921": [
+    "Skyrim.esm:0A28C4",
+    "Skyrim.esm:0A28C4",
+    "Skyrim.esm:0A28C4"
+  ],
+  "Skyrim.esm:03CD34": [
+    "YSMR_SFX_UnrelentingForceC",
+    "YSMR_SFX_UnrelentingForceC",
+    "YSMR_SFX_UnrelentingForceC"
+  ],
+  "Skyrim.esm:03F9EA": [
+    "YSMR_SFX_FireBreathA",
+    "YSMR_SFX_FireBreathB",
+    "YSMR_SFX_FireBreathC"
+  ],
+  "Skyrim.esm:044250": [
+    "Skyrim.esm:07EA37",
+    "Skyrim.esm:07EA37",
+    "Skyrim.esm:07EA37"
+  ],
+  "Skyrim.esm:046B8C": [
+    "Skyrim.esm:03F3D7",
+    "Skyrim.esm:03F3D7",
+    "Skyrim.esm:03F3D7"
+  ],
+  "Skyrim.esm:048AC9": [
+    "Skyrim.esm:0ADE24",
+    "Skyrim.esm:0ADE24",
+    "Skyrim.esm:0ADE24"
+  ],
+  "Skyrim.esm:05196A": [
+    "Skyrim.esm:10100A",
+    "Skyrim.esm:10100A",
+    "Skyrim.esm:10100A"
+  ],
+  "Skyrim.esm:05D16B": [
+    "YSMR_SFX_FrostBreathA",
+    "YSMR_SFX_FrostBreathB",
+    "YSMR_SFX_FrostBreathC"
+  ],
+  "Skyrim.esm:05FC77": [
+    "Skyrim.esm:04CBB7",
+    "Skyrim.esm:04CBB7",
+    "Skyrim.esm:04CBB7"
+  ],
+  "Skyrim.esm:07097B": [
+    "Skyrim.esm:000F87",
+    "Skyrim.esm:000F87",
+    "Skyrim.esm:000F87"
+  ],
+  "Skyrim.esm:07097C": [
+    "YSMR_SFX_UnrelentingForceA",
+    "YSMR_SFX_UnrelentingForceA",
+    "YSMR_SFX_UnrelentingForceA"
+  ],
+  "Skyrim.esm:07097D": [
+    "YSMR_SFX_UnrelentingForceA",
+    "YSMR_SFX_UnrelentingForceB",
+    "YSMR_SFX_UnrelentingForceC"
+  ],
+  "Skyrim.esm:07097E": [
+    "Skyrim.esm:04CBB7",
+    "Skyrim.esm:04CBB7",
+    "Skyrim.esm:04CBB7"
+  ],
+  "Skyrim.esm:07097F": [
+    "Skyrim.esm:000F8B",
+    "Skyrim.esm:000F8B",
+    "Skyrim.esm:000F8B"
+  ],
+  "Skyrim.esm:070980": [
+    "Skyrim.esm:07F8EB",
+    "Skyrim.esm:07F8EB",
+    "Skyrim.esm:07F8EB"
+  ],
+  "Skyrim.esm:070981": [
+    "Skyrim.esm:051937",
+    "Skyrim.esm:051939",
+    "Skyrim.esm:05194B"
+  ],
+  "Dawnguard.esm:0030D2": [
+    "Skyrim.esm:03F3D7",
+    "Skyrim.esm:03F3D7",
+    "Skyrim.esm:10100A"
+  ],
+  "Dawnguard.esm:007CB6": [
+    "Dawnguard.esm:00D25D",
+    "Dawnguard.esm:00FCF8",
+    "Dawnguard.esm:00D25C"
+  ],
+  "Dawnguard.esm:008A62": [
+    "Dawnguard.esm:00D94C",
+    "Dawnguard.esm:00D94C",
+    "Dawnguard.esm:00D94E"
+  ],
+  "Dragonborn.esm:0179D8": [
+    "Skyrim.esm:0A0F53",
+    "Skyrim.esm:0A0F53",
+    "Skyrim.esm:07EA37"
+  ],
+  "Dragonborn.esm:01DF92": [
+    "YSMR_SFX_DragonAspectA",
+    "YSMR_SFX_DragonAspectB",
+    "YSMR_SFX_DragonAspectC"
+  ],
+  "Dragonborn.esm:0200C0": [
+    "YSMR_SFX_Cyclone",
+    "YSMR_SFX_Cyclone",
+    "YSMR_SFX_Cyclone"
+  ],
+  "Dragonborn.esm:02AD09": [
+    "Skyrim.esm:0A28C4",
+    "Skyrim.esm:0A28C4",
+    "Skyrim.esm:0A28C4"
+  ]
+}

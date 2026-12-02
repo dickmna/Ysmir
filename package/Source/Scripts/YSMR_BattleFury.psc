@@ -1,17 +1,12 @@
 ScriptName YSMR_BattleFury Extends ActiveMagicEffect
-
-;-- Variables ---------------------------------------
-
-;-- Properties --------------------------------------
 Spell Property DLC2VoiceElementalFury Auto
+Spell Property SoulScaledBuff Auto
 Actor Property PlayerRef Auto
 
-;-- Functions ---------------------------------------
-
-; Skipped compiler generated GetState
-
-; Skipped compiler generated GotoState
-
 Event OnEffectStart(Actor akTarget, Actor akCaster)
-  DLC2VoiceElementalFury.Cast(PlayerRef as ObjectReference, akTarget as ObjectReference)
+  If akCaster == PlayerRef && SoulScaledBuff && akCaster.GetActorValue("DragonSouls") > 0.0
+    SoulScaledBuff.Cast(akCaster, akTarget)
+  Else
+    DLC2VoiceElementalFury.Cast(akTarget, None)
+  EndIf
 EndEvent

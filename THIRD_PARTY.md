@@ -4,14 +4,21 @@
 
 | 来源 | 作者 / 本次输入 | 用途与公开范围 |
 | --- | --- | --- |
+| Unofficial Skyrim Special Edition Patch | Unofficial Patch Project Team，构建时读取本地 ESP | 安装器检测到 USSEP 已启用时，主文件转发它对松加德三英雄的修改，包括角色身上的交互脚本绑定。 |
+| [Slow Time Edit](https://www.nexusmods.com/skyrimspecialedition/mods/62686) | 1.0，本地下载的原 ESP | 参考限时天赋与二段原生施放的记录结构，保留 Ysmir 自己的三档数值。 |
+| [Community Shaders Shout Inventory Model Fix](https://www.nexusmods.com/skyrimspecialedition/mods/185443) | 本地 Mesh Replacer Test 2.0.0-test1，安装包署名 Codex | 构建时读取三个修复模型，并把投声原有条纹材质移植到修复后的白色模型。参考输入由构建者自行取得。 |
+| [Overpowered Soul Tear](https://www.nexusmods.com/skyrimspecialedition/mods/76327?tab=files) | Kotoy，1.0，Vanilla damage version | 构建时读取三词锥形命中、死亡监听、复生活动效果、名额天赋和低词级数值，再接回黎明守卫的视觉。原参考插件由构建者自行取得。 |
 | [Forceful Tongue — Shouts Overhaul](https://www.nexusmods.com/skyrimspecialedition/mods/36276) | Delta，3.0.9.1 | 龙吼结构、修正、冥想/黑书/召唤机制及菜单资源的基础。生成器在本地读取 ESP/BSA；仓库包含经改写的必要 Papyrus 逻辑，不附 ESP/BSA、模型或纹理。作者允许署名修改与使用资产，禁止销售；第三方资产仍保留其来源限制。 |
 | [Elemental Fury and Battle Fury Shout Overhaul and Compatibility](https://www.nexusmods.com/skyrimspecialedition/mods/93681) | Unstable / Unstable17，3.0，No Shaders 主插件 | 本地读取直接角色攻速与三系效果链；采用 Reduced Shaders 配置。Ysmir 的 HitFrame 事件脚本替代动画配置触发；不发布原插件、DAC/OAR 文件或动画。作者页面不允许直接跨站转载原文件。 |
 | [Whirlwind Sprint Redone](https://www.nexusmods.com/skyrimspecialedition/mods/49359) | Aleksi134，1.1，`WhirlwindSprintRedone version 2.esp` | 本地读取敌方碰撞斗篷与踉跄记录。作者页面限制转载、修改与资产使用，故 GitHub 不包含该输入或含有其记录的完整运行包。 |
 | [词墙直接解锁的参考模组](https://www.nexusmods.com/skyrimspecialedition/mods/46794) | Nexus mod 46794 | 功能参考；在四个原生词墙脚本的 TeachWord 后加入 UnlockWord。没有捆绑该模组的下载文件。 |
-| Skyrim / Dawnguard / Dragonborn | Bethesda Game Studios | 原生记录、脚本、Papyrus 接口和视觉依赖。词墙覆盖及部分短桥接脚本来源于游戏逻辑；不将这些来源重新许可为 Ysmir 原创。 |
+| [Thundering Shouts](https://www.nexusmods.com/skyrimspecialedition/mods/14352?tab=description) | greentea101，SSE 版由 aleksi134 上传，1.1 主文件 | 提供玩家龙吼的文件范围、BSA 目录布局和回声参考。1.4.5 的录音及口型来自 Bethesda 官方英语语音包。 |
+| [Airgetlam – Shouts SFX](https://www.nexusmods.com/skyrimspecialedition/mods/90696?tab=description) | Satafinix，1.0 | 本地构建使用寒霜吐息三级释放音。 |
+| [Storm Voice – Shout SFX Skypatched](https://www.nexusmods.com/skyrimspecialedition/mods/156285) | pentapox，0.7，部分音频来自 Monument Studios | 本地构建使用 35 个音效和龙魂觉醒的三个混音设置。作者要求资产使用及重新上传事先取得许可。 |
+| Skyrim / Dawnguard / Dragonborn | Bethesda Game Studios | 原生记录、脚本、Papyrus 接口和视觉依赖。风暴召唤专属主电弧由官方模型 LightningBolt03 派生。灵魂剥离的弹道、命中与复生使用黎明守卫的视觉。词墙覆盖及部分短桥接脚本来源于游戏逻辑。 |
 | [Mutagen](https://github.com/Mutagen-Modding/Mutagen) | Noggog，0.53.1，GPL-3.0-only | 仅用于构建；通过 NuGet 获取。数据构建器以相同许可证提供，不捆绑其二进制。 |
 
-权限页面核对日期：2026-11-15。页面可能变化，应遵守各来源的实际条款。Ysmir 不代表拥有这些第三方资产的再许可权。
+原有来源的权限页面于 2026-11-15 核对，三项音频来源于 2026-11-25 核对。音频由构建者在本地提供，仓库仅保存构建逻辑和校验指纹。公开分发含音频的成品须另行确认各来源授权。
 
 ## 许可证范围
 

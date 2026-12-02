@@ -1,24 +1,105 @@
-"""Package the verified local output; reference assets are not redistributed by GitHub."""
+"""Build the English Ysmir installer from the verified main mod and Throw Voice patch."""
+import argparse
+import hashlib
+import json
 from pathlib import Path
-import hashlib, json, zipfile
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-root=Path(__file__).resolve().parent
-pkg=root/'package'
-report=json.loads((root/'reports/verification.json').read_text(encoding='utf-8'))
-assert report['status']=='PASS'
-plugin=pkg/'Ysmir - Shout System Overhaul.esp'
-assert hashlib.sha256(plugin.read_bytes()).hexdigest()==report['pluginSHA256']
-assets=json.loads((root/'reports/assets.json').read_text(encoding='utf-8'))
-files=[plugin,*sorted((pkg/'Scripts').glob('*.pex')),*sorted((pkg/'SEQ').glob('*.seq')),pkg/'Ysmir - 说明.txt']
-files.extend(pkg/a['path'] for a in assets)
-assert len(files)==36 and sum(p.suffix=='.pex' for p in files)==12
-for a in assets:
-    assert hashlib.sha256((pkg/a['path']).read_bytes()).hexdigest()==a['sha256']
-out=root/'dist';out.mkdir(exist_ok=True)
-archive=out/'Ysmir - Shout System Overhaul v1.2.5.zip'
-with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-    for p in files:z.write(p,p.relative_to(pkg).as_posix())
-with zipfile.ZipFile(archive) as z:
-    assert z.testzip() is None
-print(archive)
-print('SHA256:',hashlib.sha256(archive.read_bytes()).hexdigest())
+ROOT = Path(__file__).resolve().parent
+PACKAGE = ROOT / "package"
+INSTALLER = ROOT / "installer"
+DIST = ROOT / "dist"
+MAIN = "Ysmir - Shout System Overhaul.esp"
+PATCH = "Ysmir - Immersive Illusion Spells Patch.esp"
+CHINESE_README = "Ysmir - 说明.txt"
+VERSION = "1.4.10"
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def verified_main():
+    report = json.loads((ROOT / "reports/verification.json").read_bytes())
+    assets = json.loads((ROOT / "reports/assets.json").read_bytes())
+    audio = json.loads((ROOT / "reports/shout-audio.json").read_bytes())
+    pinned = json.loads((ROOT / "inputs/shout-audio-sha256.json").read_bytes())
+    files = {MAIN: (PACKAGE / MAIN).read_bytes()}
+    assert report["status"] == "PASS" and digest(files[MAIN]) == report["pluginSHA256"]
+    assert audio["voices"]["sha256"] == pinned["voiceBsa"]
+    assert {s["path"]: s["sha256"] for s in audio["samples"]} == {
+        "sound/fx/ysmir/" + k: v for k, v in pinned["samples"].items()}
+    assert report["shoutAudio"]["samples"] == len(audio["samples"]) and report["shoutAudio"]["releaseSlots"] == 81
+
+    scripts = sorted((PACKAGE / "Scripts").glob("*.pex"))
+    seq = sorted((PACKAGE / "SEQ").glob("*.seq"))
+    assert len(scripts) == 12 and len(seq) == 1
+    for path in [*scripts, *seq]:
+        files[path.relative_to(PACKAGE).as_posix()] = path.read_bytes()
+    for asset in [*assets, audio["voices"], *audio["samples"]]:
+        name = asset["path"]
+        data = (PACKAGE / name).read_bytes()
+        assert name not in files and digest(data) == asset["sha256"]
+        files[name] = data
+    assert len(files) == 15 + report["assets"] + report["shoutAudio"]["samples"]
+    return files
+
+
+def verified_patch():
+    directory = ROOT / "patches/immersive-illusion/dist"
+    report = json.loads((directory / "verification.json").read_bytes())
+    source = directory / report["package"]
+    assert report["status"] == "PASS" and report["patchVersion"] == "1.2.2" and report["ysmirVersion"] == VERSION
+    build = json.loads((directory / "build.json").read_bytes())
+    assert next(i["sha256"] for i in build["inputs"] if i["file"] == MAIN) == digest((PACKAGE / MAIN).read_bytes())
+    assert digest(source.read_bytes()) == report["packageSHA256"]
+    with ZipFile(source) as archive:
+        assert set(archive.namelist()) == {PATCH, "README - Ysmir Illusion Patch.txt"}
+        files = {n: archive.read(n) for n in archive.namelist()}
+    assert digest(files[PATCH]) == report["pluginSHA256"]
+    return files
+
+
+def write_verified_zip(filename, files):
+    target = DIST / filename
+    with TemporaryDirectory(dir=DIST) as temp:
+        candidate = Path(temp) / filename
+        with ZipFile(candidate, "w") as archive:
+            for name, data in files.items():
+                archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED, compresslevel=9)
+        with ZipFile(candidate) as archive:
+            assert len(archive.namelist()) == len(files) and set(archive.namelist()) == set(files)
+            for name, data in files.items():
+                assert archive.read(name) == data
+        candidate.replace(target)
+    print(target)
+    print("SHA256:", digest(target.read_bytes()))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--playtest", action="store_true", help="Also reproduce the previous flat main and playtest packages")
+    args = parser.parse_args()
+    DIST.mkdir(exist_ok=True)
+    core, patch = verified_main(), verified_patch()
+    ussep = (PACKAGE / "USSEP" / MAIN).read_bytes()
+    report = json.loads((ROOT / "reports/verification.json").read_bytes())
+    assert digest(ussep) == report["native"]["ussepHeroPluginSHA256"]
+    files = {"Core/" + n: data for n, data in core.items() if n != MAIN}
+    files["Core/Ysmir - Readme.txt"] = (INSTALLER / "Ysmir - Readme.txt").read_bytes()
+    files["Plugins/Skyrim/" + MAIN] = core[MAIN]
+    files["Plugins/USSEP/" + MAIN] = ussep
+    files["Optional/" + PATCH] = patch[PATCH]
+    for name in ("fomod/info.xml", "fomod/ModuleConfig.xml"):
+        files[name] = (INSTALLER / name).read_bytes()
+    write_verified_zip(f"Ysmir - Shout System Overhaul v{VERSION} - FOMOD.zip", files)
+
+    if args.playtest:
+        flat = {**core, CHINESE_README: (PACKAGE / CHINESE_README).read_bytes()}
+        write_verified_zip(f"Ysmir - Shout System Overhaul v{VERSION}.zip", flat)
+        write_verified_zip(f"Ysmir {VERSION} - Playtest with Immersive Illusion patch.zip", {**flat, **patch})
+
+
+if __name__ == "__main__":
+    main()

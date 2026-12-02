@@ -18,11 +18,10 @@ sealed partial class YsmirBuild : IDisposable
     readonly List<ISkyrimModDisposableGetter> loaded = new();
     readonly Dictionary<FormKey, IMajorRecordGetter> official = new(), sources = new();
     readonly Dictionary<FormKey, FormKey> remap = new();
-    readonly List<object> numericRestores = new();
     readonly List<object> inputHashes = new();
     readonly ModKey output = ModKey.FromFileName("Ysmir - Shout System Overhaul.esp");
     readonly SkyrimMod mod;
-    ISkyrimModDisposableGetter ft = null!, elemental = null!, sprint = null!;
+    ISkyrimModDisposableGetter ft = null!, elemental = null!, sprint = null!, soulTear = null!;
     uint nextID = 0x800;
     static readonly string FT = "ForcefulTongue.esp", EF = "Elemental Fury for MCO ADXP.esp", WS = "WhirlwindSprintRedone version 2.esp";
     static FormKey K(string master, uint id) => new(ModKey.FromFileName(master.Contains('.') ? master : master + ".esm"), id);
@@ -31,7 +30,6 @@ sealed partial class YsmirBuild : IDisposable
     static TranslatedString Txt(string s) => new(Language.English, s);
     IMajorRecord Named(string id) => mod.EnumerateMajorRecords().Single(r => r.EditorID == id);
     T Orig<T>(string master, uint id) where T : IMajorRecordGetter => (T)official[K(master,id)];
-    IMajorRecordGetter Res(FormKey key) => mod.EnumerateMajorRecords().FirstOrDefault(r=>r.FormKey==key) ?? sources.GetValueOrDefault(key) ?? official[key];
     static bool Phantom(IMajorRecordGetter r) => (r.EditorID ?? "").Contains("Phantom", StringComparison.OrdinalIgnoreCase) || (r.EditorID ?? "").Contains("WordWallBroken");
     static readonly (string,uint)[] PlayerShouts = {
         ("Skyrim",0x13E07),("Skyrim",0x2395A),("Skyrim",0x2F7BA),("Skyrim",0x32920),("Skyrim",0x32921),
@@ -57,9 +55,16 @@ sealed partial class YsmirBuild : IDisposable
         }
         foreach(var name in new[]{"Skyrim","Update","Dawnguard","HearthFires","Dragonborn"})
             foreach(var r in Load(Path.Combine(game,name+".esm"),true).EnumerateMajorRecords())official[r.FormKey]=r;
+        // Compile the player alias against the real Dawnguard quest interface.
+        var importFolder=Path.Combine(root,"inputs","quest-interface");
+        Directory.CreateDirectory(importFolder);
+        var misc=Archive.CreateReader(GameRelease.SkyrimSE,Path.Combine(game,"Skyrim - Misc.bsa"));
+        var questScript=misc.Files.Single(f=>f.Path.Replace('\\','/').Equals("scripts/dlc1vqdragonscript.pex",StringComparison.OrdinalIgnoreCase));
+        File.WriteAllBytes(Path.Combine(importFolder,"dlc1vqdragonscript.pex"),questScript.GetBytes());
         ft=Load(Environment.GetEnvironmentVariable("YSMIR_FT_PLUGIN") ?? Path.Combine(root,"inputs","ft",FT));
         elemental=Load(Environment.GetEnvironmentVariable("YSMIR_ELEMENTAL_PLUGIN") ?? Path.Combine(root,"inputs","elemental","Main Files","No Shaders",EF));
         sprint=Load(Environment.GetEnvironmentVariable("YSMIR_SPRINT_PLUGIN") ?? Path.Combine(root,"inputs","sprint","data",WS));
+        soulTear=Load(Environment.GetEnvironmentVariable("YSMIR_SOUL_TEAR_PLUGIN") ?? Path.Combine(root,"inputs","Soul Tear Area Of Effect Vanilla Damage.esp"));
         foreach(var m in new[]{ft,elemental,sprint}) foreach(var r in m.EnumerateMajorRecords())sources[r.FormKey]=r;
         Console.WriteLine($"Loaded {official.Count} official records; FT {ft.EnumerateMajorRecords().Count()} records");
     }
@@ -79,6 +84,8 @@ sealed partial class YsmirBuild : IDisposable
             IArtObjectGetter x => mod.ArtObjects.DuplicateInAsNewRecord(x,key),
             IExplosionGetter x => mod.Explosions.DuplicateInAsNewRecord(x,key),
             IHazardGetter x => mod.Hazards.DuplicateInAsNewRecord(x,key),
+            IImpactGetter x => mod.Impacts.DuplicateInAsNewRecord(x,key),
+            IImpactDataSetGetter x => mod.ImpactDataSets.DuplicateInAsNewRecord(x,key),
             IGlobalGetter x => mod.Globals.DuplicateInAsNewRecord(x,key),
             IFormListGetter x => mod.FormLists.DuplicateInAsNewRecord(x,key),
             IKeywordGetter x => mod.Keywords.DuplicateInAsNewRecord(x,key),
@@ -88,107 +95,42 @@ sealed partial class YsmirBuild : IDisposable
             _ => throw new InvalidOperationException("Unsupported record "+r.GetType()+" "+r.EditorID)
         };
     }
+    MagicEffect EditEffect(FormKey key) => mod.MagicEffects.TryGetValue(key,out var effect)
+        ? effect : (MagicEffect)Copy(official[key],key);
+    Spell EditSpell(FormKey key) => mod.Spells.TryGetValue(key,out var spell)
+        ? spell : (Spell)Copy(official[key],key);
+    IEnumerable<Spell> Words(string master,uint id) =>
+        mod.Shouts[K(master,id)].WordsOfPower.Select(w=>EditSpell(w.Spell.FormKey));
+
     void Foundation() {
-        var keys=PlayerShouts.Select(x=>K(x.Item1,x.Item2)).ToHashSet();
-        foreach(var r in ft.EnumerateMajorRecords()) {
-            if(Phantom(r) || r is IWorldspaceGetter or ICellGetter or IPlacedGetter or IDialogTopicGetter or IDialogResponsesGetter or IWordOfPowerGetter)continue;
-            if(r is IShoutGetter && !keys.Contains(r.FormKey))continue;
-            if(r.FormKey==K("Skyrim",0x167D9)||r.FormKey==K("Skyrim",0xFB97E))continue;
-            var target=r.FormKey.ModKey==ft.ModKey ? NewKey() : r.FormKey;
-            if(target!=r.FormKey)remap[r.FormKey]=target;
-            var copy=Copy(r,target);
-            if(copy is Spell sp && official.GetValueOrDefault(r.FormKey) is ISpellGetter vanilla) {
-                var occurrence=new Dictionary<FormKey,int>();
-                foreach(var e in sp.Effects) {
-                    var match=vanilla.Effects.Where(x=>x.BaseEffect.FormKey==e.BaseEffect.FormKey).ToArray();
-                    int index=occurrence.GetValueOrDefault(e.BaseEffect.FormKey);occurrence[e.BaseEffect.FormKey]=index+1;
-                    if(match.Length>0 && match[Math.Min(index,match.Length-1)].Data is {} data) {
-                        numericRestores.Add(new{spell=r.EditorID,effect=e.BaseEffect.FormKey.ToString(),before=e.Data==null?null:new[]{e.Data.Magnitude,e.Data.Area,e.Data.Duration},after=new[]{data.Magnitude,data.Area,data.Duration}});
-                        e.Data=data.DeepCopy();
-                    }
+        // Only the controller, a named extra effect and the presentation resources come from FT.
+        var controller=new uint[]{0xF86,0xF87,0xF88,0xF89,0x800,0x817}.Select(id=>K(FT,id));
+        var art=ft.EnumerateMajorRecords().Where(r=>(r is IStaticGetter or IArtObjectGetter) &&
+            !Phantom(r) && (r.EditorID??"").Contains("MAGINV",StringComparison.OrdinalIgnoreCase));
+        var resources=controller.Select(k=>sources[k]).Concat(art)
+            .Where(r=>r.FormKey!=Orig<IShoutGetter>("Skyrim",0x3F9EA).MenuDisplayObject.FormKey).ToArray();
+        foreach(var r in resources.Where(r=>r.FormKey.ModKey==ft.ModKey))remap[r.FormKey]=NewKey();
+        foreach(var r in resources)Copy(r,M(r.FormKey)).RemapLinks(remap);
+        foreach(var (master,id) in PlayerShouts) {
+            var key=K(master,id);
+            var shout=(Shout)Copy(official[key],key);
+            var appearance=ft.Shouts[key];
+            if(!appearance.MenuDisplayObject.IsNull)shout.MenuDisplayObject.SetTo(M(appearance.MenuDisplayObject.FormKey));
+            shout.MajorFlags &= ~Shout.MajorFlag.TreatSpellsAsPowers;
+            foreach(var word in shout.WordsOfPower) {
+                word.RecoveryTime=5;
+                var voice=EditSpell(word.Spell.FormKey);
+                if(ft.Spells.TryGetValue(voice.FormKey,out var visual) && !visual.MenuDisplayObject.IsNull)
+                    voice.MenuDisplayObject.SetTo(M(visual.MenuDisplayObject.FormKey));
+                foreach(var entry in voice.Effects) {
+                    var k=entry.BaseEffect.FormKey;
+                    // Only materialize an effect when Ysmir supplies a display model or sound.
+                    if(ft.MagicEffects.TryGetValue(k,out var presentation) &&
+                        (!presentation.MenuDisplayObject.IsNull || presentation.Sounds?.Count>0))
+                        EditEffect(k);
                 }
-                sp.BaseCost=vanilla.BaseCost; sp.ChargeTime=vanilla.ChargeTime; sp.CastDuration=vanilla.CastDuration; sp.Range=vanilla.Range;
             }
         }
-        foreach(var record in mod.EnumerateMajorRecords()) record.RemapLinks(remap);
-        foreach(var shout in mod.Shouts) {
-            shout.MajorFlags &= ~Shout.MajorFlag.TreatSpellsAsPowers;
-            foreach(var word in shout.WordsOfPower)word.RecoveryTime=5;
-        }
-        foreach(var n in mod.Npcs.Where(n=>new uint[]{0x44236,0x44237,0x44238,0x923F9,0x923FA,0x923FB,0xCD9F7,0xCDA00,0xCDA01}.Contains(n.FormKey.ID)&&n.FormKey.ModKey==K("Skyrim",0).ModKey)) {
-            n.Configuration.Level=new NpcLevel{Level=150}; n.Configuration.CalcMinLevel=150; n.Configuration.CalcMaxLevel=150;
-            // Retain native class/race auto-calculation at level 150; remove
-            // FT's extra attribute offsets from every base/template variant.
-            n.Configuration.HealthOffset=0; n.Configuration.MagickaOffset=0; n.Configuration.StaminaOffset=0;
-        }
-        // Animal Allegiance keeps its original allegiance/rally effect only.
-        // The unreachable FT attribute effects are pruned by KeywordsAndCleanup.
-        foreach(var (spell,effect) in new[]{(0x9E0CCu,0x9E0C8u),(0x9E0CDu,0x9E0CAu),(0x9E0CEu,0x9E0CBu)}) {
-            var voice=mod.Spells[K("Skyrim",spell)];
-            foreach(var extra in voice.Effects.Where(e=>e.BaseEffect.FormKey!=K("Skyrim",effect)).ToArray())voice.Effects.Remove(extra);
-            mod.MagicEffects[K("Skyrim",effect)].Description=Txt("Nearby animals up to level <mag> become your allies and won't flee for <dur> seconds.");
-        }
-        // FT's extra post-dash movement benefit has no vanilla analogue.
-        // Isolate it from the original instantaneous dash and its numbers.
-        for(int i=0;i<3;i++) {
-            uint id=new uint[]{0x2F7B9,0x4372F,0x43730}[i];
-            var extra=(MagicEffect)Copy(ft.MagicEffects[K("Skyrim",id)],NewKey()); extra.EditorID=$"YSMR_PostSprintSpeed{i+1}";extra.RemapLinks(remap);
-            var voice=mod.Spells[K("Skyrim",new uint[]{0x2F7BE,0x2F7BF,0x2F7C0}[i])];
-            Copy(Orig<IMagicEffectGetter>("Skyrim",id),K("Skyrim",id));
-            voice.Effects.Add(Eff(extra.FormKey,25,0,(uint)(10*(i+1))));
-        }
-        foreach(var e in mod.Spells[K("Dawnguard",0x7CBA)].Effects)if(e.Data!=null)e.Data.Duration=60;
-        // FT replaces the summon effect identity, so EFID matching cannot restore it.
-        var durn=mod.Spells.Single(s=>s.EditorID=="FT_DLC1SummonDurnehviir");
-        foreach(var e in durn.Effects)if(e.Data!=null)e.Data.Duration=180;
-        // FT's old Slow Time display effect describes FT's 50/60/70% values.
-        // The native time effect now owns its accurate description and duration.
-        foreach(var id in new uint[]{0x48AD0,0x48AD1,0x48AD2}) {
-            var s=mod.Spells[K("Skyrim",id)];
-            foreach(var e in s.Effects.Where(e=>e.BaseEffect.FormKey!=K("Skyrim",0x48ACD)).ToArray())s.Effects.Remove(e);
-        }
-        var slow=mod.MagicEffects[K("Skyrim",0x48ACD)];slow.Flags &= ~MagicEffect.Flag.HideInUI;
-        slow.Description=Txt("Slows the world for <dur> seconds without slowing you. Dragon souls extend the duration; the slowdown remains unchanged.");
-        // Forward FT's attack-speed-controller branches using vanilla bonuses.
-        foreach(var s in mod.Spells.Where(s=>s.EditorID?.StartsWith("FT_DLC2VoiceElementalFury")==true))
-            foreach(var e in s.Effects.Where(e=>e.Conditions.OfType<ConditionFloat>().Any(c=>c.Data is GetGlobalValueConditionData&&c.ComparisonValue==1)))e.Data!.Magnitude-=1;
-        // FT splits Battle Fury into a recipient controller and a cast buff.
-        // Both layers use the original shout's 60/120/180-second duration.
-        foreach(var word in mod.Shouts[K("Dragonborn",0x2AD09)].WordsOfPower) {
-            var s=mod.Spells[word.Spell.FormKey];var v=(ISpellGetter)official[s.FormKey];
-            s.Effects[0].Data=v.Effects[0].Data!.DeepCopy();
-            var control=mod.MagicEffects[s.Effects[0].BaseEffect.FormKey];
-            foreach(var prop in control.VirtualMachineAdapter!.Scripts.SelectMany(x=>x.Properties).OfType<ScriptObjectProperty>().Where(p=>p.Name=="DLC2VoiceElementalFury"))
-                foreach(var e in mod.Spells[prop.Object.FormKey].Effects)e.Data!.Duration=v.Effects[0].Data!.Duration;
-            control.Description=Txt("Nearby allies attack faster for <dur> seconds.");
-        }
-        // FT moves Dragonborn Force damage to its own effect at every rank.
-        foreach(var id in new uint[]{0x13E09,0x13F39}) {
-            var voice=mod.Spells[K("Skyrim",id)];
-            var bonus=Orig<ISpellGetter>("Skyrim",id).Effects.Last(e=>e.BaseEffect.FormKey==K("Skyrim",0xEA075));
-            voice.Effects.Single(e=>e.BaseEffect.FormKey==K("Dragonborn",0x1FF2B)).Data=bonus.Data!.DeepCopy();
-        }
-        // FT extends the arms perk to spell schools; its existing power-attack
-        // component retains the vanilla +25%, while the new FT mechanics remain.
-        foreach(var p in mod.Perks[K("Dragonborn",0x1DF8F)].Effects.OfType<PerkEntryPointModifyValue>())if(p.Conditions.Any(t=>t.Conditions.Any(c=>c.Data is IsPowerAttackingConditionData)))p.Value=1.25f;
-        foreach(var id in new uint[]{0x1DF90,0x21730,0x21731})if(mod.MagicEffects.TryGetValue(K("Dragonborn",id),out var e))e.Description=Txt("Power attacks deal 25% more damage and Destruction and Restoration spells are 25% stronger for <dur> seconds.");
-        // Vanilla uses a script for Ancient Dragonborn, with a 20-second actor
-        // timer. FT changes the effect to SummonCreature: its duration cannot
-        // be restored from the vanilla zero-duration script effect.
-        foreach(var e in mod.Spells[K("Dragonborn",0x31855)].Effects)e.Data!.Duration=20;
-        // Keep FT's display-only effects consistent with restored values.
-        foreach(var id in new uint[]{0x8A61,0x8A5F,0x8A5E}) {
-            var voice=mod.Spells[K("Dawnguard",id)];
-            foreach(var e in voice.Effects.Where(e=>e.BaseEffect.FormKey.ModKey==output))e.Data!.Duration=30;
-        }
-        mod.MagicEffects[K("Skyrim",0xA0366)].Description=Txt("Encases targets in ice for <dur> seconds, dealing Frost Damage to Health and Stamina. Dragon souls increase the damage and duration. Attacks can break the ice.");
-        ((MagicEffect)Named("FT_VoiceMarkedForDeathDummyEffect")).Description=Txt("Targets lose Health over time, and their Armor Rating and Magic Resistance are temporarily reduced.");
-        mod.MagicEffects[K("Skyrim",0xE827F)].Description=Txt("You suffer 25% less stagger and cause 25% more stagger. Prevents Unrelenting Force from throwing you off your feet.");
-        mod.MagicEffects[K("Skyrim",0x10A2DB)].Description=Txt("Your Shouts are 25% more effective.");
-        mod.MagicEffects[K("Dragonborn",0x2647C)].Description=Txt("Unrelenting Force deals additional damage.");
-        mod.MagicEffects[K("Dragonborn",0x26480)].Description=Txt("Ice Form lasts 50% longer. Frost Breath deals 25% extra damage and can raise a frost wyrm from a slain target. The wyrm explodes when it dies or expires.");
-        foreach(var e in mod.MagicEffects.Where(e=>e.EditorID?.StartsWith("FT_DLC1VoiceDrainVitalityDummyEffect")==true))
-            e.Description=Txt("Absorbs the target's attributes for <dur> seconds. Dragon souls increase the amount absorbed and duration.");
     }
     static Effect Eff(FormKey key,float magnitude=0,uint area=0,uint duration=0) {
         var e=new Effect{Data=new EffectData{Magnitude=magnitude,Area=(int)area,Duration=(int)duration}}; e.BaseEffect.SetTo(key);return e;

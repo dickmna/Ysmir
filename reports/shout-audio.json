@@ -1,0 +1,314 @@
+{
+  "voices": {
+    "path": "Ysmir - Shout System Overhaul.bsa",
+    "sha256": "206b9f7a877552b96c4fb360fc97accafc3e6b08677d65234b89b044ff74d487"
+  },
+  "samples": [
+    {
+      "path": "sound/fx/ysmir/airgetlam/voc_shout_fx_frostbreath_a_01.wav",
+      "source": "airgetlam",
+      "original": "sound/fx/voc/shout/fx/frostbreath/voc_shout_fx_frostbreath_a_01.wav",
+      "sha256": "f30f60fae323d30bc4763402db53a3d1ca9a36567fb7ba800a9c6f40cac9712c"
+    },
+    {
+      "path": "sound/fx/ysmir/airgetlam/voc_shout_fx_frostbreath_b_01.wav",
+      "source": "airgetlam",
+      "original": "sound/fx/voc/shout/fx/frostbreath/voc_shout_fx_frostbreath_b_01.wav",
+      "sha256": "26eb8749c69841f0344c75c55329f35a61eb7cf43ef5c569e1218b4468c6c198"
+    },
+    {
+      "path": "sound/fx/ysmir/airgetlam/voc_shout_fx_frostbreath_c_01.wav",
+      "source": "airgetlam",
+      "original": "sound/fx/voc/shout/fx/frostbreath/voc_shout_fx_frostbreath_c_01.wav",
+      "sha256": "74fb3358191ae7a608f30217ba4e37730cd2bfc989039a70525ae8dee71c711a"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/mag_flamesdragon_fire_01_lpm.wav",
+      "source": "skyrim",
+      "original": "sound/fx/mag/flamesdragon/mag_flamesdragon_fire_01_lpm.wav",
+      "sha256": "dd3de2b3676e77d7d43289b149904b8c100ab7f38bda5f3baa7f8b3903cb1a21"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/mag_flamesdragon_fire_02_lpm.wav",
+      "source": "skyrim",
+      "original": "sound/fx/mag/flamesdragon/mag_flamesdragon_fire_02_lpm.wav",
+      "sha256": "d4c775a8c7991032bf6e5bac69a74ae717cb537f92b59bbfc6721eb902b9a5c5"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/mag_flamesdragon_fire_03_lpm.wav",
+      "source": "skyrim",
+      "original": "sound/fx/mag/flamesdragon/mag_flamesdragon_fire_03_lpm.wav",
+      "sha256": "f1d031168baf53c15ed26dc3a76d859ec62f88db04c0bd0c17ce1c2c1935ff13"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/mag_flamesdragon_fire_04_lpm.wav",
+      "source": "skyrim",
+      "original": "sound/fx/mag/flamesdragon/mag_flamesdragon_fire_04_lpm.wav",
+      "sha256": "34f927cacbf4975c9eaf2b850256f1421bddc7fae7f9f106bd66a832a1fc67fe"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/voc_shout_fx_firebreath_a_01.wav",
+      "source": "skyrim",
+      "original": "sound/fx/voc/shout/fx/firebreath/voc_shout_fx_firebreath_a_01.wav",
+      "sha256": "5b949d0ac8b67967f088c86236609e08347b8a2d017d6d932cd27742f9fb4e34"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/voc_shout_fx_firebreath_b_01.wav",
+      "source": "skyrim",
+      "original": "sound/fx/voc/shout/fx/firebreath/voc_shout_fx_firebreath_b_01.wav",
+      "sha256": "4d96df24a6111961c8ac4377bafc33c7adff536ca80a79319e0d2e0d56678212"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/voc_shout_fx_firebreath_c_01.wav",
+      "source": "skyrim",
+      "original": "sound/fx/voc/shout/fx/firebreath/voc_shout_fx_firebreath_c_01.wav",
+      "sha256": "910fdd6655dc54823add7688971962f98d08d35231b4e785d17b46036b57b4ce"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/voc_shout_fx_unrelentingforce_a_01.wav",
+      "source": "skyrim",
+      "original": "sound/fx/voc/shout/fx/unrelentingforce/thunder/voc_shout_fx_unrelentingforce_a_01.wav",
+      "sha256": "511b356f73316d885a9961a84f6358cbcca0d5fc4c0b10864962c4fa1570ea03"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/voc_shout_fx_unrelentingforce_a_02.wav",
+      "source": "skyrim",
+      "original": "sound/fx/voc/shout/fx/unrelentingforce/thunder/voc_shout_fx_unrelentingforce_a_02.wav",
+      "sha256": "961d0c4ab19d2e876b3e9616fd4bfe45acc3cb3ed689a795e0de0a46d8763d57"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/voc_shout_fx_unrelentingforce_b_01.wav",
+      "source": "skyrim",
+      "original": "sound/fx/voc/shout/fx/unrelentingforce/thunder/voc_shout_fx_unrelentingforce_b_01.wav",
+      "sha256": "8ba92f6793fd883de447166fa005ed8664c55c2c4775182f66cb3e62515900d1"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/voc_shout_fx_unrelentingforce_c_01.wav",
+      "source": "skyrim",
+      "original": "sound/fx/voc/shout/fx/unrelentingforce/thunder/voc_shout_fx_unrelentingforce_c_01.wav",
+      "sha256": "097a043e74bcafaf3508487629adcafa1ea4c3e537b671b31c3a2cc677adfd38"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/voc_shout_projectile_firebreath_01.wav",
+      "source": "skyrim",
+      "original": "sound/fx/voc/shout/projectile/firebreath/voc_shout_projectile_firebreath_01.wav",
+      "sha256": "1f0a6d85e57b67ed8b5227ce89362717ce75a45598b2122be690c716f9ac3ebc"
+    },
+    {
+      "path": "sound/fx/ysmir/skyrim/voc_shout_projectile_push.wav",
+      "source": "skyrim",
+      "original": "sound/fx/voc/shout/projectile/push/voc_shout_projectile_push.wav",
+      "sha256": "8ea14760568865d0f6a4515713b398bedd337fed778b51a51f1237cdfb791234"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/mag_shout_becomeethereal_in_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/becomeethereal/in/mag_shout_becomeethereal_in_01.wav",
+      "sha256": "59bae4191f45c75745bd1dd82281e73bf4da0da37785aa6eabf9699a37a9fef1"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/mag_shout_dragonrend_release_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/dragonrend/release/mag_shout_dragonrend_release_01.wav",
+      "sha256": "7a4de732d6c412facc0f6d550d03a3b536f875b2e0b161bc0768b10558a9bd7c"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/mag_shout_dragonrend_release_02.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/dragonrend/release/mag_shout_dragonrend_release_02.wav",
+      "sha256": "b25e111096616738b5c4f4f91e1b61d526b2fdfea720e35c00d3f137755669d1"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/mag_shout_elementalfury_enchantment_lp.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/elementalfury/mag_shout_elementalfury_enchantment_lp.wav",
+      "sha256": "806bf96c66f62194a63c89cf4c9ed292a65df2c372bdfce6a6cb8873ad235d6d"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/mag_shout_elementalfury_on.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/elementalfury/mag_shout_elementalfury_on.wav",
+      "sha256": "f87e3fd30a19dd933b3180b62949c61f0df758fbeba808ea57bc581710125111"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/mag_shout_slowtime_in.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/slowtime/mag_shout_slowtime_in.wav",
+      "sha256": "b261d9d610bf7e58674cd578c9d65fa75ff538f6c46c7b7dd8044d632613b9dc"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/mag_shout_sprint_fire.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/sprint/mag_shout_sprint_fire.wav",
+      "sha256": "e23ed69d689464c4d50019b6bf4c5d4a25b33d54d183af12cd17e9b3e809de1a"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/pox_shout_fx_dragonaspect_a_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/poxdragonaspect/pox_shout_fx_dragonaspect_a_01.wav",
+      "sha256": "ddb342ffb8a074fed733a15117a6edd1cffa09392d29ecc86089bd2cfcdea8b4"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/pox_shout_fx_dragonaspect_b_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/poxdragonaspect/pox_shout_fx_dragonaspect_b_01.wav",
+      "sha256": "8d3c321acefaadfa838e0e95e7cd7cd7d9e6347d01b06e5a933d97499d0e7a30"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/pox_shout_fx_dragonaspect_c_roar_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/poxdragonaspect/pox_shout_fx_dragonaspect_c_roar_01.wav",
+      "sha256": "4887474e2f48db1d194416b5b170ba9c4905010dfbdd4ae3e1436ac12abd5555"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/shout_whirlwind_001.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/shout_is/whirlwind/shout_whirlwind_001.wav",
+      "sha256": "e23ed69d689464c4d50019b6bf4c5d4a25b33d54d183af12cd17e9b3e809de1a"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/shout_whirlwind_002.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/shout_is/whirlwind/shout_whirlwind_002.wav",
+      "sha256": "fe633278ed46e71e87ba5500694ef9dcb2d15b6498352955055cf961213d1143"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/shout_whirlwind_003.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/shout_is/whirlwind/shout_whirlwind_003.wav",
+      "sha256": "a634d51b5e2d6c93fb15a34b364127802103493cd2774fe42cfbac538b1d299a"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_animalallegiance_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/animalallegiance/voc_shout_fx_animalallegiance_01.wav",
+      "sha256": "dd8af2733ae041d2ee9358a683d7152dcc1f87d0fdd6263d7ba6f6520f70aaa3"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_aurawhisper_a.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/aurawhisper/voc_shout_fx_aurawhisper_a.wav",
+      "sha256": "184cec8c7fdcf98c0ef87a20267f6bd3d1b01cb86b483d4e694eb9e7b8bd0090"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_callofvalor_fire.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/callofvalor/voc_shout_fx_callofvalor_fire.wav",
+      "sha256": "cc42a59d3fc93950ebe8ed660b90b6a2905e5f2aff69832818bbf3e2891593ea"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_disarm_a_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/disarm/voc_shout_fx_disarm_a_01.wav",
+      "sha256": "1586d569b3791c493f96315d37d5332e7129eb448020557cc115cb8e75ef3768"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_disarm_b_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/disarm/voc_shout_fx_disarm_b_01.wav",
+      "sha256": "c60b8c7d4943a863f1d2146261fe41e4d4b68162c2d148ede77886c26c7e2ea8"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_disarm_c_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/disarm/voc_shout_fx_disarm_c_01.wav",
+      "sha256": "1e0e4dc8a24ae32373df4b18347ef932dacd5e4d10423cb5ed430a45ef110cb3"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_dismay_a.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/dismay/voc_shout_fx_dismay_a.wav",
+      "sha256": "41f57a538fac5d95e86e049b930ea8b64a77666e36c6d40680861ee4d7bfc0e6"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_dismay_b.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/dismay/voc_shout_fx_dismay_b.wav",
+      "sha256": "823a49f5ef7404c95f445e8d3bee9b5df4b257d2ded92e237c6851704d78b56a"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_dismay_c.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/dismay/voc_shout_fx_dismay_c.wav",
+      "sha256": "963d7be330f2e9b9f4459539f4d3112aa37fe3ed70bfdea00b9b8a9b3d317322"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_drainvitality_a_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/dlc01/voc/shoutpower/fx/voc_shout_fx_drainvitality_a_01.wav",
+      "sha256": "495082eb424537bb2353709b6567f4e09e75056e4a4912539831477ba8d270eb"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_drainvitality_b_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/dlc01/voc/shoutpower/fx/voc_shout_fx_drainvitality_b_01.wav",
+      "sha256": "ce9d151f4281b8b14b4681d604dcfff281e665ab46e572cb0b74baaecde27bdb"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_drainvitality_c_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/dlc01/voc/shoutpower/fx/voc_shout_fx_drainvitality_c_01.wav",
+      "sha256": "033c8867a637a6774617612e3ed55b09bf185cec887a3aea32a5294d4313fe39"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_frostbreath_c_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/frostbreath/voc_shout_fx_frostbreath_c_01.wav",
+      "sha256": "f82b4b26bfc7140b34d4b5eb698f37cadbb5be744acd99ef1353ac3274aa60b6"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_soultear_a_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/dlc01/voc/shout/fx/soultear/voc_shout_fx_soultear_a_01.wav",
+      "sha256": "55eac649d3db419e436ab18f0d6c39d912b10d1fefd8678dbf951dc922618c3c"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_soultear_b_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/dlc01/voc/shout/fx/soultear/voc_shout_fx_soultear_b_01.wav",
+      "sha256": "d23975becb4f4ba7bb5f7a6ec5bbc533ad22d133011ed9c92e2c4f5f6edcadf0"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_soultear_c_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/dlc01/voc/shout/fx/soultear/voc_shout_fx_soultear_c_01.wav",
+      "sha256": "79b075024c4d58d4f8542baf61f3254e50d4671417b09498bc34113715858274"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_throwvoice.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/throwvoice/voc_shout_fx_throwvoice.wav",
+      "sha256": "eda1ef47e894ae3fc4061b14f5713a98c054ce7dd0474708f60b27a7a552c41b"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_unrelentingforce_a_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/unrelentingforce/thunder/voc_shout_fx_unrelentingforce_a_01.wav",
+      "sha256": "dc43dece98cf33525194809bab4f859cb7134b31f314094d2f4102d344d537d4"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_unrelentingforce_a_02.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/unrelentingforce/thunder/voc_shout_fx_unrelentingforce_a_02.wav",
+      "sha256": "45a81aaf16779487f34bd0d22f75bcbb24c99b3181132c0e1c4ec914a63664c0"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_unrelentingforce_b_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/unrelentingforce/thunder/voc_shout_fx_unrelentingforce_b_01.wav",
+      "sha256": "a06741b45ced7a4c2d66be3a7cb5a932e8d3df7af08b63450ded5e237406dd52"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_fx_unrelentingforce_c_01.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/fx/unrelentingforce/thunder/voc_shout_fx_unrelentingforce_c_01.wav",
+      "sha256": "05787d4986dcc9afee7793bf7ab2624ed04839d44a7abe7126986e2f1a6dee28"
+    },
+    {
+      "path": "sound/fx/ysmir/stormvoice/voc_shout_projectile_push.wav",
+      "source": "stormvoice",
+      "original": "sound/fx/voc/shout/projectile/push/voc_shout_projectile_push.wav",
+      "sha256": "797d3796813ab423c83e21377542a2983fb21973f92a6664032621aab0ead754"
+    }
+  ]
+}
