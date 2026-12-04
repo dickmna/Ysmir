@@ -1,4 +1,4 @@
-Ysmir - Shout System Overhaul 1.4.12
+Ysmir - Shout System Overhaul 1.4.13
 
 Installation
 
@@ -46,7 +46,7 @@ Drain Vitality absorbs Stamina at rank one, adds Magicka at rank two and Health 
 
 Soul Tear uses the 300-damage version of Overpowered Soul Tear with Dawnguard visuals. The first two ranks use their original projectiles and a stagger magnitude of 0.5. The third pierces targets, deals 300 damage and traps souls for two seconds. Its reanimation spell raises targets up to level 99 for 60 seconds and carries a perk granting 100 extra command slots.
 
-Dragon Aspect retains its armor, power attacks, fire and frost resistances and shout bonus. Destruction and Restoration spells gain 25% magnitude from the first word. The second adds 25 Magic Resistance. The third summons a level-100 Ancient Dragonborn in combat for 20 seconds and grants the fixed 20% shout cooldown reduction.
+Dragon Aspect retains its armor, power attacks and shout bonus. Destruction and Restoration spells gain 25% magnitude from the first word. From the second word, Fire, Frost and Magic Resistance each increase by 25 points at base. The third summons a level-100 Ancient Dragonborn in combat for 20 seconds and grants the fixed 20% shout cooldown reduction.
 
 Fire Breath and Frost Breath leave a wall of their element wherever that rank originally left a fire or frost hazard. The walls use Skyrim's wall effects and last 30 seconds. Their base contact damage is 20 and gains 2.5% per unspent dragon soul. Frost walls carry the original five-second slow in the same contact spell, so its magnitude also benefits from the soul bonus.
 

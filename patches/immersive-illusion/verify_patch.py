@@ -119,6 +119,8 @@ def main():
           [(t,v) for t,v in carrier['fields'] if t not in ('DATA','EDID')],
           'The dedicated invisible projectile retains all GTS properties apart from the native empty missile reach, which covers the full shout range')
     impact,blind=parents[impact_key],parents[area_blind_key]
+    check(all(U32(field(effect,'DATA'),88)==0xFFFFFFFF for effect in (lure,impact,blind)),
+          'All three Throw Voice ranks use effects with no secondary actor value')
     data=field(impact,'DATA')
     missile_id=missile['fid']
     expected=bytearray(native)

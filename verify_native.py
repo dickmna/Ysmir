@@ -6,7 +6,7 @@ import json
 import struct
 from pathlib import Path
 
-from audit_vanilla_flow import MASTERS, PLAYER_SHOUTS, describe as trace_record, form, read_groups
+from audit_vanilla_flow import MASTERS, PLAYER_SHOUTS, describe as trace_record, form, read_groups, trace
 from verify import U16, U32, F32, effects, entries, field, fields, read_records, vmad
 
 
@@ -164,6 +164,67 @@ def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durat
     return samples
 
 
+def audit_secondary_values(variant, winning, shipped, check):
+    # Read both the reachable effects (including inherited Bethesda records) and
+    # every MGEF in the shipped ESP, including records retained for older saves.
+    uses = {}
+    rank_count = 0
+    for master, ids in PLAYER_SHOUTS.items():
+        for local_id in ids:
+            shout = winning[f'{master}:{local_id}']
+            for rank, slot in enumerate(fields(shout, 'SNAM'), 1):
+                rank_count += 1
+                voice = form(shout, U32(slot, 4))
+                for key, info in trace(winning, [voice], include_actor_magic=True).items():
+                    if info['type'] == 'MGEF':
+                        uses.setdefault(key, {}).setdefault(shout['edid'], []).append(rank)
+
+    owned = {key for key, row in shipped.items() if row['tag'] == 'MGEF'}
+    audited = owned | uses.keys()
+    configured, findings = 0, []
+    for key in sorted(audited):
+        row = winning[key]
+        data = field(row, 'DATA')
+        secondary = U32(data, 88)
+        if secondary == 0xFFFFFFFF:  # ActorValue.None; zero is a valid actor value (Aggression).
+            continue
+        configured += 1
+        if F32(data, 60) == 0:
+            findings.append(dict(form=key, editorID=row['edid'], archetype=U32(data, 64),
+                                 primaryAV=U32(data, 68), secondaryAV=secondary, weight=0,
+                                 provider=row['file'], ranksByShout=uses.get(key, {})))
+
+    aspect_key = 'Dragonborn.esm:01DF98'
+    data = field(shipped[aspect_key], 'DATA')
+    fire_frost = (U32(data, 64), U32(data, 68), U32(data, 88), F32(data, 60))
+    shout = winning['Dragonborn.esm:01DF92']
+    aspect_slots = []
+    for rank, word in enumerate(fields(shout, 'SNAM'), 1):
+        voice = winning[form(shout, U32(word, 4))]
+        for effect in effects(voice):
+            if form(voice, effect['id']) == aspect_key:
+                aspect_slots.append((rank, effect['mag'], effect['area'], effect['duration']))
+    check(fire_frost == (5, 41, 43, 1.0) and aspect_slots == [(2, 25, 0, 300), (3, 25, 0, 300)],
+          f'{variant}: Dragon Aspect words two and three grant 25 base fire and frost resistance for 300 seconds at equal weight')
+
+    # Report both inherited Elemental Fury settings. A later correction may remove
+    # either finding; any new zero-weight secondary attribute needs investigation.
+    known = {('YSMR_Elemental_FrostNovaEnemyEffect', 5, 24, 26),
+             ('YSMR_Elemental_ThunderClapEnemyEffect', 5, 24, 25)}
+    unexpected = [f for f in findings if (f['editorID'], f['archetype'], f['primaryAV'], f['secondaryAV']) not in known]
+    assert not unexpected, (variant, unexpected)
+    routes = {winning[k]['edid']: v for k, v in uses.items()}
+    check(rank_count == 81 and all(routes[name].get('ElementalFuryShout') == [1, 2, 3] for name, *_ in known)
+          and all(name in routes for name in ('YSMR_FireBreathWallDamage', 'YSMR_FrostBreathWallDamage')),
+          f'{variant}: audited all 81 shout ranks, including scripted elemental bursts and both material-impact wall effects')
+    return dict(shouts=sum(map(len, PLAYER_SHOUTS.values())), wordSlots=rank_count, reachableEffects=len(uses),
+                pluginEffects=len(owned), distinctEffectsAudited=len(audited), effectsWithSecondaryAV=configured,
+                dragonAspect=dict(form=aspect_key, primaryAV=fire_frost[1], secondaryAV=fire_frost[2],
+                                  weight=fire_frost[3], ranks=[{'rank': rank, 'magnitude': mag, 'seconds': dur}
+                                                              for rank, mag, _, dur in aspect_slots]),
+                zeroWeight=findings)
+
+
 def audit_native(plugin, byid, named, check):
     game = Path(os.environ.get('YSMIR_GAME_DATA', 'D:/SteamLibrary/steamapps/common/Skyrim Special Edition/Data'))
     original = {}
@@ -261,6 +322,8 @@ def audit_native(plugin, byid, named, check):
     check(True,'Direct gameplay fields match the official masters for both breaths, Ice Form and the nine ordinary voices, with dedicated checks for both freezes and Battle Fury')
     check(not any(tag in output for tag in ('Skyrim.esm:10D9F0','Skyrim.esm:10D9F1','Skyrim.esm:0E8281',
           'Dragonborn.esm:026480','Dawnguard.esm:00C73A')), 'Official shrines, Black Book rewards and scripted quest timers retain their owners')
+
+    secondary_values = {'Skyrim': audit_secondary_values('Skyrim', winning, output, check)}
 
     power=entries(named['YSMR_DragonSoulPower'])
     eligible={key(U32(x)) for x in fields(named['YSMR_ShoutsFormListMagnitude'],'LNAM')}
@@ -504,6 +567,8 @@ def audit_native(plugin, byid, named, check):
         source_hash=next(i['sha256'] for i in build['inputs'] if i['name'].lower()==ussep.name.lower())
         assert hashlib.sha256(ussep.read_bytes()).hexdigest()==source_hash.lower()
         sources=read_groups(ussep)
+        variant_output = read_groups(variant)
+        secondary_values['USSEP'] = audit_secondary_values('USSEP', original | sources | variant_output, variant_output, check)
         for actor_id,perks in bases.items():
             actor,source=forwarded[actor_id],sources[key(actor_id)]
             check_actor(actor,source,perks,True)
@@ -574,4 +639,5 @@ def audit_native(plugin, byid, named, check):
     check(True,'All 17 original shared-model shout links are accounted for, including the inherited NPC variants')
     ordinary = [k for k in plain if shouts[k]['fid'] not in effect_changes]
     return dict(officialMasters=len(MASTERS),wordSlots=81,uniqueVoiceSpells=len(roots),ordinaryShouts=ordinary,
-                selectedShouts=len(changes | effect_changes),furySamples=fury_samples,ussepHeroPluginSHA256=ussep_hash.lower() if ussep_hash else None), winning
+                selectedShouts=len(changes | effect_changes),furySamples=fury_samples,secondaryActorValues=secondary_values,
+                ussepHeroPluginSHA256=ussep_hash.lower() if ussep_hash else None), winning

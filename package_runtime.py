@@ -13,7 +13,7 @@ DIST = ROOT / "dist"
 MAIN = "Ysmir - Shout System Overhaul.esp"
 PATCH = "Ysmir - Immersive Illusion Spells Patch.esp"
 CHINESE_README = "Ysmir - 说明.txt"
-VERSION = "1.4.12"
+VERSION = "1.4.13"
 
 
 def digest(data):

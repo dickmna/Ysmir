@@ -1,4 +1,4 @@
-# 构建 Ysmir 1.4.12
+# 构建 Ysmir 1.4.13
 
 运行成品不需要 SKSE 或其他模组。下面是源码重建所需工具和本地输入。
 
@@ -59,7 +59,7 @@
 python package_runtime.py
 ```
 
-成品为 `dist/Ysmir - Shout System Overhaul v1.4.12 - FOMOD.zip`，可用 MO2 或 Vortex 安装。安装器和包内说明均为英文。主模组包含配音 BSA、51 个 WAV、12 个 PEX、SEQ、20 个模型和 4 张纹理。根据 USSEP 的启用状态自动安装一个对应的同名主文件。当沉浸式幻术及其投声组件都已启用时，安装器默认勾选兼容补丁并允许取消。两个插件都已安装但有前置尚未启用时，仍可手动选择。缺少任一前置时只安装主模组。
+成品为 `dist/Ysmir - Shout System Overhaul v1.4.13 - FOMOD.zip`，可用 MO2 或 Vortex 安装。安装器和包内说明均为英文。主模组包含配音 BSA、51 个 WAV、12 个 PEX、SEQ、20 个模型和 4 张纹理。根据 USSEP 的启用状态自动安装一个对应的同名主文件。当沉浸式幻术及其投声组件都已启用时，安装器默认勾选兼容补丁并允许取消。两个插件都已安装但有前置尚未启用时，仍可手动选择。缺少任一前置时只安装主模组。
 
 用 Vortex 的原生安装器验证解压后的 ZIP 时，运行 `node installer/verify-install.cjs <解压目录> <modinstaller.node 的路径>`。附加参数 `python package_runtime.py --playtest` 仍可生成无 USSEP 的扁平主包和复测包。
 

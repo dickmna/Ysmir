@@ -236,7 +236,10 @@ sealed partial class YsmirBuild
         schools.Conditions.Insert(0,Tab(0,Cond(Is(K("Skyrim",7)))));
         arms.Effects.Add(schools);
 
-        var resist=(MagicEffect)Copy(ft.MagicEffects[K("Dragonborn",0x1DF98)],NewKey());
+        // The shared body effect grants fire resistance first and equal frost resistance second.
+        var elementalResistKey=K("Dragonborn",0x1DF98);
+        EditEffect(elementalResistKey).SecondActorValueWeight=1;
+        var resist=(MagicEffect)Copy(ft.MagicEffects[elementalResistKey],NewKey());
         resist.EditorID="YSMR_DragonAspectMagicResistance";
         resist.Keywords?.RemoveAll(k=>k.FormKey.ModKey==ft.ModKey);
         resist.RemapLinks(remap);

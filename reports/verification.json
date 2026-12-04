@@ -179,7 +179,129 @@
         "battleSeconds": 697.5
       }
     ],
-    "ussepHeroPluginSHA256": "fadaf1f88ba2b4ca51fdb1d2d12c8fe43d6456b6bc3c8b3f268d1d50422b971f"
+    "secondaryActorValues": {
+      "Skyrim": {
+        "shouts": 27,
+        "wordSlots": 81,
+        "reachableEffects": 165,
+        "pluginEffects": 122,
+        "distinctEffectsAudited": 173,
+        "effectsWithSecondaryAV": 22,
+        "dragonAspect": {
+          "form": "Dragonborn.esm:01DF98",
+          "primaryAV": 41,
+          "secondaryAV": 43,
+          "weight": 1.0,
+          "ranks": [
+            {
+              "rank": 2,
+              "magnitude": 25.0,
+              "seconds": 300
+            },
+            {
+              "rank": 3,
+              "magnitude": 25.0,
+              "seconds": 300
+            }
+          ]
+        },
+        "zeroWeight": [
+          {
+            "form": "Ysmir - Shout System Overhaul.esp:000831",
+            "editorID": "YSMR_Elemental_FrostNovaEnemyEffect",
+            "archetype": 5,
+            "primaryAV": 24,
+            "secondaryAV": 26,
+            "weight": 0,
+            "provider": "Ysmir - Shout System Overhaul.esp",
+            "ranksByShout": {
+              "ElementalFuryShout": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "form": "Ysmir - Shout System Overhaul.esp:000835",
+            "editorID": "YSMR_Elemental_ThunderClapEnemyEffect",
+            "archetype": 5,
+            "primaryAV": 24,
+            "secondaryAV": 25,
+            "weight": 0,
+            "provider": "Ysmir - Shout System Overhaul.esp",
+            "ranksByShout": {
+              "ElementalFuryShout": [
+                1,
+                2,
+                3
+              ]
+            }
+          }
+        ]
+      },
+      "USSEP": {
+        "shouts": 27,
+        "wordSlots": 81,
+        "reachableEffects": 165,
+        "pluginEffects": 122,
+        "distinctEffectsAudited": 173,
+        "effectsWithSecondaryAV": 22,
+        "dragonAspect": {
+          "form": "Dragonborn.esm:01DF98",
+          "primaryAV": 41,
+          "secondaryAV": 43,
+          "weight": 1.0,
+          "ranks": [
+            {
+              "rank": 2,
+              "magnitude": 25.0,
+              "seconds": 300
+            },
+            {
+              "rank": 3,
+              "magnitude": 25.0,
+              "seconds": 300
+            }
+          ]
+        },
+        "zeroWeight": [
+          {
+            "form": "Ysmir - Shout System Overhaul.esp:000831",
+            "editorID": "YSMR_Elemental_FrostNovaEnemyEffect",
+            "archetype": 5,
+            "primaryAV": 24,
+            "secondaryAV": 26,
+            "weight": 0,
+            "provider": "Ysmir - Shout System Overhaul.esp",
+            "ranksByShout": {
+              "ElementalFuryShout": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "form": "Ysmir - Shout System Overhaul.esp:000835",
+            "editorID": "YSMR_Elemental_ThunderClapEnemyEffect",
+            "archetype": 5,
+            "primaryAV": 24,
+            "secondaryAV": 25,
+            "weight": 0,
+            "provider": "Ysmir - Shout System Overhaul.esp",
+            "ranksByShout": {
+              "ElementalFuryShout": [
+                1,
+                2,
+                3
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ussepHeroPluginSHA256": "8f56f2df76b2570012882e4c0ab4b13a9f6b4c4cf660f56135ad428725c9d16e"
   },
   "checks": [
     "All records unique; group/subrecord boundaries valid",
@@ -232,6 +354,8 @@
     "DLC2VoiceIceFormEffect keeps native paralysis, immunity, shaders and hit-dispel bindings at all three ranks. Frozen targets gain no extra magic resistance or armor",
     "Direct gameplay fields match the official masters for both breaths, Ice Form and the nine ordinary voices, with dedicated checks for both freezes and Battle Fury",
     "Official shrines, Black Book rewards and scripted quest timers retain their owners",
+    "Skyrim: Dragon Aspect words two and three grant 25 base fire and frost resistance for 300 seconds at equal weight",
+    "Skyrim: audited all 81 shout ranks, including scripted elemental bursts and both material-impact wall effects",
     "All 76 voice spells are covered by the soul perk, with separate magnitude and duration exceptions",
     "Fire Breath preserves the material and impact routes at all three ranks. Only existing hazards become dedicated 30-second walls with soul-scaled contact damage; the ordinary wall spell and its ground hazards stay vanilla",
     "Frost Breath preserves the material and impact routes at all three ranks. Only existing hazards become dedicated 30-second walls with soul-scaled contact damage; the ordinary wall spell and its ground hazards stay vanilla",
@@ -256,6 +380,8 @@
     "GormlaithGoldenHilt shares level 150, native attributes and 11 distinct FT perks across all three appearances; scene-specific lists and flags are preserved",
     "HakonOneEye shares level 150, native attributes and 11 distinct FT perks across all three appearances; scene-specific lists and flags are preserved",
     "The time-wound quest, its battle scene and the Sovngarde finale remain owned by the game",
+    "USSEP: Dragon Aspect words two and three grant 25 base fire and frost resistance for 300 seconds at equal weight",
+    "USSEP: audited all 81 shout ranks, including scripted elemental bursts and both material-impact wall effects",
     "The alternate main ESP forwards all three USSEP hero records with the same stats and perks, including both original USSEP script bindings; all other records and masters match",
     "Slow Time matches Slow Time Edit: temporary unconditional 1.0 player clock precedes the world Voice cast",
     "Dragon Aspect keeps elemental defenses, armor, native shouts/perks and fixed 20% cooldown; adds the two schools, magic resistance and FT combat summon",
@@ -630,7 +756,7 @@
       "seconds": 0
     }
   ],
-  "pluginSHA256": "bb8ace87283db1c8dc3365dd5a541c80c69172c1cc9c5fc5c0aa89e49c349371",
+  "pluginSHA256": "4e3667b0a8f8adacfe7fad1e4ea421206888d7043f2e3607f7bbb28d94306f4a",
   "shoutAudio": {
     "voiceFiles": 1166,
     "playerVoiceTypes": 10,

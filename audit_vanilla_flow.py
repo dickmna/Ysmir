@@ -23,9 +23,9 @@ PLAYER_SHOUTS = {
     'Dragonborn.esm': ('0179D8', '01DF92', '0200C0', '02AD09'),
 }
 QUESTS_WITH_SCRIPTS = {'Dawnguard.esm:00C73A', 'Skyrim.esm:10D9F1'}
-# Only these types participate in tracing. NPCs, quest aliases and scripts are examined
-# separately at the boundaries; a script property can be a removal target rather than a cast.
-FOLLOW = {'SPEL', 'ENCH', 'MGEF', 'PROJ', 'EXPL', 'HAZD', 'ACTI', 'PERK'}
+# Follow explicit record links. A script property can also name a removal target.
+# NPC magic is optional; quest events are not executed by this static trace.
+FOLLOW = {'SPEL', 'ENCH', 'MGEF', 'PROJ', 'EXPL', 'HAZD', 'IPDS', 'IPCT', 'FLST', 'ACTI', 'PERK'}
 
 
 def digest(path):
@@ -83,7 +83,9 @@ def describe(row):
         if name:
             links.append(name)
         return name
-    if kind in {'SPEL', 'ENCH'}:
+    if kind == 'SHOU':
+        out['spells'] = [ref(U32(word,4)) for word in fields(row,'SNAM')]
+    elif kind in {'SPEL', 'ENCH'}:
         if kind == 'SPEL':
             b = field(row, 'SPIT')
             out.update(flags=hex(U32(b,4)), spellType=U32(b,8), cast=U32(b,16), delivery=U32(b,20), range=F32(b,28))
@@ -94,6 +96,7 @@ def describe(row):
     elif kind == 'MGEF':
         b = field(row, 'DATA')
         out.update(flags=hex(U32(b)), archetype=U32(b,64), actorValue=struct.unpack_from('<i',b,68)[0],
+                   secondActorValue=struct.unpack_from('<i',b,88)[0], secondActorValueWeight=F32(b,60),
                    cast=U32(b,80), delivery=U32(b,84), school=struct.unpack_from('<i',b,12)[0],
                    skillUsage=F32(b,104), keywords=[form(row,v[0]) for kw in fields(row,'KWDA')
                                                     for v in struct.iter_unpack('<I',kw)])
@@ -109,9 +112,20 @@ def describe(row):
                    range=F32(b,12), explosion=ref(U32(b,36)), impactForce=F32(b,52),
                    spread=F32(b,68), collisionRadius=F32(b,72))
     elif kind == 'EXPL':
-        out['placed'] = ref(U32(field(row,'DATA'),16))
+        b = field(row,'DATA')
+        out['placed'] = ref(U32(b,16))
+        out['impactSet'] = ref(U32(b,12))
+        out['enchantment'] = next((ref(U32(v)) for v in fields(row,'EITM')), None)
     elif kind == 'HAZD':
-        out['spell'] = ref(U32(field(row,'DATA'),24))
+        b = field(row,'DATA')
+        out['spell'] = ref(U32(b,24))
+        out['impactSet'] = ref(U32(b,32))
+    elif kind == 'IPDS':
+        out['impacts'] = [ref(U32(pair,4)) for pair in fields(row,'PNAM')]
+    elif kind == 'IPCT':
+        out['hazard'] = next((ref(U32(v)) for v in fields(row,'NAM2')), None)
+    elif kind == 'FLST':
+        out['members'] = [ref(U32(v)) for v in fields(row,'LNAM')]
     elif kind == 'PERK':
         entries = []
         current = None
@@ -131,7 +145,7 @@ def describe(row):
         out['entries'] = entries
     if kind in ('PROJ','EXPL','HAZD','ACTI') and fields(row,'MODL'):
         out['model'] = field(row,'MODL').rstrip(b'\0').decode('utf8','replace')
-    if kind in ('MGEF','ACTI','NPC_') or form(row, row['fid']) in QUESTS_WITH_SCRIPTS:
+    if kind in ('MGEF','ACTI','NPC_','EXPL') or form(row, row['fid']) in QUESTS_WITH_SCRIPTS:
         scripts = {}
         for name,props in vmad(row):
             values = {}
@@ -158,7 +172,9 @@ def describe(row):
     return out, links
 
 
-def trace(db, initial):
+def trace(db, initial, *, include_actor_magic=False):
+    follow = (FOLLOW | {'SHOU','NPC_'}) if include_actor_magic else FOLLOW
+    allowed = follow | {'NPC_','QUST'}
     queue = deque(initial)
     result = {}
     while queue:
@@ -168,8 +184,12 @@ def trace(db, initial):
         row = db[key]
         info, links = describe(row)
         result[key] = info
-        if row['tag'] in FOLLOW:
-            queue.extend(k for k in links if k in db and db[k]['tag'] in FOLLOW | {'NPC_','QUST'})
+        if include_actor_magic and row['tag'] == 'NPC_':
+            # Inspect the summon and its templates' spells, shouts and perks.
+            # Its possessions and unrelated quest references do not cast the player shout.
+            links = [form(row,U32(v)) for tag in ('SPLO','PRKR','TPLT') for v in fields(row,tag)]
+        if row['tag'] in follow:
+            queue.extend(k for k in links if k in db and db[k]['tag'] in allowed)
     return result
 
 

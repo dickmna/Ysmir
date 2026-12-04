@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.13 — 2026-12-04
+
+- Dragon Aspect now grants its listed frost resistance at the second and third words. Both main plugins give frost the same weight as fire, matching the USSEP fix.
+
 ## 1.4.12 — 2026-12-04
 
 - Fixed Battle Fury's actual ally buff to use the chosen rank for both speed and duration, including eligible commanded actors and wielders of enchanted melee weapons.

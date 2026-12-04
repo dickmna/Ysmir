@@ -131,7 +131,7 @@ sealed partial class YsmirBuild
         File.WriteAllLines(Path.Combine(root,"reports","unresolved.txt"),errors);
         if(errors.Length>0)throw new InvalidDataException("Unresolved links: "+string.Join("; ",errors.Take(15)));
         mod.ModHeader.Author="dickmna";
-        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.4.12. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
+        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.4.13. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
         mod.ModHeader.Flags|=SkyrimModHeader.HeaderFlag.Small;
         var path=Path.Combine(root,"package",output.FileName.String);
         var masters=new[]{"Skyrim","Update","Dawnguard","Dragonborn"}.Select(n=>K(n,0).ModKey).ToArray();
