@@ -118,7 +118,7 @@ Function StartFX()
     finishedIMOD03 = False
     Game.teachWord(myWord)
     Game.UnlockWord(myWord)
-    shoutGlobal.value = shoutGlobal.value + 1 as Float
+    shoutGlobal.SetValue(shoutGlobal.GetValue() + 1.0)
     wordSound.disableNoWait(False)
     soundWallWhisper.disableNoWait(False)
     If myQuest

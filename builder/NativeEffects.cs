@@ -51,9 +51,8 @@ sealed partial class YsmirBuild
     }
 
     void BattleFuryScaling() {
-        // The vanilla recipient casts a Self spell. Only the player owns the soul perk.
-        // Keep that original path at base strength and give a player with souls an
-        // identical targeted enchantment on the same recipient for perk evaluation.
+        // Keep the released 1.4.10 records and VMAD properties for outstanding effects.
+        // FuryAttackSpeed gives new casts their own rank-specific delivery.
         var receiver=EditEffect(K("Dragonborn",0x3CECD));
         var script=receiver.VirtualMachineAdapter!.Scripts.Single(s=>s.Name.Equals("DLC2VoiceBattleFuryScript",StringComparison.OrdinalIgnoreCase));
         var normal=script.Properties.OfType<ScriptObjectProperty>().Single(p=>p.Name=="DLC2VoiceElementalFury").Object.FormKey;

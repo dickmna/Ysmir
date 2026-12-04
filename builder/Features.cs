@@ -68,7 +68,16 @@ sealed partial class YsmirBuild
                 fixedMagnitude.Add(M(K(EF,id+(uint)tier)));
                 fixedDuration.Add(M(K(EF,id+(uint)tier)));
             }
-            foreach(var id in new[]{0x853u,0x863u,0x873u})magnitudeExtras.Add(M(K(EF,id+(uint)tier)));
+            // Use the low, middle and high native Chaos Damage enchantments as the
+            // damage scale. The three existing cloak/contact chains retain their art.
+            var chaos=Orig<IObjectEffectGetter>("Dragonborn",new uint[]{0x2C46E,0x2C470,0x2C472}[tier]);
+            var baseDamage=chaos.Effects.Select(slot=>slot.Data!.Magnitude).Distinct().Single();
+            foreach(var id in new[]{0x853u,0x863u,0x873u}) {
+                var contact=mod.Spells[M(K(EF,id+(uint)tier))];
+                contact.Effects.Single().Data!.Magnitude=baseDamage;
+                magnitudeExtras.Add(contact.FormKey);
+                fixedDuration.Add(contact.FormKey);
+            }
         }
     }
     void Sprint() {

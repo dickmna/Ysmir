@@ -59,7 +59,10 @@ def build(game, template, encoder, output, report):
     # Only the released response paths and BSA directory layout are reused.
     # Every byte of original voice audio comes from the official voice archive.
     directory = bytearray(template.read_bytes())
-    assert sha256(directory).hexdigest() == 'fd12dee7b07aaece79f830e27711ddbc18a2592304bc79ba76d0201739813f73'
+    # Both archives have the same directory layout. Original performances always come from Skyrim.
+    pinned = json.loads((Path(__file__).resolve().parent.parent / 'inputs/shout-audio-sha256.json').read_bytes())
+    assert sha256(directory).hexdigest() in {
+        'fd12dee7b07aaece79f830e27711ddbc18a2592304bc79ba76d0201739813f73', pinned['voiceBsa']}
     magic, version, start, flags, folders, files, _, name_size, kind = struct.unpack_from('<4s8I', directory)
     assert (magic, version, flags, files, kind) == (b'BSA\0', 105, 0x13, 1166, 8)
     pos = start + 24 * folders

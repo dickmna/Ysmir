@@ -118,7 +118,7 @@ Function StartFX()
     finishedIMOD03 = False
     Game.teachWord(myWord)
     Game.UnlockWord(myWord)
-    shoutGlobal.value = shoutGlobal.value + 1 as Float
+    shoutGlobal.SetValue(shoutGlobal.GetValue() + 1.0)
     wordSound.disableNoWait(False)
     soundWallWhisper.disableNoWait(False)
     If myQuest
@@ -196,7 +196,6 @@ Function StartWordWall()
   wordSound.enableNoWait(False)
   soundWallWhisper.enableNoWait(False)
   wordWall.playAnimation("Dark1Wild")
-  Debug.tracestack("registering for update", 0)
   Self.RegisterForSingleUpdate(0.5)
 EndFunction
 

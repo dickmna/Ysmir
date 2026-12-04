@@ -1,11 +1,45 @@
 {
   "status": "PASS",
   "verification": "Offline only; no in-game execution",
-  "records": 367,
-  "newRecords": 136,
+  "records": 378,
+  "newRecords": 147,
   "shouts": 27,
   "shoutSlots": 81,
   "scripts": 12,
+  "scriptSHA256": {
+    "Scripts/dbsanctuarywordwalltriggerscript.pex": "1332dfd8fae54df5827cffb6343f8d395dc0790b65bb8aeaf12d70660bc3b2b8",
+    "Scripts/dlc1wordwalltriggerscript.pex": "a7da8e1df2e88b797365da8475c60f6529a12a6d1c81cae109889081b54a0e85",
+    "Scripts/dlc2wordwalltriggerscript.pex": "502cbd21aabcd8a81e6fad22d074611ed44c89a162915df0ff7463ec69675af9",
+    "Scripts/wordwalltriggerscript.pex": "67d0b138b566970a7cb16118fce3889bd449e4b0b713cd6a8f5b5396c2c386ad",
+    "Scripts/YSMR_AncientDragonborn.pex": "caf24db53d0167b2b6093c152ba39e5ed130940686cad5ecfa0e7984a83753f5",
+    "Scripts/YSMR_BattleFury.pex": "4ba08310a1b364848255faab660b94fb46b70a41c3ba8aad1ae70796d1ea9ced",
+    "Scripts/YSMR_ElementalFury.pex": "fd018c552bb864020af27488bed150a90621ef45b84fcf975da11d972daecdac",
+    "Scripts/YSMR_FrostBreath.pex": "bf9d6cdf73f887e90c7769d2b900e75f4142a47a8b726ac30f4b178856c89b90",
+    "Scripts/YSMR_ShoutCooldown.pex": "00eb66185ae351a505767e3eff55042fe6d19c489023782b0ece7d54b3a149d9",
+    "Scripts/YSMR_Shrine.pex": "b680baad5286e8ebb5f72e5f11cb0368e00331239d638cd0c1a436b96ee0ec67",
+    "Scripts/YSMR_SpeedRefresh.pex": "d58baa3d0506125756198bbfe806a4818a157897bbe53ab78e0b7cd3a4fc0ad2",
+    "Scripts/YSMR_VoicePush.pex": "1d7eedde9beaac8cb0b3e0e11e60ad394f4fd396a4c4c6a94e31a2784e356a04"
+  },
+  "scriptUsage": {
+    "bound": [
+      "ysmr_ancientdragonborn",
+      "ysmr_battlefury",
+      "ysmr_elementalfury",
+      "ysmr_shoutcooldown",
+      "ysmr_voicepush"
+    ],
+    "wordWallOverrides": [
+      "dbsanctuarywordwalltriggerscript",
+      "dlc1wordwalltriggerscript",
+      "dlc2wordwalltriggerscript",
+      "wordwalltriggerscript"
+    ],
+    "legacySaveDependencies": [
+      "ysmr_frostbreath",
+      "ysmr_shrine",
+      "ysmr_speedrefresh"
+    ]
+  },
   "assets": 24,
   "native": {
     "officialMasters": 5,
@@ -20,11 +54,132 @@
       "Skyrim.esm:070981",
       "Dawnguard.esm:0030D2",
       "Dragonborn.esm:0179D8",
-      "Dragonborn.esm:0200C0",
-      "Dragonborn.esm:02AD09"
+      "Dragonborn.esm:0200C0"
     ],
-    "selectedShouts": 17,
-    "ussepHeroPluginSHA256": "57b23bba3196c45d0c101f4fd1fae7e15f4fd0d974e03699df6c1aea5c5a88af"
+    "selectedShouts": 18,
+    "furySamples": [
+      {
+        "rank": 1,
+        "souls": 0,
+        "neutralAttackSpeed": 1.3,
+        "damagePerElement": 10.0,
+        "elementalSeconds": 15.0,
+        "battleSeconds": 60.0
+      },
+      {
+        "rank": 1,
+        "souls": 20,
+        "neutralAttackSpeed": 1.45,
+        "damagePerElement": 15.0,
+        "elementalSeconds": 22.5,
+        "battleSeconds": 90.0
+      },
+      {
+        "rank": 1,
+        "souls": 40,
+        "neutralAttackSpeed": 1.6,
+        "damagePerElement": 20.0,
+        "elementalSeconds": 30.0,
+        "battleSeconds": 120.0
+      },
+      {
+        "rank": 1,
+        "souls": 100,
+        "neutralAttackSpeed": 2.05,
+        "damagePerElement": 35.0,
+        "elementalSeconds": 52.5,
+        "battleSeconds": 210.0
+      },
+      {
+        "rank": 1,
+        "souls": 115,
+        "neutralAttackSpeed": 2.1625,
+        "damagePerElement": 38.75,
+        "elementalSeconds": 58.125,
+        "battleSeconds": 232.5
+      },
+      {
+        "rank": 2,
+        "souls": 0,
+        "neutralAttackSpeed": 1.5,
+        "damagePerElement": 20.0,
+        "elementalSeconds": 15.0,
+        "battleSeconds": 120.0
+      },
+      {
+        "rank": 2,
+        "souls": 20,
+        "neutralAttackSpeed": 1.75,
+        "damagePerElement": 30.0,
+        "elementalSeconds": 22.5,
+        "battleSeconds": 180.0
+      },
+      {
+        "rank": 2,
+        "souls": 40,
+        "neutralAttackSpeed": 2.0,
+        "damagePerElement": 40.0,
+        "elementalSeconds": 30.0,
+        "battleSeconds": 240.0
+      },
+      {
+        "rank": 2,
+        "souls": 100,
+        "neutralAttackSpeed": 2.75,
+        "damagePerElement": 70.0,
+        "elementalSeconds": 52.5,
+        "battleSeconds": 420.0
+      },
+      {
+        "rank": 2,
+        "souls": 115,
+        "neutralAttackSpeed": 2.9375,
+        "damagePerElement": 77.5,
+        "elementalSeconds": 58.125,
+        "battleSeconds": 465.0
+      },
+      {
+        "rank": 3,
+        "souls": 0,
+        "neutralAttackSpeed": 1.7,
+        "damagePerElement": 30.0,
+        "elementalSeconds": 15.0,
+        "battleSeconds": 180.0
+      },
+      {
+        "rank": 3,
+        "souls": 20,
+        "neutralAttackSpeed": 2.05,
+        "damagePerElement": 45.0,
+        "elementalSeconds": 22.5,
+        "battleSeconds": 270.0
+      },
+      {
+        "rank": 3,
+        "souls": 40,
+        "neutralAttackSpeed": 2.4,
+        "damagePerElement": 60.0,
+        "elementalSeconds": 30.0,
+        "battleSeconds": 360.0
+      },
+      {
+        "rank": 3,
+        "souls": 100,
+        "neutralAttackSpeed": 3.45,
+        "damagePerElement": 105.0,
+        "elementalSeconds": 52.5,
+        "battleSeconds": 630.0
+      },
+      {
+        "rank": 3,
+        "souls": 115,
+        "neutralAttackSpeed": 3.7125,
+        "damagePerElement": 116.25,
+        "elementalSeconds": 58.125,
+        "battleSeconds": 697.5
+      }
+    ],
+    "ussepHeroPluginSHA256": "fadaf1f88ba2b4ca51fdb1d2d12c8fe43d6456b6bc3c8b3f268d1d50422b971f"
   },
   "checks": [
     "All records unique; group/subrecord boundaries valid",
@@ -72,22 +227,21 @@
     "DLC2CycloneShout word 1 retains native spell parameters, ordered effects and conditions",
     "DLC2CycloneShout word 2 retains native spell parameters, ordered effects and conditions",
     "DLC2CycloneShout word 3 retains native spell parameters, ordered effects and conditions",
-    "DLC2BattleFuryShout word 1 retains native spell parameters, ordered effects and conditions",
-    "DLC2BattleFuryShout word 2 retains native spell parameters, ordered effects and conditions",
-    "DLC2BattleFuryShout word 3 retains native spell parameters, ordered effects and conditions",
     "Five-second recovery is available for all 81 slots",
     "VoiceIceFormEffect keeps native paralysis, immunity, shaders and hit-dispel bindings at all three ranks. Frozen targets gain no extra magic resistance or armor",
     "DLC2VoiceIceFormEffect keeps native paralysis, immunity, shaders and hit-dispel bindings at all three ranks. Frozen targets gain no extra magic resistance or armor",
-    "Direct gameplay fields match the official masters for both breaths, Ice Form and the ten ordinary voices, with dedicated checks for both freezes and Battle Fury",
+    "Direct gameplay fields match the official masters for both breaths, Ice Form and the nine ordinary voices, with dedicated checks for both freezes and Battle Fury",
     "Official shrines, Black Book rewards and scripted quest timers retain their owners",
-    "All 76 voice spells qualify for 2.5% magnitude/duration per held soul",
+    "All 76 voice spells are covered by the soul perk, with separate magnitude and duration exceptions",
     "Fire Breath preserves the material and impact routes at all three ranks. Only existing hazards become dedicated 30-second walls with soul-scaled contact damage; the ordinary wall spell and its ground hazards stay vanilla",
     "Frost Breath preserves the material and impact routes at all three ranks. Only existing hazards become dedicated 30-second walls with soul-scaled contact damage; the ordinary wall spell and its ground hazards stay vanilla",
     "Each Aura Whisper rank has both original shaders at 500 outdoors and 300 indoors, with the native environment gate and original final effect",
     "Dismay preserves both native spell entries and stagger; 384 target/caster cases restrict only the new eligible species to player enemies",
     "Kyne keeps its faction and detection branches",
     "Marked for Death inherits the official armor calculation, stacking and recovery, adding only magic-resistance loss",
-    "Elemental Fury directly boosts both weapon-speed values and binds the three elemental bursts with the native equipment tests",
+    "Fury rank 1: both hands on the recipient, both weapon-speed baselines, one soul bonus, ally duration 60s, and three 10-point hostile bursts linked to the original Chaos tier",
+    "Fury rank 2: both hands on the recipient, both weapon-speed baselines, one soul bonus, ally duration 120s, and three 20-point hostile bursts linked to the original Chaos tier",
+    "Fury rank 3: both hands on the recipient, both weapon-speed baselines, one soul bonus, ally duration 180s, and three 30-point hostile bursts linked to the original Chaos tier",
     "Haknir keeps the original shared weapon enchantment",
     "All three official dashes directly apply the fixed nine-foot, one-second native self cloak",
     "The concentrating Whirlwind Cloak contact spell carries only knockback, with no chance roll or health damage",
@@ -105,22 +259,23 @@
     "The alternate main ESP forwards all three USSEP hero records with the same stats and perks, including both original USSEP script bindings; all other records and masters match",
     "Slow Time matches Slow Time Edit: temporary unconditional 1.0 player clock precedes the world Voice cast",
     "Dragon Aspect keeps elemental defenses, armor, native shouts/perks and fixed 20% cooldown; adds the two schools, magic resistance and FT combat summon",
-    "Battle Fury retains the ally enchantment, original conditions and actual duration on both soul-scaling paths",
+    "The former Battle Fury delivery and its properties still resolve for existing saves",
     "Durnehviir scales the official one-game-hour quest timer once per summon without replacing its scene, teaching or departure",
     "The compiled player alias and shout push script contain no movement sampling, marker spawning or target polling",
     "An upgraded player alias releases the previous seven animation registrations and pending update on load",
     "All 17 original shared-model shout links are accounted for, including the inherited NPC variants",
     "Native start-enabled player alias installs progression",
+    "The forced player alias grants the native ability that installs the soul scaling perk on the caster",
     "Cooldown script binds only to the existing player alias, with no properties or new quest",
     "Player alias ID and count stay unchanged",
     "SEQ contains the correct raw quest FormID and no count header",
-    "Twelve source scripts and twelve compiled PEX files",
     "All former FT EditorIDs use the YSMR namespace",
     "No FT script property remains in plugin bindings",
     "No FT identifier remains in shipped script sources",
     "Renamed Ancient Dragonborn property matches its VMAD binding",
     "Storm script is supplied by the original game, not bundled or overridden",
     "Fire-wyrm script is supplied by Dragonborn, not bundled or overridden",
+    "Packaged scripts match plugin and alias bindings, four vanilla word-wall overrides, and the three older save dependencies",
     "Every bound script resolves to package or verified original-game inventory",
     "Valid Skyrim PEX header: dbsanctuarywordwalltriggerscript.pex",
     "Valid Skyrim PEX header: dlc1wordwalltriggerscript.pex",
@@ -140,14 +295,20 @@
     "Compiled cooldown uses five seconds times the current native recovery multiplier",
     "Cooldown contains no polling, waits, SKSE, form lookup or actor-value mutation",
     "Cooldown accepts unknown Shout forms without a keyword, rank filter or SKSE shout API",
-    "Compiled free word unlock: wordwalltriggerscript",
-    "Word unlock never debits/refunds souls: wordwalltriggerscript",
-    "Compiled free word unlock: dlc1wordwalltriggerscript",
-    "Word unlock never debits/refunds souls: dlc1wordwalltriggerscript",
-    "Compiled free word unlock: dlc2wordwalltriggerscript",
-    "Word unlock never debits/refunds souls: dlc2wordwalltriggerscript",
     "Compiled free word unlock: dbsanctuarywordwalltriggerscript",
     "Word unlock never debits/refunds souls: dbsanctuarywordwalltriggerscript",
+    "Word wall advances the global once with the USSEP setter: dbsanctuarywordwalltriggerscript",
+    "Compiled free word unlock: dlc1wordwalltriggerscript",
+    "Word unlock never debits/refunds souls: dlc1wordwalltriggerscript",
+    "Word wall advances the global once with the USSEP setter: dlc1wordwalltriggerscript",
+    "Compiled free word unlock: dlc2wordwalltriggerscript",
+    "Word unlock never debits/refunds souls: dlc2wordwalltriggerscript",
+    "Word wall advances the global once with the USSEP setter: dlc2wordwalltriggerscript",
+    "Compiled free word unlock: wordwalltriggerscript",
+    "Word unlock never debits/refunds souls: wordwalltriggerscript",
+    "Word wall advances the global once with the USSEP setter: wordwalltriggerscript",
+    "Compiled Battle Fury checks both hands and hostility before casting exactly once from the original caster",
+    "Compiled Elemental Fury rolls independently on HitFrame with a two-second cooldown and bearer-centered cast per element",
     "Compiled behavior present: YSMR_ElementalFury",
     "Compiled behavior present: YSMR_VoicePush",
     "All 27 inventory model links and 81 ranked spell model links match the 1.3.3 installation archive",
@@ -448,6 +609,7 @@
     "Unrelenting Force uses its original projectile sound and native mix: A",
     "Unrelenting Force uses its original projectile sound and native mix: B",
     "Unrelenting Force uses its original projectile sound and native mix: C",
+    "All private forms have a current reference path except the three retired hero records kept for old saves",
     "Builder link validation and checksum match this binary"
   ],
   "playerCooldownSamples": [
@@ -468,7 +630,7 @@
       "seconds": 0
     }
   ],
-  "pluginSHA256": "e1c76da7a0f24561e659d24b15397517bc03e1d590cbd0ce1e40526e80f66369",
+  "pluginSHA256": "bb8ace87283db1c8dc3365dd5a541c80c69172c1cc9c5fc5c0aa89e49c349371",
   "shoutAudio": {
     "voiceFiles": 1166,
     "playerVoiceTypes": 10,

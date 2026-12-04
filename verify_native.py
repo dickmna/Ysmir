@@ -80,6 +80,90 @@ def verify_breath_walls(original, output, named, eligible, fixed, durations, che
         check(True, f'{element} Breath preserves the material and impact routes at all three ranks. Only existing hazards become dedicated 30-second walls with soul-scaled contact damage; the ordinary wall spell and its ground hazards stay vanilla')
 
 
+def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durations, check):
+    def gates(row):
+        return [(c[0], U16(c, 8), F32(c, 4), U32(c, 12), U32(c, 20)) for c in fields(row, 'CTDA')]
+
+    def close(a, b):
+        return math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-6)
+
+    speed_entries = [p for p in power if p['function'] == 5]  # Add Actor Value Mult
+    assert len(speed_entries) == 3
+    templates = (0x2C46E, 0x2C470, 0x2C472)
+    samples = []
+    for rank, (self_spell, battle, template, bonus) in enumerate(zip(
+            ranks(0x32921), ranks(0x302AD09), templates, (.30, .50, .70), strict=True), 1):
+        outer, = effects(battle)
+        assert (outer['area'], outer['duration'], outer['conditions']) == (25, 60*rank, [])
+        assert close(outer['mag'], 1+bonus)
+        relay = byid[outer['id']]
+        assert U32(field(relay, 'DATA')) & 0x600 == 0x600  # instant relay without a magnitude
+        ally = named[f'YSMR_BattleFuryAllySpell{rank}']
+        assert field(ally, 'FULL')==field(battle, 'FULL') and field(ally, 'MDOB')==field(battle, 'MDOB')
+        assert vmad(relay) == [('YSMR_BattleFury', [('AllyBuff', 1, ally['fid'])])]
+        rules = gates(relay)
+        original_rules = [gate for gate in gates(original['Dragonborn.esm:03CECE']) if gate[1] in (560, 715)]
+        assert rules[::2] == [(1, 700, 1, 0, 0)] * 4 and rules[1::2] == original_rules
+        scope = []
+        for p in speed_entries:
+            if any(U32(c,12)==self_spell['fid'] for _, c in p['conditions']):
+                scope.append(p)
+        entry, = scope
+        assert (entry['entry'], entry['tabs'], entry['values'][0]) == (29, 3, 133)
+        assert close(entry['values'][1], .025*bonus)
+        assert [(tab, c[0], U16(c,8), F32(c,4), U32(c,12)) for tab,c in entry['conditions']] == [
+            (1, 1, 72, 1, self_spell['fid']), (1, 0, 72, 1, ally['fid'])]
+        for spell, seconds in ((self_spell, 15), (ally, 60*rank)):
+            assert key(spell['fid']) in eligible & fixed and key(spell['fid']) not in durations
+            slots = effects(spell)
+            assert len(slots) == 2
+            for i, slot in enumerate(slots):
+                assert (slot['area'], slot['duration']) == (0, seconds)
+                assert close(slot['mag'], (1+bonus, bonus)[i])
+                expected = effects(original[key(spell['fid'])])[0]['conditions'] if spell is self_spell else []
+                assert slot['conditions'] == expected
+                effect = byid[slot['id']]
+                data = field(effect, 'DATA')
+                assert (U32(data,64), U32(data,68), U32(data,88), F32(data,60)) == (5, 85, 132, 1)
+                assert U32(data) & 0x600002 == 0x600002 and U32(field(effect,'KWDA')) == named['YSMR_ElementalFuryActive']['fid']
+                assert gates(effect) == [((160, 64)[i], 494, 0, 85, 0)]
+                if spell is ally:
+                    stock = field(original['Dragonborn.esm:03CECE'], 'DATA')
+                    assert U32(data, 8) == U32(data, 136) == 0
+                    assert all(U32(data, offset)==U32(stock, offset) for offset in (32,36,92,96,100,116,132))
+                for souls in (0, 20, 40, 100, 115):
+                    assert close(i + slot['mag'] + souls*entry['values'][1], 1+bonus*(1+.025*souls))
+            a,b = (byid[slot['id']] for slot in slots)
+            assert [(k,v) for k,v in a['fields'] if k not in ('EDID','CTDA')] == [
+                (k,v) for k,v in b['fields'] if k not in ('EDID','CTDA')]
+        caster = byid[effects(self_spell)[0]['id']]
+        (script, props), = vmad(caster)
+        assert script == 'YSMR_ElementalFury' and {p for p,_,_ in props} == {'Fire','Frost','Shock'}
+        chaos = original[f'Dragonborn.esm:{template:06X}']
+        base = 10 * rank
+        assert chaos['tag']=='ENCH' and {slot['mag'] for slot in effects(chaos)} == {base}
+        for element, _, burst_id in props:
+            burst = byid[burst_id]
+            aura, = effects(burst)
+            assert (aura['mag'], aura['duration']) == (12,1)
+            assert key(burst_id) in fixed & durations
+            cloak = field(byid[aura['id']], 'DATA')
+            assert (U32(cloak,64), U32(cloak,32)) == (35, {'Fire':0x1B212,'Frost':0x1F03A,'Shock':0x57C67}[element])
+            contact = byid[U32(cloak,8)]
+            damage, = effects(contact)
+            assert key(contact['fid']) in eligible & durations and key(contact['fid']) not in fixed
+            assert (damage['mag'],damage['duration']) == (base,1)
+            hit = byid[damage['id']]
+            assert U32(field(hit,'DATA')) & (1<<21) and gates(hit) == [(0,719,1,0,0)]
+        check(True, f'Fury rank {rank}: both hands on the recipient, both weapon-speed baselines, one soul bonus, ally duration {60*rank}s, and three {base}-point hostile bursts linked to the original Chaos tier')
+        for souls in (0, 20, 40, 100, 115):
+            multiplier = 1+.025*souls
+            samples.append(dict(rank=rank,souls=souls,neutralAttackSpeed=round(1+bonus*multiplier,5),
+                                damagePerElement=base*multiplier,elementalSeconds=15*multiplier,
+                                battleSeconds=60*rank*multiplier))
+    return samples
+
+
 def audit_native(plugin, byid, named, check):
     game = Path(os.environ.get('YSMIR_GAME_DATA', 'D:/SteamLibrary/steamapps/common/Skyrim Special Edition/Data'))
     original = {}
@@ -114,7 +198,7 @@ def audit_native(plugin, byid, named, check):
                 for e in effects(row)]
 
     changes = {0x13e07,0x2395a,0x2f7ba,0x32921,0x48ac9,0x5196a,0x7097b,0x7097c,0x7097d,
-               0x7097e,0x7097f,0x2007cb6,0x2008a62,0x301df92}
+               0x7097e,0x7097f,0x2007cb6,0x2008a62,0x301df92,0x302ad09}
     effect_changes = {0x3f9ea, 0x5d16b, 0x70980}
     expected = {f'{m}:{i}' for m,ids in PLAYER_SHOUTS.items() for i in ids}
     inherited = ('03EA30','044255','0A44C0','0EA075','0FEAD2','046B85')
@@ -137,7 +221,7 @@ def audit_native(plugin, byid, named, check):
                       f'{shout["edid"]} word {i} retains native spell parameters, ordered effects and conditions')
         if shout['fid'] not in changes:
             plain.append(sk)
-    assert len(roots)==76 and len(plain)==13
+    assert len(roots)==76 and len(plain)==12
     check(all(not byid[shout['fid']]['flags']&0x80 for shout in shouts.values()), 'Five-second recovery is available for all 81 slots')
 
     def ranks(shout):
@@ -174,7 +258,7 @@ def audit_native(plugin, byid, named, check):
                     assert a.get(col)==b.get(col),(k,col)
                 if k not in freezes and k!='Dragonborn.esm:03CECD':
                     assert a.get('scripts')==b.get('scripts'),k
-    check(True,'Direct gameplay fields match the official masters for both breaths, Ice Form and the ten ordinary voices, with dedicated checks for both freezes and Battle Fury')
+    check(True,'Direct gameplay fields match the official masters for both breaths, Ice Form and the nine ordinary voices, with dedicated checks for both freezes and Battle Fury')
     check(not any(tag in output for tag in ('Skyrim.esm:10D9F0','Skyrim.esm:10D9F1','Skyrim.esm:0E8281',
           'Dragonborn.esm:026480','Dawnguard.esm:00C73A')), 'Official shrines, Black Book rewards and scripted quest timers retain their owners')
 
@@ -182,10 +266,10 @@ def audit_native(plugin, byid, named, check):
     eligible={key(U32(x)) for x in fields(named['YSMR_ShoutsFormListMagnitude'],'LNAM')}
     fixed={key(U32(x)) for x in fields(named['YSMR_FixedMagnitudeSpells'],'LNAM')}
     durations={key(U32(x)) for x in fields(named['YSMR_FixedDurationSpells'],'LNAM')}
-    growth=[p for p in power if p['entry'] in (29,30)]
-    check(len(power)==2 and {p['entry'] for p in growth}=={29,30} and roots<=eligible and
+    growth=[p for p in power if p['function']==14]
+    check(len(power)==5 and len(growth)==2 and {p['entry'] for p in growth}=={29,30} and roots<=eligible and
           all(p['function']==14 and p['tabs']==3 and p['values'][0]==133 and math.isclose(p['values'][1],.025,rel_tol=1e-6) for p in growth),
-          'All 76 voice spells qualify for 2.5% magnitude/duration per held soul')
+          'All 76 voice spells are covered by the soul perk, with separate magnitude and duration exceptions')
     for p in growth:
         conditions=[(tab,U16(c,8),U32(c,12),F32(c,4),c[0]&1) for tab,c in p['conditions']]
         exc='YSMR_FixedMagnitudeSpells' if p['entry']==29 else 'YSMR_FixedDurationSpells'
@@ -249,12 +333,7 @@ def audit_native(plugin, byid, named, check):
           fields(winning[armor],'CTDA')==fields(original[armor],'CTDA') and
           fields(winning[armor],'KWDA')==fields(original[armor],'KWDA'),
           'Marked for Death inherits the official armor calculation, stacking and recovery, adding only magic-resistance loss')
-    for n,voice in enumerate(ranks(0x32921),1):
-        e,=effects(voice); m=byid[e['id']]; d=field(m,'DATA')
-        assert U32(d,64)==5 and (U32(d,68),U32(d,88))==(85,132) and math.isclose(e['mag'],1.1+.2*n,rel_tol=1e-6)
-        assert e['duration']==15 and e['conditions']==effects(original[key(voice['fid'])])[0]['conditions']
-        assert {p for _,props in vmad(m) for p,_,_ in props}=={'Fire','Frost','Shock'} and len(vmad(m))==1
-    check(True,'Elemental Fury directly boosts both weapon-speed values and binds the three elemental bursts with the native equipment tests')
+    fury_samples = verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durations, check)
     check('Skyrim.esm:02C56F' not in output,'Haknir keeps the original shared weapon enchantment')
     cloak=named['YSMR_SprintCollision']
     contact=named['YSMR_SprintStaggerSpell']
@@ -464,12 +543,10 @@ def audit_native(plugin, byid, named, check):
     recovery=named['YSMR_DragonAspectRecovery']
     assert key(recovery['fid']) in fixed&eligible and math.isclose(effects(recovery)[0]['mag'],.2,rel_tol=1e-6)
     check(True,'Dragon Aspect keeps elemental defenses, armor, native shouts/perks and fixed 20% cooldown; adds the two schools, magic resistance and FT combat summon')
-    bridge=byid[0x303cecd];scaled=named['YSMR_BattleFurySoulBuff']
-    assert vmad(bridge)[0][0]=='YSMR_BattleFury' and key(scaled['fid']) in eligible
-    source='Dragonborn.esm:03CECF'
-    check(quantities(scaled)==quantities(original[source]) and
-          effects(scaled)[0]['conditions']==effects(original[source])[0]['conditions'],
-          'Battle Fury retains the ally enchantment, original conditions and actual duration on both soul-scaling paths')
+    legacy = named['YSMR_BattleFurySoulBuff']
+    check(vmad(byid[0x303cecd])[0][0]=='YSMR_BattleFury' and key(legacy['fid']) in eligible and
+          quantities(legacy)==quantities(original['Dragonborn.esm:03CECF']),
+          'The former Battle Fury delivery and its properties still resolve for existing saves')
     decompiled=plugin.parent.parent/'verify-decompiled'
     pex=(decompiled/'YSMR_ShoutCooldown.psc').read_text().lower()
     official_timer=(plugin.parent.parent/'inputs/quest-interface/dlc1vqdragonscript.psc').read_text().lower()
@@ -497,4 +574,4 @@ def audit_native(plugin, byid, named, check):
     check(True,'All 17 original shared-model shout links are accounted for, including the inherited NPC variants')
     ordinary = [k for k in plain if shouts[k]['fid'] not in effect_changes]
     return dict(officialMasters=len(MASTERS),wordSlots=81,uniqueVoiceSpells=len(roots),ordinaryShouts=ordinary,
-                selectedShouts=len(changes | effect_changes),ussepHeroPluginSHA256=ussep_hash.lower() if ussep_hash else None), winning
+                selectedShouts=len(changes | effect_changes),furySamples=fury_samples,ussepHeroPluginSHA256=ussep_hash.lower() if ussep_hash else None), winning

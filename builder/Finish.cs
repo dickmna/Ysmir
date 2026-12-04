@@ -118,6 +118,7 @@ sealed partial class YsmirBuild
         Progression();
         AssetsAndModels();
         ShoutAudio();
+        FuryAttackSpeed();
         // These six original forms supply all of their own game data and presentation.
         // References to them resolve through the load order, including the USSEP school fix.
         mod.Remove(new uint[]{0x3EA30,0x44255,0xA44C0,0xEA075,0xFEAD2,0x46B85}.Select(id=>K("Skyrim",id)).ToArray());
@@ -130,7 +131,7 @@ sealed partial class YsmirBuild
         File.WriteAllLines(Path.Combine(root,"reports","unresolved.txt"),errors);
         if(errors.Length>0)throw new InvalidDataException("Unresolved links: "+string.Join("; ",errors.Take(15)));
         mod.ModHeader.Author="dickmna";
-        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.4.10. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
+        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.4.12. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
         mod.ModHeader.Flags|=SkyrimModHeader.HeaderFlag.Small;
         var path=Path.Combine(root,"package",output.FileName.String);
         var masters=new[]{"Skyrim","Update","Dawnguard","Dragonborn"}.Select(n=>K(n,0).ModKey).ToArray();
@@ -144,6 +145,20 @@ sealed partial class YsmirBuild
         Directory.CreateDirectory(Path.Combine(root,"package","SEQ"));
         // SEQ is an array of file-relative uint32 FormIDs, with no count/header.
         using(var w=new BinaryWriter(File.Create(Path.Combine(root,"package","SEQ",Path.GetFileNameWithoutExtension(output.FileName.String)+".seq"))))w.Write(((uint)masterCount<<24)|questKey.ID);
+        // The engine starts the SEQ quest, and the player alias looks up the optional
+        // NPC replacement list by ID. Other private records are reached through ESP links.
+        var roots = all.Keys.Where(key => key.ModKey != output).Append(questKey)
+            .Append(Named("YSMR_NPCShoutReplacements").FormKey);
+        var reachable = new HashSet<FormKey>();
+        var pending = new Stack<FormKey>(roots);
+        while (pending.TryPop(out var current)) {
+            if (!reachable.Add(current)) continue;
+            foreach (var link in all[current].EnumerateFormLinks()) {
+                if (all.ContainsKey(link.FormKey)) pending.Push(link.FormKey);
+            }
+        }
+        var unreferenced = all.Values.Where(r => r.FormKey.ModKey == output && !reachable.Contains(r.FormKey))
+            .Select(r => r.EditorID).Order(StringComparer.Ordinal).ToArray();
         var report=new {
             output=Path.GetFileName(path),inputs=inputHashes,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),ussepSHA256=WriteUssepHeroes(masters,write),bytes=new FileInfo(path).Length,
             masters=check.ModHeader.MasterReferences.Select(m=>m.Master.ToString()).ToArray(),records=all.Count,newRecords=all.Count(p=>p.Key.ModKey==output),
@@ -151,7 +166,7 @@ sealed partial class YsmirBuild
             spells=check.Spells.Select(s=>new{id=s.FormKey.ToString(),s.EditorID,effects=s.Effects.Select(e=>new{id=e.BaseEffect.FormKey.ToString(),e.Data?.Magnitude,e.Data?.Area,e.Data?.Duration}).ToArray()}).ToArray(),
             effects=check.MagicEffects.Select(e=>new{id=e.FormKey.ToString(),e.EditorID,type=e.Archetype.Type.ToString(),flags=e.Flags.ToString(),projectile=e.Projectile.FormKey.ToString(),keywords=e.Keywords?.Select(k=>k.FormKey.ToString()).ToArray(),scripts=e.VirtualMachineAdapter?.Scripts.Select(s=>s.Name).ToArray(),links=e.EnumerateFormLinks().Where(l=>!l.FormKey.IsNull).Select(l=>l.FormKey.ToString()).ToArray(),properties=e.VirtualMachineAdapter?.Scripts.SelectMany(s=>s.Properties.OfType<IScriptObjectPropertyGetter>().Select(p=>new{script=s.Name,p.Name,id=p.Object.FormKey.ToString()})).ToArray()}).ToArray(),
             baseline=check.Spells.Where(s=>official.ContainsKey(s.FormKey)).Select(s=>(ISpellGetter)official[s.FormKey]).Select(s=>new{id=s.FormKey.ToString(),s.EditorID,effects=s.Effects.Select(e=>new{id=e.BaseEffect.FormKey.ToString(),name=official[e.BaseEffect.FormKey].EditorID,e.Data?.Magnitude,e.Data?.Area,e.Data?.Duration}).ToArray()}).ToArray(),
-            unresolved=errors
+            unreferencedPrivateRecords=unreferenced,unresolved=errors
         };
         File.WriteAllText(Path.Combine(root,"reports","build.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
         Console.WriteLine($"Wrote {path}: {all.Count} records, {check.Shouts.Count} shouts, {new FileInfo(path).Length} bytes.");

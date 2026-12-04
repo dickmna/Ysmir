@@ -13,7 +13,7 @@ DIST = ROOT / "dist"
 MAIN = "Ysmir - Shout System Overhaul.esp"
 PATCH = "Ysmir - Immersive Illusion Spells Patch.esp"
 CHINESE_README = "Ysmir - 说明.txt"
-VERSION = "1.4.10"
+VERSION = "1.4.12"
 
 
 def digest(data):
@@ -34,15 +34,16 @@ def verified_main():
 
     scripts = sorted((PACKAGE / "Scripts").glob("*.pex"))
     seq = sorted((PACKAGE / "SEQ").glob("*.seq"))
-    assert len(scripts) == 12 and len(seq) == 1
+    assert len(seq) == 1
     for path in [*scripts, *seq]:
         files[path.relative_to(PACKAGE).as_posix()] = path.read_bytes()
+    assert {key: digest(data) for key, data in files.items() if key.startswith("Scripts/")} == report["scriptSHA256"]
     for asset in [*assets, audio["voices"], *audio["samples"]]:
         name = asset["path"]
         data = (PACKAGE / name).read_bytes()
         assert name not in files and digest(data) == asset["sha256"]
         files[name] = data
-    assert len(files) == 15 + report["assets"] + report["shoutAudio"]["samples"]
+    assert len(files) == len(scripts) + 3 + report["assets"] + report["shoutAudio"]["samples"]
     return files
 
 

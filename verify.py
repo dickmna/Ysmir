@@ -283,6 +283,11 @@ def main():
     native,winning=audit_native(path, byid, named, check)
     quest=named['YSMR_GeneralControllerQuest']
     check(U16(field(quest,'DNAM'))&1 and U32(field(quest,'ALFR'))==0x14,'Native start-enabled player alias installs progression')
+    ability = byid[U32(field(quest,'ALSP'))]
+    slot, = effects(ability)
+    check(not slot['conditions'] and U32(field(ability,'SPIT'),8)==4 and
+          U32(field(byid[slot['id']],'DATA'),136)==named['YSMR_DragonSoulPower']['fid'],
+          'The forced player alias grants the native ability that installs the soul scaling perk on the caster')
     alias_bindings=[];vmad(quest,alias_bindings)
     check(alias_bindings==[dict(quest=quest['fid'],alias=0,scripts=[('YSMR_ShoutCooldown',[])])],'Cooldown script binds only to the existing player alias, with no properties or new quest')
     check(len(fields(quest,'ALST'))==1 and U32(field(quest,'ALST'))==0,'Player alias ID and count stay unchanged')
@@ -290,7 +295,6 @@ def main():
     check(seq==struct.pack('<I',quest['fid']),'SEQ contains the correct raw quest FormID and no count header')
     script_sources={p.stem.lower():p.read_text(encoding='utf-8-sig') for p in (PKG/'Source'/'Scripts').glob('*.psc')}
     scripts=list((PKG/'Scripts').glob('*.pex'))
-    check(len(scripts)==len(script_sources)==12,'Twelve source scripts and twelve compiled PEX files')
     check(not any(r['edid'].startswith('FT_') for r in rs),'All former FT EditorIDs use the YSMR namespace')
     check(not any('FT_' in k for r in rs for n,props in vmad(r) for k,t,v in props),'No FT script property remains in plugin bindings')
     check(not any('FT_' in s for s in script_sources.values()),'No FT identifier remains in shipped script sources')
@@ -301,6 +305,12 @@ def main():
     check('ysmr_storm' not in own_scripts and 'magicprojectilestormscript' not in own_scripts and 'magicprojectilestormscript' in stock_scripts,'Storm script is supplied by the original game, not bundled or overridden')
     check('ysmr_firebreath' not in own_scripts and 'dlc2voicefirebreathscript' not in own_scripts and 'dlc2voicefirebreathscript' in stock_scripts,'Fire-wyrm script is supplied by Dragonborn, not bundled or overridden')
     bindings={n.lower() for r in rs for n,_ in vmad(r)}
+    word_walls={'wordwalltriggerscript','dlc1wordwalltriggerscript','dlc2wordwalltriggerscript','dbsanctuarywordwalltriggerscript'}
+    legacy={'ysmr_frostbreath','ysmr_shrine','ysmr_speedrefresh'}
+    active={name for name in bindings if name.startswith('ysmr_')}
+    check(not active & legacy and own_scripts==set(script_sources)==active|word_walls|legacy,
+          'Packaged scripts match plugin and alias bindings, four vanilla word-wall overrides, and the three older save dependencies')
+    script_hashes={p.relative_to(PKG).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(scripts)}
     check(bindings<=own_scripts|stock_scripts,'Every bound script resolves to package or verified original-game inventory')
     for p in scripts:
         check(p.read_bytes()[:4]==bytes.fromhex('fa57c0de'),'Valid Skyrim PEX header: '+p.name)
@@ -320,10 +330,24 @@ def main():
     check(not re.search(r'\b(while|register\w*|onupdate\w*|wait\w*|skse|game|getform\w*|setactorvalue|forceactorvalue|modactorvalue)\b',cooldown),'Cooldown contains no polling, waits, SKSE, form lookup or actor-value mutation')
     check('magicshout' not in cooldown and 'getnth' not in cooldown,'Cooldown accepts unknown Shout forms without a keyword, rank filter or SKSE shout API')
     cooldown_samples=[dict(multiplier=m,seconds=5*m) for m in (1,.8,.6,0)]
-    for name in ('wordwalltriggerscript','dlc1wordwalltriggerscript','dlc2wordwalltriggerscript','dbsanctuarywordwalltriggerscript'):
+    for name in sorted(word_walls):
         p=next(p for p in decompiled.glob('*.psc') if p.stem.lower()==name);s=p.read_text().lower()
         check(s.count('game.unlockword(')==1 and s.index('game.unlockword(')>s.index('game.teachword('),'Compiled free word unlock: '+name)
         check('modactorvalue("dragonsouls"' not in s,'Word unlock never debits/refunds souls: '+name)
+        check('shoutglobal.setvalue(shoutglobal.getvalue() + 1.0)' in s and 'debug.tracestack(' not in s,
+              'Word wall advances the global once with the USSEP setter: '+name)
+    ally=(decompiled/'YSMR_BattleFury.psc').read_text().lower().split('if allybuff',1)[1].split('if (akcaster == playerref',1)[0]
+    gates=['aktarget == akcaster','aktarget.isdead()', 'aktarget.ishostiletoactor(akcaster)',
+           'akcaster.ishostiletoactor(aktarget)', 'aktarget.getequippeditemtype(1)','aktarget.getequippeditemtype(0)',
+           'right >= 1 && right <= 6 || left >= 1 && left <= 6']
+    cast='allybuff.cast(akcaster as objectreference, aktarget as objectreference)'
+    check(ally.count(cast)==1 and all(g in ally.split(cast)[0] for g in gates) and 'enchant' not in ally,
+          'Compiled Battle Fury checks both hands and hostility before casting exactly once from the original caster')
+    bursts=(decompiled/'YSMR_ElementalFury.psc').read_text().lower()
+    check(bursts.count('utility.randomint(1, 100) <= 50')==3 and
+          all(f'{e}ready = now + 2.0' in bursts and f'{e}.cast(bearer as objectreference, bearer as objectreference)' in bursts
+              for e in ('fire','frost','shock')) and 'asEventName != "HitFrame"'.lower() in bursts,
+          'Compiled Elemental Fury rolls independently on HitFrame with a two-second cooldown and bearer-centered cast per element')
     for name,needles in {'YSMR_ElementalFury':['registerforanimationevent','onanimationevent','getcurrentrealtime','lastclock','fire.cast','frost.cast','shock.cast'], 'YSMR_VoicePush':['caster.pushactoraway(target','getactorvalue("dragonsouls")','0.025','game.getplayer()','force += 5.0']}.items():
         p=next(p for p in decompiled.glob('*.psc') if p.stem.lower()==name.lower());s=p.read_text().lower()
         check(all(x in s for x in needles),'Compiled behavior present: '+name)
@@ -385,10 +409,15 @@ def main():
     check(not any('phantom' in a['path'].lower() or 'powerwordsah' in a['path'].lower() for a in assets),'Removed Phantom Form models and word-wall mesh stay excluded')
     shout_audio = verify_shout_audio(shouts, byid, named, winning, check)
     build=json.loads((REPORT/'build.json').read_text())
+    retired_heroes={'YSMR_Valor_FelldirTheOld','YSMR_Valor_GormlaithGoldenHilt','YSMR_Valor_HakonOneEye'}
+    check(set(build['unreferencedPrivateRecords'])==retired_heroes and all(name in named for name in retired_heroes),
+          'All private forms have a current reference path except the three retired hero records kept for old saves')
     check(not build['unresolved'] and build['sha256'].lower()==hashlib.sha256(path.read_bytes()).hexdigest(),'Builder link validation and checksum match this binary')
     result=dict(status='PASS',verification='Offline only; no in-game execution',records=len(rs),
                 newRecords=sum(r['fid']>>24==own for r in rs),shouts=len(shouts),shoutSlots=sum(len(fields(r,'SNAM')) for r in shouts),
-                scripts=len(scripts),assets=len(assets),native=native,checks=checks,playerCooldownSamples=cooldown_samples,
+                scripts=len(scripts),scriptSHA256=script_hashes,
+                scriptUsage=dict(bound=sorted(active),wordWallOverrides=sorted(word_walls),legacySaveDependencies=sorted(legacy)),
+                assets=len(assets),native=native,checks=checks,playerCooldownSamples=cooldown_samples,
                 pluginSHA256=hashlib.sha256(path.read_bytes()).hexdigest())
     result['shoutAudio'] = shout_audio
     (REPORT/'verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')

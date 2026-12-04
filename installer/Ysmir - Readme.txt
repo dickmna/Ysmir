@@ -1,4 +1,4 @@
-Ysmir - Shout System Overhaul 1.4.10
+Ysmir - Shout System Overhaul 1.4.12
 
 Installation
 
@@ -22,7 +22,11 @@ Call of Valor summons the original Nord heroes for 60 seconds. In Sovngarde, in 
 
 Dismay retains the original stagger and its level limits of 7, 15 and 24 for 30 seconds. The player can also frighten hostile undead, Daedra, dragons and Dwarven automatons.
 
-Elemental Fury increases attack speed to 1.3, 1.5 or 1.7 times normal for 15 seconds with enchanted or unenchanted weapons. Each hit can trigger fire, frost and shock bursts. Each element has a 50% chance and its own two-second cooldown.
+Elemental Fury increases attack speed by 30%, 50% or 70% for 15 seconds. It works with enchanted melee weapons and applies to both hands. On an attack swing, fire, frost and shock each have a 50% chance to burst around the wielder, with a separate two-second cooldown for each element. A burst deals 10, 20 or 30 base damage per element at the respective word rank. Each unspent soul increases that damage by 2.5%.
+
+Battle Fury grants the same attack-speed bonuses to nearby nonhostile melee combatants within 25 feet, including eligible commanded actors. The base durations are 60, 120 and 180 seconds. The recipient can wield an enchanted weapon in either hand.
+
+For both shouts, dragon souls scale the bonus to attack speed. With 40 unspent souls, the third word gives a 140% bonus, bringing normal attack speed to 2.40 times its original value. Elemental Fury then deals 60 base damage per triggered element.
 
 Kyne's Peace can calm every type of target and retains its original animal detection and temporary faction behavior. Its base level limit is 20. The three ranks have areas of 75, 150 and 250 and last 60, 120 and 180 seconds.
 
@@ -48,7 +52,7 @@ Fire Breath and Frost Breath leave a wall of their element wherever that rank or
 
 Ice Form freezes targets for 15, 30 or 60 seconds at base. With the Dragonborn Frost Black Book reward, each rank of Frost Breath can also freeze targets for a base 15 seconds. Follow-up spells, shouts and weapon hits use the frozen target's normal defenses.
 
-The other ten shouts follow their original gameplay with dragon soul scaling. Durnehviir's quest controls his arrival, word teaching and departure. His stay lasts one in-game hour times the soul multiplier. Battle Fury retains the original ally weapon enchantment and its 15-second base duration. With dragon souls, the player applies the scaled enchantment to the same ally.
+The other nine shouts follow their original gameplay with dragon soul scaling. Durnehviir's quest controls his arrival, word teaching and departure. His stay lasts one in-game hour times the soul multiplier.
 
 Presentation
 

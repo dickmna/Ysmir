@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.12 — 2026-12-04
+
+- Fixed Battle Fury's actual ally buff to use the chosen rank for both speed and duration, including eligible commanded actors and wielders of enchanted melee weapons.
+- Elemental Fury and Battle Fury apply the attack-speed bonus to both hands. Each unspent soul adds 2.5% of that rank's 30%, 50% or 70% bonus. With 40 souls, the third word reaches 2.40 times normal attack speed.
+- Elemental Fury uses the 10, 20 and 30 damage tiers of Dragonborn's Chaos Damage enchantments for each element. Fire already used these values. Frost and shock gain 5 base points at each rank. Soul growth applies to damage, with the same attack animation, burst visuals and independent two-second cooldowns.
+- The four word-wall scripts now update their counters through native global-variable accessors and preserve the USSEP quest flow. Existing saves retain their form identifiers and script names.
+
 ## 1.4.10 — 2026-11-29
 
 - Removed the 99 Magic Resistance and 500 armor that Ice Form and Dragonborn Frost granted to frozen targets. Follow-up damage uses the target's usual defenses.

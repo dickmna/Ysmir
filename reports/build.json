@@ -19,24 +19,24 @@
     },
     {
       "name": "Ysmir - Shout System Overhaul.esp",
-      "sha256": "8FCC153FBE04DB004B362BAEE246F5D65059778368BD5E77DA82E9BDEBCBE09C"
+      "sha256": "E1C76DA7A0F24561E659D24B15397517BC03E1D590CBD0CE1E40526E80F66369"
     },
     {
-      "name": "Unofficial Skyrim Special Edition Patch.esp",
+      "name": "unofficial skyrim special edition patch.esp",
       "sha256": "C496E65927A75A6209BF0DB58FFE62047F5FBF03063A399C6E2FF1CED98548A5"
     }
   ],
-  "sha256": "E1C76DA7A0F24561E659D24B15397517BC03E1D590CBD0CE1E40526E80F66369",
-  "ussepSHA256": "57B23BBA3196C45D0C101F4FD1FAE7E15F4FD0D974E03699DF6C1AEA5C5A88AF",
-  "bytes": 119231,
+  "sha256": "BB8ACE87283DB1C8DC3365DD5A541C80C69172C1CC9C5FC5C0AA89E49C349371",
+  "ussepSHA256": "FADAF1F88BA2B4CA51FDB1D2D12C8FE43D6456B6BC3C8B3F268D1D50422B971F",
+  "bytes": 124990,
   "masters": [
     "Skyrim.esm",
     "Update.esm",
     "Dawnguard.esm",
     "Dragonborn.esm"
   ],
-  "records": 367,
-  "newRecords": 136,
+  "records": 378,
+  "newRecords": 147,
   "shouts": [
     {
       "id": "013E07:Skyrim.esm",
@@ -554,20 +554,20 @@
   ],
   "spells": [
     {
-      "id": "0008AC:Ysmir - Shout System Overhaul.esp",
-      "EditorID": "YSMR_FrostBreathWallSpell",
+      "id": "0008C6:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_BattleFuryAllySpell3",
       "effects": [
         {
-          "id": "0008AA:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 20,
+          "id": "0008C2:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 1.7,
           "Area": 0,
-          "Duration": 1
+          "Duration": 180
         },
         {
-          "id": "0B72A0:Skyrim.esm",
-          "Magnitude": 50,
+          "id": "0008C3:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 0.7,
           "Area": 0,
-          "Duration": 5
+          "Duration": 180
         }
       ]
     },
@@ -802,6 +802,12 @@
           "Magnitude": 1.3,
           "Area": 0,
           "Duration": 15
+        },
+        {
+          "id": "0008C7:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 0.3,
+          "Area": 0,
+          "Duration": 15
         }
       ]
     },
@@ -814,6 +820,12 @@
           "Magnitude": 1.5,
           "Area": 0,
           "Duration": 15
+        },
+        {
+          "id": "0008C8:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 0.5,
+          "Area": 0,
+          "Duration": 15
         }
       ]
     },
@@ -824,6 +836,12 @@
         {
           "id": "000837:Ysmir - Shout System Overhaul.esp",
           "Magnitude": 1.7,
+          "Area": 0,
+          "Duration": 15
+        },
+        {
+          "id": "0008C9:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 0.7,
           "Area": 0,
           "Duration": 15
         }
@@ -1968,7 +1986,7 @@
       "EditorID": "DLC2VoiceBattleFury01",
       "effects": [
         {
-          "id": "03CECD:Dragonborn.esm",
+          "id": "0008BF:Ysmir - Shout System Overhaul.esp",
           "Magnitude": 1.3,
           "Area": 25,
           "Duration": 60
@@ -1980,7 +1998,7 @@
       "EditorID": "DLC2VoiceBattleFury02",
       "effects": [
         {
-          "id": "03CECD:Dragonborn.esm",
+          "id": "0008C0:Ysmir - Shout System Overhaul.esp",
           "Magnitude": 1.5,
           "Area": 25,
           "Duration": 120
@@ -1992,10 +2010,64 @@
       "EditorID": "DLC2VoiceBattleFury03",
       "effects": [
         {
-          "id": "03CECD:Dragonborn.esm",
+          "id": "0008C1:Ysmir - Shout System Overhaul.esp",
           "Magnitude": 1.7,
           "Area": 25,
           "Duration": 180
+        }
+      ]
+    },
+    {
+      "id": "0008C5:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_BattleFuryAllySpell2",
+      "effects": [
+        {
+          "id": "0008C2:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 1.5,
+          "Area": 0,
+          "Duration": 120
+        },
+        {
+          "id": "0008C3:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 0.5,
+          "Area": 0,
+          "Duration": 120
+        }
+      ]
+    },
+    {
+      "id": "0008C4:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_BattleFuryAllySpell1",
+      "effects": [
+        {
+          "id": "0008C2:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 1.3,
+          "Area": 0,
+          "Duration": 60
+        },
+        {
+          "id": "0008C3:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 0.3,
+          "Area": 0,
+          "Duration": 60
+        }
+      ]
+    },
+    {
+      "id": "0008AC:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_FrostBreathWallSpell",
+      "effects": [
+        {
+          "id": "0008AA:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 20,
+          "Area": 0,
+          "Duration": 1
+        },
+        {
+          "id": "0B72A0:Skyrim.esm",
+          "Magnitude": 50,
+          "Area": 0,
+          "Duration": 5
         }
       ]
     },
@@ -2125,7 +2197,7 @@
       "effects": [
         {
           "id": "000835:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 25,
+          "Magnitude": 30,
           "Area": 0,
           "Duration": 1
         }
@@ -2137,7 +2209,7 @@
       "effects": [
         {
           "id": "000835:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 15,
+          "Magnitude": 20,
           "Area": 0,
           "Duration": 1
         }
@@ -2149,7 +2221,7 @@
       "effects": [
         {
           "id": "000835:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 5,
+          "Magnitude": 10,
           "Area": 0,
           "Duration": 1
         }
@@ -2197,7 +2269,7 @@
       "effects": [
         {
           "id": "000831:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 25,
+          "Magnitude": 30,
           "Area": 0,
           "Duration": 1
         }
@@ -2209,7 +2281,7 @@
       "effects": [
         {
           "id": "000831:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 15,
+          "Magnitude": 20,
           "Area": 0,
           "Duration": 1
         }
@@ -2221,7 +2293,7 @@
       "effects": [
         {
           "id": "000831:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 5,
+          "Magnitude": 10,
           "Area": 0,
           "Duration": 1
         }
@@ -2276,42 +2348,6 @@
       ]
     },
     {
-      "id": "00083C:Ysmir - Shout System Overhaul.esp",
-      "EditorID": "YSMR_Elemental_FlameBlastDmg2",
-      "effects": [
-        {
-          "id": "00082D:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 20,
-          "Area": 0,
-          "Duration": 1
-        }
-      ]
-    },
-    {
-      "id": "00083B:Ysmir - Shout System Overhaul.esp",
-      "EditorID": "YSMR_Elemental_FlameBlastDmg",
-      "effects": [
-        {
-          "id": "00082D:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 10,
-          "Area": 0,
-          "Duration": 1
-        }
-      ]
-    },
-    {
-      "id": "00083A:Ysmir - Shout System Overhaul.esp",
-      "EditorID": "YSMR_Elemental_FlameBlastAuraSpell3",
-      "effects": [
-        {
-          "id": "00082C:Ysmir - Shout System Overhaul.esp",
-          "Magnitude": 12,
-          "Area": 0,
-          "Duration": 1
-        }
-      ]
-    },
-    {
       "id": "0E4CB7:Skyrim.esm",
       "EditorID": "StormCallLightningBolt01",
       "effects": [
@@ -2344,6 +2380,42 @@
           "Magnitude": 80,
           "Area": 0,
           "Duration": 0
+        }
+      ]
+    },
+    {
+      "id": "00083C:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_Elemental_FlameBlastDmg2",
+      "effects": [
+        {
+          "id": "00082D:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 20,
+          "Area": 0,
+          "Duration": 1
+        }
+      ]
+    },
+    {
+      "id": "00083B:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_Elemental_FlameBlastDmg",
+      "effects": [
+        {
+          "id": "00082D:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 10,
+          "Area": 0,
+          "Duration": 1
+        }
+      ]
+    },
+    {
+      "id": "00083A:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_Elemental_FlameBlastAuraSpell3",
+      "effects": [
+        {
+          "id": "00082C:Ysmir - Shout System Overhaul.esp",
+          "Magnitude": 12,
+          "Area": 0,
+          "Duration": 1
         }
       ]
     },
@@ -2386,58 +2458,81 @@
   ],
   "effects": [
     {
-      "id": "0008AA:Ysmir - Shout System Overhaul.esp",
-      "EditorID": "YSMR_FrostBreathWallDamage",
-      "type": "DualValueModifier",
-      "flags": "Hostile, Detrimental, FXPersist, NoRecast, PowerAffectsMagnitude",
-      "projectile": "02F774:Skyrim.esm",
-      "keywords": [
-        "01CEAE:Skyrim.esm",
-        "046B99:Skyrim.esm"
+      "id": "0008C1:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_BattleFuryAllyCast3",
+      "type": "Script",
+      "flags": "Recover, NoDuration, NoMagnitude",
+      "projectile": "Null",
+      "keywords": null,
+      "scripts": [
+        "YSMR_BattleFury"
       ],
-      "scripts": null,
       "links": [
-        "0435A5:Skyrim.esm",
-        "01CEAE:Skyrim.esm",
-        "046B99:Skyrim.esm",
-        "032DAA:Skyrim.esm",
-        "01F03A:Skyrim.esm",
-        "02F774:Skyrim.esm",
-        "0334B9:Skyrim.esm",
-        "032DA7:Skyrim.esm",
-        "03E5E3:Skyrim.esm",
-        "03EDD5:Skyrim.esm",
-        "03F1F0:Skyrim.esm",
-        "03EAC6:Skyrim.esm"
+        "0008C6:Ysmir - Shout System Overhaul.esp",
+        "00081E:Ysmir - Shout System Overhaul.esp",
+        "03FA58:Skyrim.esm",
+        "0510D3:Skyrim.esm",
+        "01C2AF:Skyrim.esm",
+        "0510D4:Skyrim.esm",
+        "0440D4:Skyrim.esm",
+        "0A28C4:Skyrim.esm",
+        "0A0F53:Skyrim.esm",
+        "013796:Skyrim.esm",
+        "013797:Skyrim.esm",
+        "01397A:Skyrim.esm"
       ],
-      "properties": null
+      "properties": [
+        {
+          "script": "YSMR_BattleFury",
+          "Name": "AllyBuff",
+          "id": "0008C6:Ysmir - Shout System Overhaul.esp"
+        }
+      ]
     },
     {
-      "id": "0008A1:Ysmir - Shout System Overhaul.esp",
-      "EditorID": "YSMR_FireBreathWallDamage",
-      "type": "ValueModifier",
-      "flags": "Hostile, Detrimental, NoArea, FXPersist, NoRecast, PowerAffectsMagnitude, NoDeathDispel",
-      "projectile": "012E84:Skyrim.esm",
+      "id": "0008C9:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_Elemental_VoiceElementalFury3Normalized",
+      "type": "DualValueModifier",
+      "flags": "Recover, DispelWithKeywords, NoArea, PowerAffectsMagnitude, PowerAffectsDuration",
+      "projectile": "Null",
       "keywords": [
-        "01CEAD:Skyrim.esm",
-        "046B99:Skyrim.esm"
+        "00084B:Ysmir - Shout System Overhaul.esp"
       ],
-      "scripts": null,
+      "scripts": [
+        "YSMR_ElementalFury"
+      ],
       "links": [
-        "0435A5:Skyrim.esm",
-        "01CEAD:Skyrim.esm",
-        "046B99:Skyrim.esm",
-        "0140EC:Skyrim.esm",
-        "01B212:Skyrim.esm",
-        "012E84:Skyrim.esm",
-        "01B211:Skyrim.esm",
+        "00083A:Ysmir - Shout System Overhaul.esp",
+        "000840:Ysmir - Shout System Overhaul.esp",
+        "000846:Ysmir - Shout System Overhaul.esp",
+        "00081C:Ysmir - Shout System Overhaul.esp",
+        "00084B:Ysmir - Shout System Overhaul.esp",
+        "03FA58:Skyrim.esm",
+        "0510D3:Skyrim.esm",
+        "07534B:Skyrim.esm",
         "01C2AF:Skyrim.esm",
-        "03C8F8:Skyrim.esm",
-        "03C8F9:Skyrim.esm",
-        "03C8FA:Skyrim.esm",
-        "03C8FB:Skyrim.esm"
+        "0510D4:Skyrim.esm",
+        "0440D4:Skyrim.esm",
+        "0A28C4:Skyrim.esm",
+        "0A0F53:Skyrim.esm"
       ],
-      "properties": null
+      "properties": [
+        {
+          "script": "YSMR_ElementalFury",
+          "Name": "Fire",
+          "id": "00083A:Ysmir - Shout System Overhaul.esp"
+        },
+        {
+          "script": "YSMR_ElementalFury",
+          "Name": "Frost",
+          "id": "000840:Ysmir - Shout System Overhaul.esp"
+        },
+        {
+          "script": "YSMR_ElementalFury",
+          "Name": "Shock",
+          "id": "000846:Ysmir - Shout System Overhaul.esp"
+        }
+      ]
     },
     {
       "id": "013E08:Skyrim.esm",
@@ -2751,29 +2846,36 @@
       ]
     },
     {
-      "id": "000894:Ysmir - Shout System Overhaul.esp",
-      "EditorID": "YSMR_BattleFurySoulEnchantment",
-      "type": "EnhanceWeapon",
-      "flags": "Recover, PowerAffectsMagnitude",
+      "id": "0008C0:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_BattleFuryAllyCast2",
+      "type": "Script",
+      "flags": "Recover, NoDuration, NoMagnitude",
       "projectile": "Null",
       "keywords": null,
-      "scripts": null,
+      "scripts": [
+        "YSMR_BattleFury"
+      ],
       "links": [
-        "0435A5:Skyrim.esm",
+        "0008C5:Ysmir - Shout System Overhaul.esp",
+        "00081E:Ysmir - Shout System Overhaul.esp",
         "03FA58:Skyrim.esm",
         "0510D3:Skyrim.esm",
-        "0200C7:Dragonborn.esm",
         "01C2AF:Skyrim.esm",
         "0510D4:Skyrim.esm",
         "0440D4:Skyrim.esm",
         "0A28C4:Skyrim.esm",
         "0A0F53:Skyrim.esm",
-        "000014:Skyrim.esm",
         "013796:Skyrim.esm",
         "013797:Skyrim.esm",
         "01397A:Skyrim.esm"
       ],
-      "properties": null
+      "properties": [
+        {
+          "script": "YSMR_BattleFury",
+          "Name": "AllyBuff",
+          "id": "0008C5:Ysmir - Shout System Overhaul.esp"
+        }
+      ]
     },
     {
       "id": "078B9D:Skyrim.esm",
@@ -4746,54 +4848,79 @@
       ]
     },
     {
-      "id": "00085E:Ysmir - Shout System Overhaul.esp",
-      "EditorID": "YSMR_Shout_ShockDamageBoltStormAimed",
+      "id": "0008C8:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_Elemental_VoiceElementalFury2Normalized",
       "type": "DualValueModifier",
-      "flags": "Hostile, Detrimental, NoArea, FXPersist, PowerAffectsMagnitude, NoDeathDispel",
-      "projectile": "000887:Ysmir - Shout System Overhaul.esp",
-      "keywords": [
-        "01CEAF:Skyrim.esm",
-        "046B99:Skyrim.esm"
-      ],
-      "scripts": null,
-      "links": [
-        "0435A5:Skyrim.esm",
-        "01CEAF:Skyrim.esm",
-        "046B99:Skyrim.esm",
-        "03BF79:Skyrim.esm",
-        "000887:Ysmir - Shout System Overhaul.esp",
-        "0EAFE3:Skyrim.esm",
-        "058E9B:Skyrim.esm",
-        "025DAB:Skyrim.esm",
-        "03F208:Skyrim.esm",
-        "03F20C:Skyrim.esm",
-        "03F1F0:Skyrim.esm",
-        "03F206:Skyrim.esm"
-      ],
-      "properties": null
-    },
-    {
-      "id": "000880:Ysmir - Shout System Overhaul.esp",
-      "EditorID": "YSMR_SlowTimeCast3",
-      "type": "Script",
-      "flags": "NoMagnitude, NoArea, HideInUI, NoRecast",
+      "flags": "Recover, DispelWithKeywords, NoArea, PowerAffectsMagnitude, PowerAffectsDuration",
       "projectile": "Null",
-      "keywords": null,
+      "keywords": [
+        "00084B:Ysmir - Shout System Overhaul.esp"
+      ],
       "scripts": [
-        "magicCastAnotherSpellScript"
+        "YSMR_ElementalFury"
       ],
       "links": [
-        "000885:Ysmir - Shout System Overhaul.esp",
-        "10F0FD:Skyrim.esm",
-        "000881:Ysmir - Shout System Overhaul.esp",
-        "0ADE24:Skyrim.esm",
-        "000881:Ysmir - Shout System Overhaul.esp"
+        "000839:Ysmir - Shout System Overhaul.esp",
+        "00083F:Ysmir - Shout System Overhaul.esp",
+        "000845:Ysmir - Shout System Overhaul.esp",
+        "00081C:Ysmir - Shout System Overhaul.esp",
+        "00084B:Ysmir - Shout System Overhaul.esp",
+        "03FA58:Skyrim.esm",
+        "0510D3:Skyrim.esm",
+        "07534B:Skyrim.esm",
+        "01C2AF:Skyrim.esm",
+        "0510D4:Skyrim.esm",
+        "0440D4:Skyrim.esm",
+        "0A28C4:Skyrim.esm",
+        "0A0F53:Skyrim.esm"
       ],
       "properties": [
         {
-          "script": "magicCastAnotherSpellScript",
-          "Name": "CastSpellName",
-          "id": "000885:Ysmir - Shout System Overhaul.esp"
+          "script": "YSMR_ElementalFury",
+          "Name": "Fire",
+          "id": "000839:Ysmir - Shout System Overhaul.esp"
+        },
+        {
+          "script": "YSMR_ElementalFury",
+          "Name": "Frost",
+          "id": "00083F:Ysmir - Shout System Overhaul.esp"
+        },
+        {
+          "script": "YSMR_ElementalFury",
+          "Name": "Shock",
+          "id": "000845:Ysmir - Shout System Overhaul.esp"
+        }
+      ]
+    },
+    {
+      "id": "0008BF:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_BattleFuryAllyCast1",
+      "type": "Script",
+      "flags": "Recover, NoDuration, NoMagnitude",
+      "projectile": "Null",
+      "keywords": null,
+      "scripts": [
+        "YSMR_BattleFury"
+      ],
+      "links": [
+        "0008C4:Ysmir - Shout System Overhaul.esp",
+        "00081E:Ysmir - Shout System Overhaul.esp",
+        "03FA58:Skyrim.esm",
+        "0510D3:Skyrim.esm",
+        "01C2AF:Skyrim.esm",
+        "0510D4:Skyrim.esm",
+        "0440D4:Skyrim.esm",
+        "0A28C4:Skyrim.esm",
+        "0A0F53:Skyrim.esm",
+        "013796:Skyrim.esm",
+        "013797:Skyrim.esm",
+        "01397A:Skyrim.esm"
+      ],
+      "properties": [
+        {
+          "script": "YSMR_BattleFury",
+          "Name": "AllyBuff",
+          "id": "0008C4:Ysmir - Shout System Overhaul.esp"
         }
       ]
     },
@@ -4850,6 +4977,226 @@
           "script": "MagicDispelSpellOnHitScript",
           "Name": "Spell01",
           "id": "09CAF0:Skyrim.esm"
+        }
+      ]
+    },
+    {
+      "id": "0008C7:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_Elemental_VoiceElementalFury1Normalized",
+      "type": "DualValueModifier",
+      "flags": "Recover, DispelWithKeywords, NoArea, PowerAffectsMagnitude, PowerAffectsDuration",
+      "projectile": "Null",
+      "keywords": [
+        "00084B:Ysmir - Shout System Overhaul.esp"
+      ],
+      "scripts": [
+        "YSMR_ElementalFury"
+      ],
+      "links": [
+        "000838:Ysmir - Shout System Overhaul.esp",
+        "00083E:Ysmir - Shout System Overhaul.esp",
+        "000844:Ysmir - Shout System Overhaul.esp",
+        "00081C:Ysmir - Shout System Overhaul.esp",
+        "00084B:Ysmir - Shout System Overhaul.esp",
+        "03FA58:Skyrim.esm",
+        "0510D3:Skyrim.esm",
+        "07534B:Skyrim.esm",
+        "01C2AF:Skyrim.esm",
+        "0510D4:Skyrim.esm",
+        "0440D4:Skyrim.esm",
+        "0A28C4:Skyrim.esm",
+        "0A0F53:Skyrim.esm"
+      ],
+      "properties": [
+        {
+          "script": "YSMR_ElementalFury",
+          "Name": "Fire",
+          "id": "000838:Ysmir - Shout System Overhaul.esp"
+        },
+        {
+          "script": "YSMR_ElementalFury",
+          "Name": "Frost",
+          "id": "00083E:Ysmir - Shout System Overhaul.esp"
+        },
+        {
+          "script": "YSMR_ElementalFury",
+          "Name": "Shock",
+          "id": "000844:Ysmir - Shout System Overhaul.esp"
+        }
+      ]
+    },
+    {
+      "id": "0008C3:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_BattleFuryAllySpeedNormalized",
+      "type": "DualValueModifier",
+      "flags": "Recover, NoHitEvent, DispelWithKeywords, NoArea, PowerAffectsMagnitude, PowerAffectsDuration",
+      "projectile": "Null",
+      "keywords": [
+        "00084B:Ysmir - Shout System Overhaul.esp"
+      ],
+      "scripts": null,
+      "links": [
+        "0435A5:Skyrim.esm",
+        "00084B:Ysmir - Shout System Overhaul.esp",
+        "03FA58:Skyrim.esm",
+        "0510D3:Skyrim.esm",
+        "01C2AF:Skyrim.esm",
+        "0510D4:Skyrim.esm",
+        "0440D4:Skyrim.esm",
+        "0A28C4:Skyrim.esm"
+      ],
+      "properties": null
+    },
+    {
+      "id": "0008C2:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_BattleFuryAllySpeed",
+      "type": "DualValueModifier",
+      "flags": "Recover, NoHitEvent, DispelWithKeywords, NoArea, PowerAffectsMagnitude, PowerAffectsDuration",
+      "projectile": "Null",
+      "keywords": [
+        "00084B:Ysmir - Shout System Overhaul.esp"
+      ],
+      "scripts": null,
+      "links": [
+        "0435A5:Skyrim.esm",
+        "00084B:Ysmir - Shout System Overhaul.esp",
+        "03FA58:Skyrim.esm",
+        "0510D3:Skyrim.esm",
+        "01C2AF:Skyrim.esm",
+        "0510D4:Skyrim.esm",
+        "0440D4:Skyrim.esm",
+        "0A28C4:Skyrim.esm"
+      ],
+      "properties": null
+    },
+    {
+      "id": "0008AA:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_FrostBreathWallDamage",
+      "type": "DualValueModifier",
+      "flags": "Hostile, Detrimental, FXPersist, NoRecast, PowerAffectsMagnitude",
+      "projectile": "02F774:Skyrim.esm",
+      "keywords": [
+        "01CEAE:Skyrim.esm",
+        "046B99:Skyrim.esm"
+      ],
+      "scripts": null,
+      "links": [
+        "0435A5:Skyrim.esm",
+        "01CEAE:Skyrim.esm",
+        "046B99:Skyrim.esm",
+        "032DAA:Skyrim.esm",
+        "01F03A:Skyrim.esm",
+        "02F774:Skyrim.esm",
+        "0334B9:Skyrim.esm",
+        "032DA7:Skyrim.esm",
+        "03E5E3:Skyrim.esm",
+        "03EDD5:Skyrim.esm",
+        "03F1F0:Skyrim.esm",
+        "03EAC6:Skyrim.esm"
+      ],
+      "properties": null
+    },
+    {
+      "id": "0008A1:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_FireBreathWallDamage",
+      "type": "ValueModifier",
+      "flags": "Hostile, Detrimental, NoArea, FXPersist, NoRecast, PowerAffectsMagnitude, NoDeathDispel",
+      "projectile": "012E84:Skyrim.esm",
+      "keywords": [
+        "01CEAD:Skyrim.esm",
+        "046B99:Skyrim.esm"
+      ],
+      "scripts": null,
+      "links": [
+        "0435A5:Skyrim.esm",
+        "01CEAD:Skyrim.esm",
+        "046B99:Skyrim.esm",
+        "0140EC:Skyrim.esm",
+        "01B212:Skyrim.esm",
+        "012E84:Skyrim.esm",
+        "01B211:Skyrim.esm",
+        "01C2AF:Skyrim.esm",
+        "03C8F8:Skyrim.esm",
+        "03C8F9:Skyrim.esm",
+        "03C8FA:Skyrim.esm",
+        "03C8FB:Skyrim.esm"
+      ],
+      "properties": null
+    },
+    {
+      "id": "000894:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_BattleFurySoulEnchantment",
+      "type": "EnhanceWeapon",
+      "flags": "Recover, PowerAffectsMagnitude",
+      "projectile": "Null",
+      "keywords": null,
+      "scripts": null,
+      "links": [
+        "0435A5:Skyrim.esm",
+        "03FA58:Skyrim.esm",
+        "0510D3:Skyrim.esm",
+        "0200C7:Dragonborn.esm",
+        "01C2AF:Skyrim.esm",
+        "0510D4:Skyrim.esm",
+        "0440D4:Skyrim.esm",
+        "0A28C4:Skyrim.esm",
+        "0A0F53:Skyrim.esm",
+        "000014:Skyrim.esm",
+        "013796:Skyrim.esm",
+        "013797:Skyrim.esm",
+        "01397A:Skyrim.esm"
+      ],
+      "properties": null
+    },
+    {
+      "id": "00085E:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_Shout_ShockDamageBoltStormAimed",
+      "type": "DualValueModifier",
+      "flags": "Hostile, Detrimental, NoArea, FXPersist, PowerAffectsMagnitude, NoDeathDispel",
+      "projectile": "000887:Ysmir - Shout System Overhaul.esp",
+      "keywords": [
+        "01CEAF:Skyrim.esm",
+        "046B99:Skyrim.esm"
+      ],
+      "scripts": null,
+      "links": [
+        "0435A5:Skyrim.esm",
+        "01CEAF:Skyrim.esm",
+        "046B99:Skyrim.esm",
+        "03BF79:Skyrim.esm",
+        "000887:Ysmir - Shout System Overhaul.esp",
+        "0EAFE3:Skyrim.esm",
+        "058E9B:Skyrim.esm",
+        "025DAB:Skyrim.esm",
+        "03F208:Skyrim.esm",
+        "03F20C:Skyrim.esm",
+        "03F1F0:Skyrim.esm",
+        "03F206:Skyrim.esm"
+      ],
+      "properties": null
+    },
+    {
+      "id": "000880:Ysmir - Shout System Overhaul.esp",
+      "EditorID": "YSMR_SlowTimeCast3",
+      "type": "Script",
+      "flags": "NoMagnitude, NoArea, HideInUI, NoRecast",
+      "projectile": "Null",
+      "keywords": null,
+      "scripts": [
+        "magicCastAnotherSpellScript"
+      ],
+      "links": [
+        "000885:Ysmir - Shout System Overhaul.esp",
+        "10F0FD:Skyrim.esm",
+        "000881:Ysmir - Shout System Overhaul.esp",
+        "0ADE24:Skyrim.esm",
+        "000881:Ysmir - Shout System Overhaul.esp"
+      ],
+      "properties": [
+        {
+          "script": "magicCastAnotherSpellScript",
+          "Name": "CastSpellName",
+          "id": "000885:Ysmir - Shout System Overhaul.esp"
         }
       ]
     },
@@ -5085,6 +5432,84 @@
       ]
     },
     {
+      "id": "007CB3:Dawnguard.esm",
+      "EditorID": "DLC01_SoulTearTrapFFActor",
+      "type": "Script",
+      "flags": "Hostile, Recover, NoMagnitude, NoArea, FXPersist, HideInUI, PowerAffectsDuration",
+      "projectile": "000861:Ysmir - Shout System Overhaul.esp",
+      "keywords": null,
+      "scripts": [
+        "magicsoultrapfxscript"
+      ],
+      "links": [
+        "054223:Skyrim.esm",
+        "0531B1:Skyrim.esm",
+        "054225:Skyrim.esm",
+        "0531AF:Skyrim.esm",
+        "054224:Skyrim.esm",
+        "056AC6:Skyrim.esm",
+        "054223:Skyrim.esm",
+        "000861:Ysmir - Shout System Overhaul.esp",
+        "0506D6:Skyrim.esm",
+        "007CC0:Dawnguard.esm",
+        "01A3F8:Dawnguard.esm",
+        "00D25C:Dawnguard.esm",
+        "103AD2:Skyrim.esm"
+      ],
+      "properties": [
+        {
+          "script": "magicsoultrapfxscript",
+          "Name": "TargetFXS",
+          "id": "054223:Skyrim.esm"
+        },
+        {
+          "script": "magicsoultrapfxscript",
+          "Name": "CasterVFX",
+          "id": "0531B1:Skyrim.esm"
+        },
+        {
+          "script": "magicsoultrapfxscript",
+          "Name": "TrapImod",
+          "id": "054225:Skyrim.esm"
+        },
+        {
+          "script": "magicsoultrapfxscript",
+          "Name": "TargetVFX",
+          "id": "0531AF:Skyrim.esm"
+        },
+        {
+          "script": "magicsoultrapfxscript",
+          "Name": "CasterFXS",
+          "id": "054224:Skyrim.esm"
+        },
+        {
+          "script": "magicsoultrapfxscript",
+          "Name": "TrapSoundFX",
+          "id": "056AC6:Skyrim.esm"
+        }
+      ]
+    },
+    {
+      "id": "007CB4:Dawnguard.esm",
+      "EditorID": "DLC01_SoulTearReanimateFFAimed",
+      "type": "Reanimate",
+      "flags": "Recover, DispelWithKeywords, FXPersist, HideInUI, PowerAffectsDuration",
+      "projectile": "Null",
+      "keywords": null,
+      "scripts": null,
+      "links": [
+        "1097CC:Skyrim.esm",
+        "075272:Skyrim.esm",
+        "007CBC:Dawnguard.esm",
+        "03F269:Skyrim.esm",
+        "03C8F9:Skyrim.esm",
+        "03C8FA:Skyrim.esm",
+        "03F2B1:Skyrim.esm",
+        "06F6FB:Skyrim.esm"
+      ],
+      "properties": null
+    },
+    {
       "id": "000895:Ysmir - Shout System Overhaul.esp",
       "EditorID": "YSMR_DragonAspectMagicResistance",
       "type": "PeakValueModifier",
@@ -5300,84 +5725,6 @@
           "id": "000846:Ysmir - Shout System Overhaul.esp"
         }
       ]
-    },
-    {
-      "id": "007CB3:Dawnguard.esm",
-      "EditorID": "DLC01_SoulTearTrapFFActor",
-      "type": "Script",
-      "flags": "Hostile, Recover, NoMagnitude, NoArea, FXPersist, HideInUI, PowerAffectsDuration",
-      "projectile": "000861:Ysmir - Shout System Overhaul.esp",
-      "keywords": null,
-      "scripts": [
-        "magicsoultrapfxscript"
-      ],
-      "links": [
-        "054223:Skyrim.esm",
-        "0531B1:Skyrim.esm",
-        "054225:Skyrim.esm",
-        "0531AF:Skyrim.esm",
-        "054224:Skyrim.esm",
-        "056AC6:Skyrim.esm",
-        "054223:Skyrim.esm",
-        "000861:Ysmir - Shout System Overhaul.esp",
-        "0506D6:Skyrim.esm",
-        "007CC0:Dawnguard.esm",
-        "01A3F8:Dawnguard.esm",
-        "00D25C:Dawnguard.esm",
-        "103AD2:Skyrim.esm"
-      ],
-      "properties": [
-        {
-          "script": "magicsoultrapfxscript",
-          "Name": "TargetFXS",
-          "id": "054223:Skyrim.esm"
-        },
-        {
-          "script": "magicsoultrapfxscript",
-          "Name": "CasterVFX",
-          "id": "0531B1:Skyrim.esm"
-        },
-        {
-          "script": "magicsoultrapfxscript",
-          "Name": "TrapImod",
-          "id": "054225:Skyrim.esm"
-        },
-        {
-          "script": "magicsoultrapfxscript",
-          "Name": "TargetVFX",
-          "id": "0531AF:Skyrim.esm"
-        },
-        {
-          "script": "magicsoultrapfxscript",
-          "Name": "CasterFXS",
-          "id": "054224:Skyrim.esm"
-        },
-        {
-          "script": "magicsoultrapfxscript",
-          "Name": "TrapSoundFX",
-          "id": "056AC6:Skyrim.esm"
-        }
-      ]
-    },
-    {
-      "id": "007CB4:Dawnguard.esm",
-      "EditorID": "DLC01_SoulTearReanimateFFAimed",
-      "type": "Reanimate",
-      "flags": "Recover, DispelWithKeywords, FXPersist, HideInUI, PowerAffectsDuration",
-      "projectile": "Null",
-      "keywords": null,
-      "scripts": null,
-      "links": [
-        "1097CC:Skyrim.esm",
-        "075272:Skyrim.esm",
-        "007CBC:Dawnguard.esm",
-        "03F269:Skyrim.esm",
-        "03C8F9:Skyrim.esm",
-        "03C8FA:Skyrim.esm",
-        "03F2B1:Skyrim.esm",
-        "06F6FB:Skyrim.esm"
-      ],
-      "properties": null
     },
     {
       "id": "000836:Ysmir - Shout System Overhaul.esp",
@@ -5614,6 +5961,26 @@
       "properties": null
     },
     {
+      "id": "0200C8:Dragonborn.esm",
+      "EditorID": "DLC2VoiceBattleFuryEnchantment",
+      "type": "PeakValueModifier",
+      "flags": "Hostile, Detrimental, DispelWithKeywords, NoArea, FXPersist, NoRecast, PowerAffectsMagnitude, NoDeathDispel",
+      "projectile": "Null",
+      "keywords": [
+        "10E2B4:Skyrim.esm"
+      ],
+      "scripts": null,
+      "links": [
+        "0435A5:Skyrim.esm",
+        "10E2B4:Skyrim.esm",
+        "0510D3:Skyrim.esm",
+        "015C7B:Skyrim.esm",
+        "0510D4:Skyrim.esm",
+        "0A28C4:Skyrim.esm"
+      ],
+      "properties": null
+    },
+    {
       "id": "00082C:Ysmir - Shout System Overhaul.esp",
       "EditorID": "YSMR_Elemental_FlameBlastSelfAura3",
       "type": "Cloak",
@@ -5777,26 +6144,6 @@
       "links": [
         "0435A5:Skyrim.esm",
         "000824:Ysmir - Shout System Overhaul.esp"
-      ],
-      "properties": null
-    },
-    {
-      "id": "0200C8:Dragonborn.esm",
-      "EditorID": "DLC2VoiceBattleFuryEnchantment",
-      "type": "PeakValueModifier",
-      "flags": "Hostile, Detrimental, DispelWithKeywords, NoArea, FXPersist, NoRecast, PowerAffectsMagnitude, NoDeathDispel",
-      "projectile": "Null",
-      "keywords": [
-        "10E2B4:Skyrim.esm"
-      ],
-      "scripts": null,
-      "links": [
-        "0435A5:Skyrim.esm",
-        "10E2B4:Skyrim.esm",
-        "0510D3:Skyrim.esm",
-        "015C7B:Skyrim.esm",
-        "0510D4:Skyrim.esm",
-        "0A28C4:Skyrim.esm"
       ],
       "properties": null
     }
@@ -7335,6 +7682,11 @@
         }
       ]
     }
+  ],
+  "unreferencedPrivateRecords": [
+    "YSMR_Valor_FelldirTheOld",
+    "YSMR_Valor_GormlaithGoldenHilt",
+    "YSMR_Valor_HakonOneEye"
   ],
   "unresolved": []
 }
