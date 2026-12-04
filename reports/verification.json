@@ -64,7 +64,7 @@
         "neutralAttackSpeed": 1.3,
         "damagePerElement": 10.0,
         "frostStaminaDamage": 10.0,
-        "shockMagickaDamage": 10.0,
+        "shockMagickaDamage": 5.0,
         "elementalSeconds": 15.0,
         "battleSeconds": 60.0
       },
@@ -74,7 +74,7 @@
         "neutralAttackSpeed": 1.45,
         "damagePerElement": 15.0,
         "frostStaminaDamage": 15.0,
-        "shockMagickaDamage": 15.0,
+        "shockMagickaDamage": 7.5,
         "elementalSeconds": 22.5,
         "battleSeconds": 90.0
       },
@@ -84,7 +84,7 @@
         "neutralAttackSpeed": 1.6,
         "damagePerElement": 20.0,
         "frostStaminaDamage": 20.0,
-        "shockMagickaDamage": 20.0,
+        "shockMagickaDamage": 10.0,
         "elementalSeconds": 30.0,
         "battleSeconds": 120.0
       },
@@ -94,7 +94,7 @@
         "neutralAttackSpeed": 2.05,
         "damagePerElement": 35.0,
         "frostStaminaDamage": 35.0,
-        "shockMagickaDamage": 35.0,
+        "shockMagickaDamage": 17.5,
         "elementalSeconds": 52.5,
         "battleSeconds": 210.0
       },
@@ -104,7 +104,7 @@
         "neutralAttackSpeed": 2.1625,
         "damagePerElement": 38.75,
         "frostStaminaDamage": 38.75,
-        "shockMagickaDamage": 38.75,
+        "shockMagickaDamage": 19.375,
         "elementalSeconds": 58.125,
         "battleSeconds": 232.5
       },
@@ -114,7 +114,7 @@
         "neutralAttackSpeed": 1.5,
         "damagePerElement": 20.0,
         "frostStaminaDamage": 20.0,
-        "shockMagickaDamage": 20.0,
+        "shockMagickaDamage": 10.0,
         "elementalSeconds": 15.0,
         "battleSeconds": 120.0
       },
@@ -124,7 +124,7 @@
         "neutralAttackSpeed": 1.75,
         "damagePerElement": 30.0,
         "frostStaminaDamage": 30.0,
-        "shockMagickaDamage": 30.0,
+        "shockMagickaDamage": 15.0,
         "elementalSeconds": 22.5,
         "battleSeconds": 180.0
       },
@@ -134,7 +134,7 @@
         "neutralAttackSpeed": 2.0,
         "damagePerElement": 40.0,
         "frostStaminaDamage": 40.0,
-        "shockMagickaDamage": 40.0,
+        "shockMagickaDamage": 20.0,
         "elementalSeconds": 30.0,
         "battleSeconds": 240.0
       },
@@ -144,7 +144,7 @@
         "neutralAttackSpeed": 2.75,
         "damagePerElement": 70.0,
         "frostStaminaDamage": 70.0,
-        "shockMagickaDamage": 70.0,
+        "shockMagickaDamage": 35.0,
         "elementalSeconds": 52.5,
         "battleSeconds": 420.0
       },
@@ -154,7 +154,7 @@
         "neutralAttackSpeed": 2.9375,
         "damagePerElement": 77.5,
         "frostStaminaDamage": 77.5,
-        "shockMagickaDamage": 77.5,
+        "shockMagickaDamage": 38.75,
         "elementalSeconds": 58.125,
         "battleSeconds": 465.0
       },
@@ -164,7 +164,7 @@
         "neutralAttackSpeed": 1.7,
         "damagePerElement": 30.0,
         "frostStaminaDamage": 30.0,
-        "shockMagickaDamage": 30.0,
+        "shockMagickaDamage": 15.0,
         "elementalSeconds": 15.0,
         "battleSeconds": 180.0
       },
@@ -174,7 +174,7 @@
         "neutralAttackSpeed": 2.05,
         "damagePerElement": 45.0,
         "frostStaminaDamage": 45.0,
-        "shockMagickaDamage": 45.0,
+        "shockMagickaDamage": 22.5,
         "elementalSeconds": 22.5,
         "battleSeconds": 270.0
       },
@@ -184,7 +184,7 @@
         "neutralAttackSpeed": 2.4,
         "damagePerElement": 60.0,
         "frostStaminaDamage": 60.0,
-        "shockMagickaDamage": 60.0,
+        "shockMagickaDamage": 30.0,
         "elementalSeconds": 30.0,
         "battleSeconds": 360.0
       },
@@ -194,7 +194,7 @@
         "neutralAttackSpeed": 3.45,
         "damagePerElement": 105.0,
         "frostStaminaDamage": 105.0,
-        "shockMagickaDamage": 105.0,
+        "shockMagickaDamage": 52.5,
         "elementalSeconds": 52.5,
         "battleSeconds": 630.0
       },
@@ -204,7 +204,7 @@
         "neutralAttackSpeed": 3.7125,
         "damagePerElement": 116.25,
         "frostStaminaDamage": 116.25,
-        "shockMagickaDamage": 116.25,
+        "shockMagickaDamage": 58.125,
         "elementalSeconds": 58.125,
         "battleSeconds": 697.5
       }
@@ -342,9 +342,9 @@
     "Dismay preserves both native spell entries and stagger; 384 target/caster cases restrict only the new eligible species to player enemies",
     "Kyne keeps its faction and detection branches",
     "Marked for Death inherits the official armor calculation, stacking and recovery, adding only magic-resistance loss",
-    "Fury rank 1: both hands, both speed baselines, one soul bonus, 60s ally duration and three 10-point bursts; frost also drains equal Stamina and shock equal Magicka",
-    "Fury rank 2: both hands, both speed baselines, one soul bonus, 120s ally duration and three 20-point bursts; frost also drains equal Stamina and shock equal Magicka",
-    "Fury rank 3: both hands, both speed baselines, one soul bonus, 180s ally duration and three 30-point bursts; frost also drains equal Stamina and shock equal Magicka",
+    "Fury rank 1: both hands, both speed baselines, one soul bonus, 60s ally duration and three 10-point bursts; frost drains equal Stamina and shock drains half as much Magicka as Health",
+    "Fury rank 2: both hands, both speed baselines, one soul bonus, 120s ally duration and three 20-point bursts; frost drains equal Stamina and shock drains half as much Magicka as Health",
+    "Fury rank 3: both hands, both speed baselines, one soul bonus, 180s ally duration and three 30-point bursts; frost drains equal Stamina and shock drains half as much Magicka as Health",
     "Haknir keeps the original shared weapon enchantment",
     "All three official dashes directly apply the fixed nine-foot, one-second native self cloak",
     "The concentrating Whirlwind Cloak contact spell carries only knockback, with no chance roll or health damage",
@@ -738,7 +738,7 @@
       "seconds": 0
     }
   ],
-  "pluginSHA256": "6259ebf97a96d540c70356bd4a809d9334e10bf7116d17746c785de8ee846aea",
+  "pluginSHA256": "c28ececc25825fb9a19a0611c0ce76df14033c9f6cdcd3535f7ffb24ae8d806b",
   "shoutAudio": {
     "voiceFiles": 1166,
     "playerVoiceTypes": 10,

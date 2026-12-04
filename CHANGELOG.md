@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.15 — 2026-12-04
+
+- Elemental Fury's shock burst now drains Magicka equal to half its Health damage. Its three ranks deal 5, 10 or 15 base Magicka damage, with the usual dragon soul scaling.
+
 ## 1.4.14 — 2026-12-04
 
 - Elemental Fury's frost bursts now damage Stamina and its shock bursts damage Magicka by the same amount as Health. All three ranks use the same dragon soul scaling for both values.

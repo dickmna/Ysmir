@@ -28,10 +28,10 @@ sealed partial class YsmirBuild
             var c=Copy(r,key); if(key.ModKey==output)c.EditorID="YSMR_Elemental_"+r.EditorID; imported.Add(c);
         }
         foreach(var r in imported)r.RemapLinks(remap);
-        // All three ranks share these contact effects. Each drains as much Stamina
-        // (frost) or Magicka (shock) as its soul-scaled Health damage.
+        // All three ranks share these effects. Frost drains Stamina equal to its
+        // soul-scaled Health damage. Shock drains half its Health damage from Magicka.
         mod.MagicEffects[M(K(EF,0x813))].SecondActorValueWeight=1;
-        mod.MagicEffects[M(K(EF,0x823))].SecondActorValueWeight=1;
+        mod.MagicEffects[M(K(EF,0x823))].SecondActorValueWeight=0.5f;
         // The direct actor-value implementation no longer uses FT's former
         // Elemental Fury weapon enchantment or its weapon-hit effect.
         mod.Remove(new[]{K("Skyrim",0x2C593),K("Skyrim",0x2C594)});

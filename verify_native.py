@@ -158,10 +158,11 @@ def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durat
             data = field(hit, 'DATA')
             assert U32(data) & (1<<21) and gates(hit) == [(0,719,1,0,0)]
             if element in ('Frost', 'Shock'):
+                secondary_av, expected_weight = (26, 1.0) if element == 'Frost' else (25, 0.5)
                 resource_weights[element] = F32(data,60)
                 assert (U32(data,64), U32(data,68), U32(data,88), resource_weights[element]) == (
-                    5, 24, {'Frost': 26, 'Shock': 25}[element], 1), (rank, hit['edid'])
-        check(True, f'Fury rank {rank}: both hands, both speed baselines, one soul bonus, {60*rank}s ally duration and three {base}-point bursts; frost also drains equal Stamina and shock equal Magicka')
+                    5, 24, secondary_av, expected_weight), (rank, hit['edid'])
+        check(True, f'Fury rank {rank}: both hands, both speed baselines, one soul bonus, {60*rank}s ally duration and three {base}-point bursts; frost drains equal Stamina and shock drains half as much Magicka as Health')
         for souls in (0, 20, 40, 100, 115):
             multiplier = 1+.025*souls
             samples.append(dict(rank=rank,souls=souls,neutralAttackSpeed=round(1+bonus*multiplier,5),

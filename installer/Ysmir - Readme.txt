@@ -1,4 +1,4 @@
-Ysmir - Shout System Overhaul 1.4.14
+Ysmir - Shout System Overhaul 1.4.15
 
 Installation
 
@@ -22,7 +22,7 @@ Call of Valor summons the original Nord heroes for 60 seconds. In Sovngarde, in 
 
 Dismay retains the original stagger and its level limits of 7, 15 and 24 for 30 seconds. The player can also frighten hostile undead, Daedra, dragons and Dwarven automatons.
 
-Elemental Fury increases attack speed by 30%, 50% or 70% for 15 seconds. It works with enchanted melee weapons and applies to both hands. On an attack swing, fire, frost and shock each have a 50% chance to burst around the wielder, with a separate two-second cooldown for each element. A burst deals 10, 20 or 30 base Health damage per element at the respective word rank. Frost also drains an equal amount of Stamina, and shock drains an equal amount of Magicka. Each unspent soul increases both kinds of damage by 2.5%.
+Elemental Fury increases attack speed by 30%, 50% or 70% for 15 seconds. It works with enchanted melee weapons and applies to both hands. On an attack swing, fire, frost and shock each have a 50% chance to burst around the wielder, with a separate two-second cooldown for each element. A burst deals 10, 20 or 30 base Health damage per element at the respective word rank. Frost also drains Stamina equal to its Health damage. Shock drains half as much Magicka as Health, for 5, 10 or 15 base Magicka damage. Each unspent soul increases both kinds of damage by 2.5%.
 
 Battle Fury grants the same attack-speed bonuses to nearby nonhostile melee combatants within 25 feet, including eligible commanded actors. The base durations are 60, 120 and 180 seconds. The recipient can wield an enchanted weapon in either hand.
 
