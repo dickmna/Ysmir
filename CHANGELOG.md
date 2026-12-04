@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.14 — 2026-12-04
+
+- Elemental Fury's frost bursts now damage Stamina and its shock bursts damage Magicka by the same amount as Health. All three ranks use the same dragon soul scaling for both values.
+- The installer always installs the same main plugin. When USSEP is active, it also installs an ESL-flagged patch for the three Sovngarde heroes. The patch combines USSEP's pickpocket protection with Ysmir's levels and perks.
+
 ## 1.4.13 — 2026-12-04
 
 - Dragon Aspect now grants its listed frost resistance at the second and third words. Both main plugins give frost the same weight as fire, matching the USSEP fix.

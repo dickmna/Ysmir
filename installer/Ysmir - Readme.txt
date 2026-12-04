@@ -1,10 +1,10 @@
-Ysmir - Shout System Overhaul 1.4.13
+Ysmir - Shout System Overhaul 1.4.14
 
 Installation
 
 Install the archive with Vortex or Mod Organizer 2. When upgrading, replace the previous Ysmir installation. Let any active shouts and summons expire first. Enable Ysmir - Shout System Overhaul.esp. Its masters are Skyrim.esm, Update.esm, Dawnguard.esm and Dragonborn.esm.
 
-The installer reads the current status of the Unofficial Skyrim Special Edition Patch (USSEP) and installs the matching main plugin. If you switch USSEP on or off later, reinstall Ysmir to match.
+When the Unofficial Skyrim Special Edition Patch (USSEP) is active, the installer automatically adds Ysmir - USSEP Patch.esp. Enable this ESL-flagged patch after USSEP and Ysmir to keep the three Sovngarde heroes' pickpocket protection. If you switch USSEP on or off later, reinstall Ysmir using the replace option to refresh the patch.
 
 Select Immersive Illusion Spells in the installer if you use that mod and its Throw Voice add-on. Enable GTS Spells Addon.esp and GTS Spells Throw Voice Tweak.esp. Load Ysmir - Immersive Illusion Spells Patch.esp after both of them and Ysmir. The installer includes patch 1.2.2 for Immersive Illusion Spells 1.3.1. If you used the separate three-way model patch for Forceful Tongue and Immersive Illusion Spells, disable it with this setup.
 
@@ -22,7 +22,7 @@ Call of Valor summons the original Nord heroes for 60 seconds. In Sovngarde, in 
 
 Dismay retains the original stagger and its level limits of 7, 15 and 24 for 30 seconds. The player can also frighten hostile undead, Daedra, dragons and Dwarven automatons.
 
-Elemental Fury increases attack speed by 30%, 50% or 70% for 15 seconds. It works with enchanted melee weapons and applies to both hands. On an attack swing, fire, frost and shock each have a 50% chance to burst around the wielder, with a separate two-second cooldown for each element. A burst deals 10, 20 or 30 base damage per element at the respective word rank. Each unspent soul increases that damage by 2.5%.
+Elemental Fury increases attack speed by 30%, 50% or 70% for 15 seconds. It works with enchanted melee weapons and applies to both hands. On an attack swing, fire, frost and shock each have a 50% chance to burst around the wielder, with a separate two-second cooldown for each element. A burst deals 10, 20 or 30 base Health damage per element at the respective word rank. Frost also drains an equal amount of Stamina, and shock drains an equal amount of Magicka. Each unspent soul increases both kinds of damage by 2.5%.
 
 Battle Fury grants the same attack-speed bonuses to nearby nonhostile melee combatants within 25 feet, including eligible commanded actors. The base durations are 60, 120 and 180 seconds. The recipient can wield an enchanted weapon in either hand.
 

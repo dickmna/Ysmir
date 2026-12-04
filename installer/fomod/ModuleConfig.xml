@@ -52,20 +52,11 @@ Requires Immersive Illusion Spells and its Throw Voice add-on. Enable GTS Spells
   <conditionalFileInstalls>
     <patterns>
       <pattern>
-        <dependencies operator="Or">
-          <fileDependency file="Unofficial Skyrim Special Edition Patch.esp" state="Missing" />
-          <fileDependency file="Unofficial Skyrim Special Edition Patch.esp" state="Inactive" />
-        </dependencies>
-        <files>
-          <file source="Plugins\Skyrim\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
-        </files>
-      </pattern>
-      <pattern>
         <dependencies>
           <fileDependency file="Unofficial Skyrim Special Edition Patch.esp" state="Active" />
         </dependencies>
         <files>
-          <file source="Plugins\USSEP\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <file source="Optional\Ysmir - USSEP Patch.esp" destination="Ysmir - USSEP Patch.esp" />
         </files>
       </pattern>
     </patterns>

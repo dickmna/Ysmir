@@ -10,9 +10,12 @@ const members = fs.readdirSync(root, { recursive: true })
 const core = members.filter(n => n.startsWith("Core\\"));
 const patch = "Ysmir - Immersive Illusion Spells Patch.esp";
 const main = "Ysmir - Shout System Overhaul.esp";
+const ussepPatch = "Ysmir - USSEP Patch.esp";
 const ussep = "unofficial skyrim special edition patch.esp";
 const deps = ["gts spells addon.esp", "gts spells throw voice tweak.esp"];
-assert.equal(core.length, 90);
+assert.equal(core.length, 91);
+assert.deepEqual(members.filter(n => n.endsWith(".esp")).sort(),
+    ["Core\\" + main, "Optional\\" + ussepPatch, "Optional\\" + patch].sort());
 assert(core.includes("Core\\meshes\\ysmir\\storm\\lightning.nif"));
 assert(!core.some(n => /MPSShockImpacts02\.nif|\\magic\\LightningBolt03\.nif/i.test(n)));
 assert(!members.some(n => /(?:^|\\)(?:ysmir(?:words)?\.txt|[^\\]+\.(?:bat|cmd))$/i.test(n)));
@@ -46,8 +49,8 @@ async function install(active, installed, type, selection) {
     assert(visited && result);
     const copies = result.instructions.filter(i => i.type === "copy");
     const expected = core.map(n => [n.toLowerCase(), n.slice(5).toLowerCase()]);
-    const version = active.includes(ussep) ? "USSEP" : "Skyrim";
-    expected.push([("Plugins\\" + version + "\\" + main).toLowerCase(), main.toLowerCase()]);
+    if (active.includes(ussep))
+        expected.push([("Optional\\" + ussepPatch).toLowerCase(), ussepPatch.toLowerCase()]);
     if (selection ?? type === "Recommended") expected.push([("Optional\\" + patch).toLowerCase(), patch.toLowerCase()]);
     assert.deepEqual(copies.map(i => [i.source.toLowerCase(), i.destination.toLowerCase()]).sort(), expected.sort());
 }

@@ -4,7 +4,7 @@
 
 | 来源 | 作者 / 本次输入 | 用途与公开范围 |
 | --- | --- | --- |
-| Unofficial Skyrim Special Edition Patch | Unofficial Patch Project Team，构建时读取本地 ESP | 安装器检测到 USSEP 已启用时，主文件转发它对松加德三英雄的修改，包括角色身上的交互脚本绑定。 |
+| Unofficial Skyrim Special Edition Patch | Unofficial Patch Project Team，构建时读取本地 ESP | 自动安装的兼容补丁将松加德三英雄的防扒窃脚本绑定与 Ysmir 的等级、天赋合并。脚本由 USSEP 提供。 |
 | [Slow Time Edit](https://www.nexusmods.com/skyrimspecialedition/mods/62686) | 1.0，本地下载的原 ESP | 参考限时天赋与二段原生施放的记录结构，保留 Ysmir 自己的三档数值。 |
 | [Community Shaders Shout Inventory Model Fix](https://www.nexusmods.com/skyrimspecialedition/mods/185443) | 本地 Mesh Replacer Test 2.0.0-test1，安装包署名 Codex | 构建时读取三个修复模型，并把投声原有条纹材质移植到修复后的白色模型。参考输入由构建者自行取得。 |
 | [Overpowered Soul Tear](https://www.nexusmods.com/skyrimspecialedition/mods/76327?tab=files) | Kotoy，1.0，Vanilla damage version | 构建时读取三词锥形命中、死亡监听、复生活动效果、名额天赋和低词级数值，再接回黎明守卫的视觉。原参考插件由构建者自行取得。 |

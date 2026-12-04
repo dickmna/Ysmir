@@ -142,6 +142,7 @@ def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durat
         chaos = original[f'Dragonborn.esm:{template:06X}']
         base = 10 * rank
         assert chaos['tag']=='ENCH' and {slot['mag'] for slot in effects(chaos)} == {base}
+        resource_weights = {}
         for element, _, burst_id in props:
             burst = byid[burst_id]
             aura, = effects(burst)
@@ -154,12 +155,18 @@ def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durat
             assert key(contact['fid']) in eligible & durations and key(contact['fid']) not in fixed
             assert (damage['mag'],damage['duration']) == (base,1)
             hit = byid[damage['id']]
-            assert U32(field(hit,'DATA')) & (1<<21) and gates(hit) == [(0,719,1,0,0)]
-        check(True, f'Fury rank {rank}: both hands on the recipient, both weapon-speed baselines, one soul bonus, ally duration {60*rank}s, and three {base}-point hostile bursts linked to the original Chaos tier')
+            data = field(hit, 'DATA')
+            assert U32(data) & (1<<21) and gates(hit) == [(0,719,1,0,0)]
+            if element in ('Frost', 'Shock'):
+                resource_weights[element] = F32(data,60)
+                assert (U32(data,64), U32(data,68), U32(data,88), resource_weights[element]) == (
+                    5, 24, {'Frost': 26, 'Shock': 25}[element], 1), (rank, hit['edid'])
+        check(True, f'Fury rank {rank}: both hands, both speed baselines, one soul bonus, {60*rank}s ally duration and three {base}-point bursts; frost also drains equal Stamina and shock equal Magicka')
         for souls in (0, 20, 40, 100, 115):
             multiplier = 1+.025*souls
             samples.append(dict(rank=rank,souls=souls,neutralAttackSpeed=round(1+bonus*multiplier,5),
-                                damagePerElement=base*multiplier,elementalSeconds=15*multiplier,
+                                damagePerElement=base*multiplier, frostStaminaDamage=base*multiplier*resource_weights['Frost'],
+                                shockMagickaDamage=base*multiplier*resource_weights['Shock'], elementalSeconds=15*multiplier,
                                 battleSeconds=60*rank*multiplier))
     return samples
 
@@ -195,7 +202,7 @@ def audit_secondary_values(variant, winning, shipped, check):
                                  provider=row['file'], ranksByShout=uses.get(key, {})))
 
     aspect_key = 'Dragonborn.esm:01DF98'
-    data = field(shipped[aspect_key], 'DATA')
+    data = field(winning[aspect_key], 'DATA')
     fire_frost = (U32(data, 64), U32(data, 68), U32(data, 88), F32(data, 60))
     shout = winning['Dragonborn.esm:01DF92']
     aspect_slots = []
@@ -207,14 +214,11 @@ def audit_secondary_values(variant, winning, shipped, check):
     check(fire_frost == (5, 41, 43, 1.0) and aspect_slots == [(2, 25, 0, 300), (3, 25, 0, 300)],
           f'{variant}: Dragon Aspect words two and three grant 25 base fire and frost resistance for 300 seconds at equal weight')
 
-    # Report both inherited Elemental Fury settings. A later correction may remove
-    # either finding; any new zero-weight secondary attribute needs investigation.
-    known = {('YSMR_Elemental_FrostNovaEnemyEffect', 5, 24, 26),
-             ('YSMR_Elemental_ThunderClapEnemyEffect', 5, 24, 25)}
-    unexpected = [f for f in findings if (f['editorID'], f['archetype'], f['primaryAV'], f['secondaryAV']) not in known]
-    assert not unexpected, (variant, unexpected)
+    assert not findings, (variant, findings)
+    check(True, f'{variant}: all {configured} assigned secondary actor values have nonzero weights')
     routes = {winning[k]['edid']: v for k, v in uses.items()}
-    check(rank_count == 81 and all(routes[name].get('ElementalFuryShout') == [1, 2, 3] for name, *_ in known)
+    bursts = ('YSMR_Elemental_FrostNovaEnemyEffect', 'YSMR_Elemental_ThunderClapEnemyEffect')
+    check(rank_count == 81 and all(routes[name].get('ElementalFuryShout') == [1, 2, 3] for name in bursts)
           and all(name in routes for name in ('YSMR_FireBreathWallDamage', 'YSMR_FrostBreathWallDamage')),
           f'{variant}: audited all 81 shout ranks, including scripted elemental bursts and both material-impact wall effects')
     return dict(shouts=sum(map(len, PLAYER_SHOUTS.values())), wordSlots=rank_count, reachableEffects=len(uses),
@@ -553,28 +557,33 @@ def audit_native(plugin, byid, named, check):
     check(not any(key(i) in output for i in (0x36193,0x44241,0x46ef2)),
           'The time-wound quest, its battle scene and the Sovngarde finale remain owned by the game')
     build=json.loads((plugin.parents[1]/'reports/build.json').read_bytes())
-    ussep_hash=build.get('ussepSHA256')
+    ussep_hash=build['ussepPatchSHA256']
+    ussep_patch=None
     if ussep_hash:
-        variant=plugin.parent/'USSEP'/plugin.name
-        assert hashlib.sha256(variant.read_bytes()).hexdigest()==ussep_hash.lower()
-        header,*rows=read_records(variant)
+        patch=plugin.parent/'USSEP'/'Ysmir - USSEP Patch.esp'
+        assert hashlib.sha256(patch.read_bytes()).hexdigest()==ussep_hash.lower()
+        header,*rows=read_records(patch)
         forwarded={r['fid']:r for r in rows}
-        assert fields(header,'MAST')==fields(read_records(plugin)[0],'MAST')
-        assert set(forwarded)==set(byid)
+        masters=[m.rstrip(b'\0').decode() for m in fields(header,'MAST')]
+        check(header['flags'] & 0x200 and masters==['Skyrim.esm','Unofficial Skyrim Special Edition Patch.esp',plugin.name],
+              'The ESL-flagged USSEP patch loads after both USSEP and Ysmir')
         bases={U32(field(byid[h],'TPLT')):perks for h,perks in ft_perks.items()}
-        assert {i for i in byid if forwarded[i]['fields']!=byid[i]['fields']}==set(bases)
+        check(len(rows)==3 and set(forwarded)==set(bases) and all(r['tag']=='NPC_' for r in rows),
+              'The USSEP patch contains exactly the three Skyrim Sovngarde NPC overrides and owns no new forms')
         ussep=Path(os.environ.get('YSMIR_USSEP_PLUGIN',game/'Unofficial Skyrim Special Edition Patch.esp'))
         source_hash=next(i['sha256'] for i in build['inputs'] if i['name'].lower()==ussep.name.lower())
         assert hashlib.sha256(ussep.read_bytes()).hexdigest()==source_hash.lower()
         sources=read_groups(ussep)
-        variant_output = read_groups(variant)
-        secondary_values['USSEP'] = audit_secondary_values('USSEP', original | sources | variant_output, variant_output, check)
+        merged = output | read_groups(patch)
+        secondary_values['USSEP'] = audit_secondary_values('USSEP', original | sources | merged, merged, check)
         for actor_id,perks in bases.items():
             actor,source=forwarded[actor_id],sources[key(actor_id)]
             check_actor(actor,source,perks,True)
             assert all(fields(actor,t)==fields(source,t) for t in ('FULL','SHRT'))
             assert {s.lower() for s,_ in vmad(actor)}=={'defaultblockactivation','uskp_blockpickpocketing'}
-        check(True,'The alternate main ESP forwards all three USSEP hero records with the same stats and perks, including both original USSEP script bindings; all other records and masters match')
+        check(True,'All three patched heroes retain their USSEP records and both pickpocket protection script bindings with Ysmir levels and perks')
+        ussep_patch=dict(file=patch.name, sha256=ussep_hash.lower(), masters=masters,
+                         overrides=[key(i) for i in sorted(bases)], newRecords=0)
     for i,voice in enumerate(ranks(0x48ac9),1):
         outer,=effects(voice);relay=byid[outer['id']];inner=named[f'YSMR_SlowTimeWorldSpell{i}']
         props=vmad(relay)[0][1]; w=effects(inner)[0]
@@ -640,4 +649,4 @@ def audit_native(plugin, byid, named, check):
     ordinary = [k for k in plain if shouts[k]['fid'] not in effect_changes]
     return dict(officialMasters=len(MASTERS),wordSlots=81,uniqueVoiceSpells=len(roots),ordinaryShouts=ordinary,
                 selectedShouts=len(changes | effect_changes),furySamples=fury_samples,secondaryActorValues=secondary_values,
-                ussepHeroPluginSHA256=ussep_hash.lower() if ussep_hash else None), winning
+                ussepPatch=ussep_patch), winning

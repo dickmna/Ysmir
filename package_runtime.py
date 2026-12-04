@@ -1,4 +1,4 @@
-"""Build the English Ysmir installer from the verified main mod and Throw Voice patch."""
+"""Build the English installer from the verified Ysmir main mod and compatibility patches."""
 import argparse
 import hashlib
 import json
@@ -13,7 +13,7 @@ DIST = ROOT / "dist"
 MAIN = "Ysmir - Shout System Overhaul.esp"
 PATCH = "Ysmir - Immersive Illusion Spells Patch.esp"
 CHINESE_README = "Ysmir - 说明.txt"
-VERSION = "1.4.13"
+VERSION = "1.4.14"
 
 
 def digest(data):
@@ -84,13 +84,15 @@ def main():
     args = parser.parse_args()
     DIST.mkdir(exist_ok=True)
     core, patch = verified_main(), verified_patch()
-    ussep = (PACKAGE / "USSEP" / MAIN).read_bytes()
     report = json.loads((ROOT / "reports/verification.json").read_bytes())
-    assert digest(ussep) == report["native"]["ussepHeroPluginSHA256"]
-    files = {"Core/" + n: data for n, data in core.items() if n != MAIN}
+    ussep = report["native"]["ussepPatch"]
+    if not ussep:
+        raise ValueError("The FOMOD requires a verified USSEP patch. Set YSMIR_USSEP_PLUGIN and rebuild.")
+    ussep_data = (PACKAGE / "USSEP" / ussep["file"]).read_bytes()
+    assert digest(ussep_data) == ussep["sha256"]
+    files = {"Core/" + n: data for n, data in core.items()}
     files["Core/Ysmir - Readme.txt"] = (INSTALLER / "Ysmir - Readme.txt").read_bytes()
-    files["Plugins/Skyrim/" + MAIN] = core[MAIN]
-    files["Plugins/USSEP/" + MAIN] = ussep
+    files["Optional/" + ussep["file"]] = ussep_data
     files["Optional/" + PATCH] = patch[PATCH]
     for name in ("fomod/info.xml", "fomod/ModuleConfig.xml"):
         files[name] = (INSTALLER / name).read_bytes()

@@ -1,6 +1,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Binary.Parameters;
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 
 sealed partial class YsmirBuild
@@ -191,23 +192,42 @@ sealed partial class YsmirBuild
         }
     }
 
-    string? WriteUssepHeroes(ModKey[] masters, BinaryWriteParameters write) {
+    string? WriteUssepHeroPatch() {
+        const string ussepName = "Unofficial Skyrim Special Edition Patch.esp";
+        var directory = Path.Combine(root, "package", "USSEP");
+        var patchKey = ModKey.FromFileName("Ysmir - USSEP Patch.esp");
+        var path = Path.Combine(directory, patchKey.FileName.String);
+        var formerMain = Path.Combine(directory, output.FileName.String);
+        if (File.Exists(formerMain)) File.Delete(formerMain);
         var source = Environment.GetEnvironmentVariable("YSMIR_USSEP_PLUGIN")
-            ?? Path.Combine(game, "Unofficial Skyrim Special Edition Patch.esp");
-        if (!File.Exists(source)) return null;
+            ?? Path.Combine(game, ussepName);
+        if (!File.Exists(source)) {
+            if (File.Exists(path)) File.Delete(path);
+            return null;
+        }
         var ussep = Load(source, localized: true);
+        var patch = new SkyrimMod(patchKey, SkyrimRelease.SkyrimSE);
+        patch.ModHeader.Author = mod.ModHeader.Author;
+        patch.ModHeader.Description = "Preserves USSEP's pickpocket protection on the three Sovngarde heroes with Ysmir's levels and perks.";
+        patch.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
+        // All three overrides belong to Skyrim. Both mods are explicit masters so
+        // the patch wins after Ysmir and its script is supplied by USSEP.
+        var masters = new[] { K("Skyrim",0).ModKey, ModKey.FromFileName(ussepName), output };
+        foreach (var master in masters)
+            patch.ModHeader.MasterReferences.Add(new MasterReference { Master = master });
         foreach (var (summonID, _) in valorHeroes) {
             var key = Orig<INpcGetter>("Skyrim", summonID).Template.FormKey;
-            var hero = (Npc)Copy(ussep.Npcs[key], key);
+            var hero = patch.Npcs.DuplicateInAsNewRecord(ussep.Npcs[key], key);
             ValorLevel(hero);
             ValorPerks(hero, key);
             if (hero.EnumerateFormLinks().Any(l => !l.FormKey.IsNull && !masters.Contains(l.FormKey.ModKey)))
                 throw new InvalidDataException("USSEP hero requires a new master: " + hero.EditorID);
         }
-        var directory = Path.Combine(root, "package", "USSEP");
         Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, output.FileName.String);
-        mod.WriteToBinary(path, write);
+        patch.WriteToBinary(path, new BinaryWriteParameters {
+            MastersListContent = MastersListContentOption.NoCheck,
+            MastersListOrdering = new MastersListOrderingByLoadOrder(masters)
+        });
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path)));
     }
 

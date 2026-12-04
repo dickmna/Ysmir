@@ -131,7 +131,7 @@ sealed partial class YsmirBuild
         File.WriteAllLines(Path.Combine(root,"reports","unresolved.txt"),errors);
         if(errors.Length>0)throw new InvalidDataException("Unresolved links: "+string.Join("; ",errors.Take(15)));
         mod.ModHeader.Author="dickmna";
-        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.4.13. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
+        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.4.14. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
         mod.ModHeader.Flags|=SkyrimModHeader.HeaderFlag.Small;
         var path=Path.Combine(root,"package",output.FileName.String);
         var masters=new[]{"Skyrim","Update","Dawnguard","Dragonborn"}.Select(n=>K(n,0).ModKey).ToArray();
@@ -160,7 +160,7 @@ sealed partial class YsmirBuild
         var unreferenced = all.Values.Where(r => r.FormKey.ModKey == output && !reachable.Contains(r.FormKey))
             .Select(r => r.EditorID).Order(StringComparer.Ordinal).ToArray();
         var report=new {
-            output=Path.GetFileName(path),inputs=inputHashes,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),ussepSHA256=WriteUssepHeroes(masters,write),bytes=new FileInfo(path).Length,
+            output=Path.GetFileName(path),inputs=inputHashes,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),ussepPatchSHA256=WriteUssepHeroPatch(),bytes=new FileInfo(path).Length,
             masters=check.ModHeader.MasterReferences.Select(m=>m.Master.ToString()).ToArray(),records=all.Count,newRecords=all.Count(p=>p.Key.ModKey==output),
             shouts=check.Shouts.Select(s=>new {id=s.FormKey.ToString(),s.EditorID,flags=s.MajorFlags.ToString(),words=s.WordsOfPower.Select(w=>new{spell=w.Spell.FormKey.ToString(),w.RecoveryTime}).ToArray()}).ToArray(),
             spells=check.Spells.Select(s=>new{id=s.FormKey.ToString(),s.EditorID,effects=s.Effects.Select(e=>new{id=e.BaseEffect.FormKey.ToString(),e.Data?.Magnitude,e.Data?.Area,e.Data?.Duration}).ToArray()}).ToArray(),

@@ -63,6 +63,8 @@
         "souls": 0,
         "neutralAttackSpeed": 1.3,
         "damagePerElement": 10.0,
+        "frostStaminaDamage": 10.0,
+        "shockMagickaDamage": 10.0,
         "elementalSeconds": 15.0,
         "battleSeconds": 60.0
       },
@@ -71,6 +73,8 @@
         "souls": 20,
         "neutralAttackSpeed": 1.45,
         "damagePerElement": 15.0,
+        "frostStaminaDamage": 15.0,
+        "shockMagickaDamage": 15.0,
         "elementalSeconds": 22.5,
         "battleSeconds": 90.0
       },
@@ -79,6 +83,8 @@
         "souls": 40,
         "neutralAttackSpeed": 1.6,
         "damagePerElement": 20.0,
+        "frostStaminaDamage": 20.0,
+        "shockMagickaDamage": 20.0,
         "elementalSeconds": 30.0,
         "battleSeconds": 120.0
       },
@@ -87,6 +93,8 @@
         "souls": 100,
         "neutralAttackSpeed": 2.05,
         "damagePerElement": 35.0,
+        "frostStaminaDamage": 35.0,
+        "shockMagickaDamage": 35.0,
         "elementalSeconds": 52.5,
         "battleSeconds": 210.0
       },
@@ -95,6 +103,8 @@
         "souls": 115,
         "neutralAttackSpeed": 2.1625,
         "damagePerElement": 38.75,
+        "frostStaminaDamage": 38.75,
+        "shockMagickaDamage": 38.75,
         "elementalSeconds": 58.125,
         "battleSeconds": 232.5
       },
@@ -103,6 +113,8 @@
         "souls": 0,
         "neutralAttackSpeed": 1.5,
         "damagePerElement": 20.0,
+        "frostStaminaDamage": 20.0,
+        "shockMagickaDamage": 20.0,
         "elementalSeconds": 15.0,
         "battleSeconds": 120.0
       },
@@ -111,6 +123,8 @@
         "souls": 20,
         "neutralAttackSpeed": 1.75,
         "damagePerElement": 30.0,
+        "frostStaminaDamage": 30.0,
+        "shockMagickaDamage": 30.0,
         "elementalSeconds": 22.5,
         "battleSeconds": 180.0
       },
@@ -119,6 +133,8 @@
         "souls": 40,
         "neutralAttackSpeed": 2.0,
         "damagePerElement": 40.0,
+        "frostStaminaDamage": 40.0,
+        "shockMagickaDamage": 40.0,
         "elementalSeconds": 30.0,
         "battleSeconds": 240.0
       },
@@ -127,6 +143,8 @@
         "souls": 100,
         "neutralAttackSpeed": 2.75,
         "damagePerElement": 70.0,
+        "frostStaminaDamage": 70.0,
+        "shockMagickaDamage": 70.0,
         "elementalSeconds": 52.5,
         "battleSeconds": 420.0
       },
@@ -135,6 +153,8 @@
         "souls": 115,
         "neutralAttackSpeed": 2.9375,
         "damagePerElement": 77.5,
+        "frostStaminaDamage": 77.5,
+        "shockMagickaDamage": 77.5,
         "elementalSeconds": 58.125,
         "battleSeconds": 465.0
       },
@@ -143,6 +163,8 @@
         "souls": 0,
         "neutralAttackSpeed": 1.7,
         "damagePerElement": 30.0,
+        "frostStaminaDamage": 30.0,
+        "shockMagickaDamage": 30.0,
         "elementalSeconds": 15.0,
         "battleSeconds": 180.0
       },
@@ -151,6 +173,8 @@
         "souls": 20,
         "neutralAttackSpeed": 2.05,
         "damagePerElement": 45.0,
+        "frostStaminaDamage": 45.0,
+        "shockMagickaDamage": 45.0,
         "elementalSeconds": 22.5,
         "battleSeconds": 270.0
       },
@@ -159,6 +183,8 @@
         "souls": 40,
         "neutralAttackSpeed": 2.4,
         "damagePerElement": 60.0,
+        "frostStaminaDamage": 60.0,
+        "shockMagickaDamage": 60.0,
         "elementalSeconds": 30.0,
         "battleSeconds": 360.0
       },
@@ -167,6 +193,8 @@
         "souls": 100,
         "neutralAttackSpeed": 3.45,
         "damagePerElement": 105.0,
+        "frostStaminaDamage": 105.0,
+        "shockMagickaDamage": 105.0,
         "elementalSeconds": 52.5,
         "battleSeconds": 630.0
       },
@@ -175,6 +203,8 @@
         "souls": 115,
         "neutralAttackSpeed": 3.7125,
         "damagePerElement": 116.25,
+        "frostStaminaDamage": 116.25,
+        "shockMagickaDamage": 116.25,
         "elementalSeconds": 58.125,
         "battleSeconds": 697.5
       }
@@ -205,40 +235,7 @@
             }
           ]
         },
-        "zeroWeight": [
-          {
-            "form": "Ysmir - Shout System Overhaul.esp:000831",
-            "editorID": "YSMR_Elemental_FrostNovaEnemyEffect",
-            "archetype": 5,
-            "primaryAV": 24,
-            "secondaryAV": 26,
-            "weight": 0,
-            "provider": "Ysmir - Shout System Overhaul.esp",
-            "ranksByShout": {
-              "ElementalFuryShout": [
-                1,
-                2,
-                3
-              ]
-            }
-          },
-          {
-            "form": "Ysmir - Shout System Overhaul.esp:000835",
-            "editorID": "YSMR_Elemental_ThunderClapEnemyEffect",
-            "archetype": 5,
-            "primaryAV": 24,
-            "secondaryAV": 25,
-            "weight": 0,
-            "provider": "Ysmir - Shout System Overhaul.esp",
-            "ranksByShout": {
-              "ElementalFuryShout": [
-                1,
-                2,
-                3
-              ]
-            }
-          }
-        ]
+        "zeroWeight": []
       },
       "USSEP": {
         "shouts": 27,
@@ -265,43 +262,24 @@
             }
           ]
         },
-        "zeroWeight": [
-          {
-            "form": "Ysmir - Shout System Overhaul.esp:000831",
-            "editorID": "YSMR_Elemental_FrostNovaEnemyEffect",
-            "archetype": 5,
-            "primaryAV": 24,
-            "secondaryAV": 26,
-            "weight": 0,
-            "provider": "Ysmir - Shout System Overhaul.esp",
-            "ranksByShout": {
-              "ElementalFuryShout": [
-                1,
-                2,
-                3
-              ]
-            }
-          },
-          {
-            "form": "Ysmir - Shout System Overhaul.esp:000835",
-            "editorID": "YSMR_Elemental_ThunderClapEnemyEffect",
-            "archetype": 5,
-            "primaryAV": 24,
-            "secondaryAV": 25,
-            "weight": 0,
-            "provider": "Ysmir - Shout System Overhaul.esp",
-            "ranksByShout": {
-              "ElementalFuryShout": [
-                1,
-                2,
-                3
-              ]
-            }
-          }
-        ]
+        "zeroWeight": []
       }
     },
-    "ussepHeroPluginSHA256": "8f56f2df76b2570012882e4c0ab4b13a9f6b4c4cf660f56135ad428725c9d16e"
+    "ussepPatch": {
+      "file": "Ysmir - USSEP Patch.esp",
+      "sha256": "30128c74156c815d42932d0b55f49ec3cfbbb89990c5ade36516ce6ba6609624",
+      "masters": [
+        "Skyrim.esm",
+        "Unofficial Skyrim Special Edition Patch.esp",
+        "Ysmir - Shout System Overhaul.esp"
+      ],
+      "overrides": [
+        "Skyrim.esm:044236",
+        "Skyrim.esm:044237",
+        "Skyrim.esm:044238"
+      ],
+      "newRecords": 0
+    }
   },
   "checks": [
     "All records unique; group/subrecord boundaries valid",
@@ -355,6 +333,7 @@
     "Direct gameplay fields match the official masters for both breaths, Ice Form and the nine ordinary voices, with dedicated checks for both freezes and Battle Fury",
     "Official shrines, Black Book rewards and scripted quest timers retain their owners",
     "Skyrim: Dragon Aspect words two and three grant 25 base fire and frost resistance for 300 seconds at equal weight",
+    "Skyrim: all 22 assigned secondary actor values have nonzero weights",
     "Skyrim: audited all 81 shout ranks, including scripted elemental bursts and both material-impact wall effects",
     "All 76 voice spells are covered by the soul perk, with separate magnitude and duration exceptions",
     "Fire Breath preserves the material and impact routes at all three ranks. Only existing hazards become dedicated 30-second walls with soul-scaled contact damage; the ordinary wall spell and its ground hazards stay vanilla",
@@ -363,9 +342,9 @@
     "Dismay preserves both native spell entries and stagger; 384 target/caster cases restrict only the new eligible species to player enemies",
     "Kyne keeps its faction and detection branches",
     "Marked for Death inherits the official armor calculation, stacking and recovery, adding only magic-resistance loss",
-    "Fury rank 1: both hands on the recipient, both weapon-speed baselines, one soul bonus, ally duration 60s, and three 10-point hostile bursts linked to the original Chaos tier",
-    "Fury rank 2: both hands on the recipient, both weapon-speed baselines, one soul bonus, ally duration 120s, and three 20-point hostile bursts linked to the original Chaos tier",
-    "Fury rank 3: both hands on the recipient, both weapon-speed baselines, one soul bonus, ally duration 180s, and three 30-point hostile bursts linked to the original Chaos tier",
+    "Fury rank 1: both hands, both speed baselines, one soul bonus, 60s ally duration and three 10-point bursts; frost also drains equal Stamina and shock equal Magicka",
+    "Fury rank 2: both hands, both speed baselines, one soul bonus, 120s ally duration and three 20-point bursts; frost also drains equal Stamina and shock equal Magicka",
+    "Fury rank 3: both hands, both speed baselines, one soul bonus, 180s ally duration and three 30-point bursts; frost also drains equal Stamina and shock equal Magicka",
     "Haknir keeps the original shared weapon enchantment",
     "All three official dashes directly apply the fixed nine-foot, one-second native self cloak",
     "The concentrating Whirlwind Cloak contact spell carries only knockback, with no chance roll or health damage",
@@ -380,9 +359,12 @@
     "GormlaithGoldenHilt shares level 150, native attributes and 11 distinct FT perks across all three appearances; scene-specific lists and flags are preserved",
     "HakonOneEye shares level 150, native attributes and 11 distinct FT perks across all three appearances; scene-specific lists and flags are preserved",
     "The time-wound quest, its battle scene and the Sovngarde finale remain owned by the game",
+    "The ESL-flagged USSEP patch loads after both USSEP and Ysmir",
+    "The USSEP patch contains exactly the three Skyrim Sovngarde NPC overrides and owns no new forms",
     "USSEP: Dragon Aspect words two and three grant 25 base fire and frost resistance for 300 seconds at equal weight",
+    "USSEP: all 22 assigned secondary actor values have nonzero weights",
     "USSEP: audited all 81 shout ranks, including scripted elemental bursts and both material-impact wall effects",
-    "The alternate main ESP forwards all three USSEP hero records with the same stats and perks, including both original USSEP script bindings; all other records and masters match",
+    "All three patched heroes retain their USSEP records and both pickpocket protection script bindings with Ysmir levels and perks",
     "Slow Time matches Slow Time Edit: temporary unconditional 1.0 player clock precedes the world Voice cast",
     "Dragon Aspect keeps elemental defenses, armor, native shouts/perks and fixed 20% cooldown; adds the two schools, magic resistance and FT combat summon",
     "The former Battle Fury delivery and its properties still resolve for existing saves",
@@ -756,7 +738,7 @@
       "seconds": 0
     }
   ],
-  "pluginSHA256": "4e3667b0a8f8adacfe7fad1e4ea421206888d7043f2e3607f7bbb28d94306f4a",
+  "pluginSHA256": "6259ebf97a96d540c70356bd4a809d9334e10bf7116d17746c785de8ee846aea",
   "shoutAudio": {
     "voiceFiles": 1166,
     "playerVoiceTypes": 10,

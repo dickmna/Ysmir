@@ -1,17 +1,17 @@
-# 构建 Ysmir 1.4.13
+# 构建 Ysmir 1.4.14
 
 运行成品不需要 SKSE 或其他模组。下面是源码重建所需工具和本地输入。
 
 ## 工具与输入
 
 - Windows PowerShell、.NET SDK 9、Python 3、NumPy 和 lz4。
-- Skyrim Special Edition / Anniversary Edition 的官方 Data 目录及 BSA，包括构建时读取的 HearthFires；生成插件的实际 masters 只有 Skyrim、Update、Dawnguard、Dragonborn。
+- Skyrim Special Edition / Anniversary Edition 的官方 Data 目录及 BSA，包括构建时读取的 HearthFires。主插件的实际 masters 只有 Skyrim、Update、Dawnguard、Dragonborn。
 - Forceful Tongue 3.0.9.1 的 `ForcefulTongue.esp`，以及同目录同名 BSA。
 - Nexus 93681 v3.0 的 `Main Files/No Shaders/Elemental Fury for MCO ADXP.esp`。
 - Nexus 49359 v1.1 的 `WhirlwindSprintRedone version 2.esp`。
 - Community Shaders Shout Inventory Model Fix 2.0.0-test1 的核心目录，内含 `meshes/Magic` 下的三个共用模型。输入文件及派生投声模型的指纹见 `inputs/shout-menu-fix-sha256.json`。
 - Nexus 76327 v1.0 的可选 300 伤害版 `Soul Tear Area Of Effect Vanilla Damage.esp`。它只在构建和离线核对时使用。
-- 完整 FOMOD 还需要 USSEP 的 ESP，以保留它对松加德三英雄的修复。构建器从游戏 Data 目录读取，也可用环境变量 `YSMIR_USSEP_PLUGIN` 指定文件。仅构建无 USSEP 的主文件时可省略。
+- 完整 FOMOD 还需要 USSEP 的 ESP，以生成 `package/USSEP/Ysmir - USSEP Patch.esp`。该轻量补丁覆盖松加德三位英雄的 NPC 记录，声明 Skyrim.esm、USSEP 和 Ysmir 为前置。构建器从游戏 Data 目录读取 USSEP，也可用环境变量 `YSMIR_USSEP_PLUGIN` 指定文件。仅构建主模组时可省略。
 - Thundering Shouts 1.1 主文件的 `Thundering Shouts.bsa` 提供 1,166 个文件的路径及封包布局。也可使用与 inputs/shout-audio-sha256.json 指纹一致的 Ysmir 发布版语音 BSA 作为布局模板。玩家配音全部从官方英文 `Skyrim - Voices_en0.bsa` 读取；二、三词释放通过游戏目录下的 Creation Kit 工具 `Tools/Audio/xwmaencode.exe` 解码，按原采样率叠加回声后编码。
 - Airgetlam – Shouts SFX Addon 1.0 和 Storm Voice 0.7 的解包目录，均以含 `sound/` 的目录为根。龙魂觉醒的三条混音默认从 `storm voice shout sfx.esp` 读取，也可通过 `-PreviousAudioPlugin` 指定已核验的 Ysmir 1.4.2 或 1.4.10 ESP。映射见 `reports/shout-audio.json`。
 - 官方 Creation Kit PapyrusCompiler.exe、原生脚本 import 源码、`TESV_Papyrus_Flags.flg`。
@@ -59,7 +59,7 @@
 python package_runtime.py
 ```
 
-成品为 `dist/Ysmir - Shout System Overhaul v1.4.13 - FOMOD.zip`，可用 MO2 或 Vortex 安装。安装器和包内说明均为英文。主模组包含配音 BSA、51 个 WAV、12 个 PEX、SEQ、20 个模型和 4 张纹理。根据 USSEP 的启用状态自动安装一个对应的同名主文件。当沉浸式幻术及其投声组件都已启用时，安装器默认勾选兼容补丁并允许取消。两个插件都已安装但有前置尚未启用时，仍可手动选择。缺少任一前置时只安装主模组。
+成品为 `dist/Ysmir - Shout System Overhaul v1.4.14 - FOMOD.zip`，可用 MO2 或 Vortex 安装。安装器和包内说明均为英文。主模组包含配音 BSA、51 个 WAV、12 个 PEX、SEQ、20 个模型和 4 张纹理。所有安装使用同一个主 ESP，检测到 USSEP 已启用时自动加装三英雄补丁。沉浸式幻术的投声补丁单独选择。它的两个前置都已启用时默认勾选，两者都已安装但有前置尚未启用时可手动选择，缺少任一前置时该选项不可用。
 
 用 Vortex 的原生安装器验证解压后的 ZIP 时，运行 `node installer/verify-install.cjs <解压目录> <modinstaller.node 的路径>`。附加参数 `python package_runtime.py --playtest` 仍可生成无 USSEP 的扁平主包和复测包。
 
