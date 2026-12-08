@@ -13,7 +13,8 @@ const main = "Ysmir - Shout System Overhaul.esp";
 const ussepPatch = "Ysmir - USSEP Patch.esp";
 const ussep = "unofficial skyrim special edition patch.esp";
 const deps = ["gts spells addon.esp", "gts spells throw voice tweak.esp"];
-assert.equal(core.length, 91);
+assert.equal(core.length, 186);
+assert.equal(core.filter(n => n.toLowerCase().includes("\\ysmir\\fury\\")).length, 95);
 assert.deepEqual(members.filter(n => n.endsWith(".esp")).sort(),
     ["Core\\" + main, "Optional\\" + ussepPatch, "Optional\\" + patch].sort());
 assert(core.includes("Core\\meshes\\ysmir\\storm\\lightning.nif"));

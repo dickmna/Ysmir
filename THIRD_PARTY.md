@@ -9,7 +9,8 @@
 | [Community Shaders Shout Inventory Model Fix](https://www.nexusmods.com/skyrimspecialedition/mods/185443) | 本地 Mesh Replacer Test 2.0.0-test1，安装包署名 Codex | 构建时读取三个修复模型，并把投声原有条纹材质移植到修复后的白色模型。参考输入由构建者自行取得。 |
 | [Overpowered Soul Tear](https://www.nexusmods.com/skyrimspecialedition/mods/76327?tab=files) | Kotoy，1.0，Vanilla damage version | 构建时读取三词锥形命中、死亡监听、复生活动效果、名额天赋和低词级数值，再接回黎明守卫的视觉。原参考插件由构建者自行取得。 |
 | [Forceful Tongue — Shouts Overhaul](https://www.nexusmods.com/skyrimspecialedition/mods/36276) | Delta，3.0.9.1 | 龙吼结构、修正、冥想/黑书/召唤机制及菜单资源的基础。生成器在本地读取 ESP/BSA；仓库包含经改写的必要 Papyrus 逻辑，不附 ESP/BSA、模型或纹理。作者允许署名修改与使用资产，禁止销售；第三方资产仍保留其来源限制。 |
-| [Elemental Fury and Battle Fury Shout Overhaul and Compatibility](https://www.nexusmods.com/skyrimspecialedition/mods/93681) | Unstable / Unstable17，3.0，No Shaders 主插件 | 本地读取直接角色攻速与三系效果链；采用 Reduced Shaders 配置。Ysmir 的 HitFrame 事件脚本替代动画配置触发；不发布原插件、DAC/OAR 文件或动画。作者页面不允许直接跨站转载原文件。 |
+| [Vibrant Weapons EAE](https://www.nexusmods.com/skyrimspecialedition/mods/111430) | jg1，1.2.0 | 七种武器粒子组合、武器分类和左右手模型。构建器按原包映射整理 91 个模型与两张纹理，改用 Ysmir 的本地材质路径。零元素使用 Bethesda 的风效模型。 |
+| [Elemental Fury and Battle Fury Shout Overhaul and Compatibility](https://www.nexusmods.com/skyrimspecialedition/mods/93681) | Unstable / Unstable17，3.0，No Shaders 主插件 | 本地读取旧版本使用过的攻速与效果记录，保留旧存档的表单和脚本绑定。 |
 | [Whirlwind Sprint Redone](https://www.nexusmods.com/skyrimspecialedition/mods/49359) | Aleksi134，1.1，`WhirlwindSprintRedone version 2.esp` | 本地读取敌方碰撞斗篷与踉跄记录。作者页面限制转载、修改与资产使用，故 GitHub 不包含该输入或含有其记录的完整运行包。 |
 | [词墙直接解锁的参考模组](https://www.nexusmods.com/skyrimspecialedition/mods/46794) | Nexus mod 46794 | 功能参考；在四个原生词墙脚本的 TeachWord 后加入 UnlockWord。没有捆绑该模组的下载文件。 |
 | [Thundering Shouts](https://www.nexusmods.com/skyrimspecialedition/mods/14352?tab=description) | greentea101，SSE 版由 aleksi134 上传，1.1 主文件 | 提供玩家龙吼的文件范围、BSA 目录布局和回声参考。1.4.5 的录音及口型来自 Bethesda 官方英语语音包。 |

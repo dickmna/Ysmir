@@ -1,4 +1,4 @@
-Ysmir - Shout System Overhaul 1.4.15
+Ysmir - Shout System Overhaul 1.4.19
 
 Installation
 
@@ -22,9 +22,9 @@ Call of Valor summons the original Nord heroes for 60 seconds. In Sovngarde, in 
 
 Dismay retains the original stagger and its level limits of 7, 15 and 24 for 30 seconds. The player can also frighten hostile undead, Daedra, dragons and Dwarven automatons.
 
-Elemental Fury increases attack speed by 30%, 50% or 70% for 15 seconds. It works with enchanted melee weapons and applies to both hands. On an attack swing, fire, frost and shock each have a 50% chance to burst around the wielder, with a separate two-second cooldown for each element. A burst deals 10, 20 or 30 base Health damage per element at the respective word rank. Frost also drains Stamina equal to its Health damage. Shock drains half as much Magicka as Health, for 5, 10 or 15 base Magicka damage. Each unspent soul increases both kinds of damage by 2.5%.
+Elemental Fury uses the original temporary weapon enchantment for 30%, 50% or 70% attack speed for 15 seconds. On a weapon hit, fire, frost and shock roll independently using the Dragonborn Chaos Damage conditions. Each triggered element deals 10, 20 or 30 base Health damage at the respective word rank. Frost also deals twice that amount to Stamina, and shock deals half to Magicka. Each unspent dragon soul adds 2.5% to eligible damage. The weapon displays the combination rolled on the last hit. It shows the original wind effect when the shout begins or all three rolls miss. Weapon models are adapted from Vibrant Weapons EAE 1.2.0 by jg1.
 
-Battle Fury grants the same attack-speed bonuses to nearby nonhostile melee combatants within 25 feet, including eligible commanded actors. The base durations are 60, 120 and 180 seconds. The recipient can wield an enchanted weapon in either hand.
+Battle Fury applies the original Dragonborn temporary weapon enchantment to eligible nonhostile melee combatants within 25 feet, including eligible commanded actors. It grants the same speed bonuses for 60, 120 or 180 seconds. Both shouts follow the original temporary weapon enchantment restrictions.
 
 For both shouts, dragon souls scale the bonus to attack speed. With 40 unspent souls, the third word gives a 140% bonus, bringing normal attack speed to 2.40 times its original value. Elemental Fury then deals 60 base damage per triggered element.
 
@@ -34,7 +34,7 @@ Marked for Death retains the original Health damage of 1, 2 or 3 per second and 
 
 Slow Time reduces world speed to 30%, 20% or 10% for 8, 12 or 16 seconds. The player's time multiplier stays at 1. Dragon souls extend the duration.
 
-Storm Call acquires targets within 600 units. A dedicated mesh makes the bolt visible when looking straight at the target. Lightning falls from the original emission positions and uses Skyrim's original impact. Strikes deal 40, 60 or 80 Health damage and half as much Magicka damage. The storm lasts 60, 120 or 180 seconds.
+While Storm Call lasts outdoors, lightning can strike actors who enter its 600-foot radius around the spot where the shout was cast, including bystanders. The original stray lightning also continues to strike near the moving caster. Companion's Insight protects followers fighting an enemy under its original conditions. The area is checked every 3 to 6 seconds. Lightning uses the original sky strike and impact. Targeted strikes deal 40, 60 or 80 Health damage and half as much Magicka damage. Stray bolts use the first-rank lightning spell at all three ranks. The storm lasts 60, 120 or 180 seconds.
 
 All three words of Throw Voice use the original impact wave and distraction voice at the aimed surface. The optional patch uses Immersive Illusion Spells' invisible projectile to carry blindness to nearby targets on the second and third words. Their base magnitudes are 40 and 80, with an area of 250 and durations of 15 and 30 seconds.
 
@@ -42,7 +42,7 @@ Unrelenting Force retains the original stagger on the first two words. The playe
 
 Whirlwind Sprint retains all three original dashes. A nine-foot cloak pushes nearby hostile targets away from the caster for one second with a fixed force of 10 and zero extra damage.
 
-Drain Vitality absorbs Stamina at rank one, adds Magicka at rank two and Health at rank three. Each drains 5 points per second for 30 seconds and returns them to the caster. The original stagger remains. Enemy dragons retain their damage effects.
+Drain Vitality absorbs Stamina at rank one, adds Magicka at rank two and Health at rank three. Each drains 5 points per second for 30 seconds on the player shout. The three Dawnguard effects return the corresponding resource to the caster. Dragons using these effects absorb at their own original magnitudes and durations. The original stagger is preserved.
 
 Soul Tear uses the 300-damage version of Overpowered Soul Tear with Dawnguard visuals. The first two ranks use their original projectiles and a stagger magnitude of 0.5. The third pierces targets, deals 300 damage and traps souls for two seconds. Its reanimation spell raises targets up to level 99 for 60 seconds and carries a perk granting 100 extra command slots.
 

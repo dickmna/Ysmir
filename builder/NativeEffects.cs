@@ -232,20 +232,19 @@ sealed partial class YsmirBuild
     }
 
     void DrainVitality() {
-        var absorb=new Dictionary<FormKey,FormKey>();
-        foreach(var id in new uint[]{0x844A,0x8448,0x8449}) {
-            var key=K("Dawnguard",id);
-            var effect=(MagicEffect)Copy(official[key],NewKey());
-            effect.EditorID="YSMR_Absorb_"+effect.EditorID;
-            effect.Archetype=new MagicEffectArchetype{
-                Type=MagicEffectArchetype.TypeEnum.Absorb,ActorValue=effect.Archetype.ActorValue};
-            effect.Description=ft.MagicEffects[key].Description?.DeepCopy();
-            effect.MenuDisplayObject.SetTo(M(ft.MagicEffects[key].MenuDisplayObject.FormKey));
-            absorb.Add(key,effect.FormKey);
+        // The same Dawnguard FormIDs are observed by BCE and used by the six dragon spells.
+        foreach (uint id in new uint[] {0x844A, 0x8448, 0x8449}) {
+            var key = K("Dawnguard", id);
+            var effect = EditEffect(key);
+            effect.Archetype = new MagicEffectArchetype {
+                Type = MagicEffectArchetype.TypeEnum.Absorb, ActorValue = effect.Archetype.ActorValue
+            };
+            effect.Description = ft.MagicEffects[key].Description?.DeepCopy();
+            // Preserve the released forms for active effects and third-party references.
+            var legacy = (MagicEffect)Copy(effect, NewKey());
+            legacy.EditorID = "YSMR_Absorb_" + effect.EditorID;
+            legacy.MenuDisplayObject.SetTo(M(ft.MagicEffects[key].MenuDisplayObject.FormKey));
         }
-        foreach(var voice in Words("Dawnguard",0x8A62))
-            foreach(var entry in voice.Effects)
-                if(absorb.TryGetValue(entry.BaseEffect.FormKey,out var key))entry.BaseEffect.SetTo(key);
     }
 
     void DragonAspect() {

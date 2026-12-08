@@ -1,0 +1,671 @@
+{
+  "version": "1.4.19",
+  "engine": "SkyrimSE.exe 1.7.104.0",
+  "world": "CWTestHold",
+  "package": "Ysmir - Shout System Overhaul v1.4.19 - FOMOD.zip",
+  "packageSHA256": "7f3f1f319932130ae24aff2556e7cce84edec02a5f91959930bbf87b0bfbc435",
+  "pluginSHA256": "0672bc3d68dbad0a58c05802f1cec070f3e12e888bec7568bd0ab41f71a0980c",
+  "relayPEX_SHA256": "618d642f7f1d2c19f950938655ba8f8e9730c3e75539a4b0167f0e2945422757",
+  "testSetup": "Official game masters, released gameplay files and a private logging quest. Player moved approximately 15,000 game units. Distances in engine units; range setting 600 feet. Hits on unrelated actors are excluded from hit counts. The random aim is Bethesda’s ground target activator, captured before its first shot.",
+  "vanillaReferences": {
+    "AlduinFirestormShout": "Skyrim.esm:04C40B",
+    "DragonVoiceStormCall": "Skyrim.esm:016D40",
+    "AlduinTargetedEffect": "Skyrim.esm:016D41",
+    "AlduinAmbientEffect": "Skyrim.esm:016D44",
+    "playerRandomBolts": [
+      "Skyrim.esm:0E3F0A",
+      "Skyrim.esm:0E3F09",
+      "Skyrim.esm:0D5E81"
+    ],
+    "randomLightningSpell": "Skyrim.esm:0E4CB7",
+    "groundAimActivator": "Skyrim.esm:0B79FF",
+    "companionsInsight": "Dragonborn.esm:01E7F0"
+  },
+  "unchangedFrom1418": {
+    "totalGameplayRecords": 632,
+    "newGameplayRecords": 0,
+    "runtimeScriptFiles": 12,
+    "changedRecordCount": 12
+  },
+  "offlineChecks": {
+    "core": 817,
+    "optionalIllusionPatch": 57,
+    "vortexInstallScenarios": 33
+  },
+  "scenes": {
+    "ambient-2-1": {
+      "logDirectory": "run-20261208-180439",
+      "logSHA256": "4f4c6a437a4bf95c1b3a242ddb40d1b592355616093558e648008196bad80748",
+      "rank": 2,
+      "heldSouls": 0,
+      "companionsInsight": true,
+      "allComparedActorsLoaded": true,
+      "phaseDistances": {
+        "arrived": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            114,
+            114
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "mid": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            700,
+            700
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "intermediate": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            6901,
+            6901
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "insideEdge": {
+          "caster": [
+            14994,
+            14994
+          ],
+          "oldSiteOpponent": [
+            11701,
+            11701
+          ],
+          "newSiteOpponent": [
+            16572,
+            17149
+          ]
+        },
+        "outside": {
+          "caster": [
+            14994,
+            14994
+          ],
+          "oldSiteOpponent": [
+            15200,
+            15200
+          ],
+          "newSiteOpponent": [
+            16572,
+            21540
+          ]
+        },
+        "returned": {
+          "caster": [
+            14994,
+            14994
+          ],
+          "oldSiteOpponent": [
+            519,
+            519
+          ],
+          "newSiteOpponent": [
+            21540,
+            22077
+          ]
+        }
+      },
+      "playerAttributedBoltsByPhase": {
+        "atCast": {
+          "follower": 2
+        },
+        "arrived": {
+          "follower": 2,
+          "lateAtCastSite": 2
+        },
+        "mid": {
+          "follower": 2,
+          "lateAtCastSite": 2
+        },
+        "intermediate": {
+          "lateAtCastSite": 1,
+          "follower": 1
+        },
+        "insideEdge": {
+          "lateAtCastSite": 3,
+          "follower": 3
+        },
+        "outside": {
+          "follower": 2
+        },
+        "returned": {
+          "lateAtCastSite": 2,
+          "follower": 2
+        }
+      },
+      "groundOpponentHitsByPlayerSpell": {
+        "000E98A2": 10
+      },
+      "nearMovingPlayerAcquisitionSamples": {},
+      "originalRandomAim": {
+        "distinctPoints": 13,
+        "trackedReferences": [
+          "FF0008A2"
+        ],
+        "distanceToMovingPlayerRange": [
+          329,
+          1919
+        ],
+        "distanceToInitialSiteRange": [
+          13873,
+          16365
+        ],
+        "firstPointNearMovedPlayer": {
+          "phase": "arrived",
+          "distanceToPlayer": 1511,
+          "distanceToOriginalCast": 14766
+        }
+      },
+      "combatFollowerHits": 14,
+      "combatFollowerHealthRange": [
+        5000.0,
+        5000.0
+      ],
+      "civilianAcquired": true,
+      "civilianLowestObservedHealth": 3953.3,
+      "clearSkiesSwitch": null,
+      "aspectSummonObserved": false,
+      "lastObservedActiveRealSeconds": 64.8,
+      "firstObservedInactiveRealSeconds": null,
+      "stormControllerStackErrors": 0
+    },
+    "ambient-1-5": {
+      "logDirectory": "run-20261208-180609",
+      "logSHA256": "4db3cec96f9b97fa6156c57595b569097576dbf3b63d19970089d1bb7a54a66d",
+      "rank": 1,
+      "heldSouls": 0,
+      "companionsInsight": true,
+      "allComparedActorsLoaded": true,
+      "phaseDistances": {
+        "beforeRecast": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            104,
+            104
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "afterRecast": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            104,
+            104
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "cleared": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            104,
+            104
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "dispelled": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            104,
+            104
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        }
+      },
+      "playerAttributedBoltsByPhase": {
+        "atCast": {
+          "follower": 1
+        },
+        "beforeRecast": {
+          "lateAtCastSite": 3,
+          "follower": 3
+        },
+        "afterRecast": {
+          "lateBesideCaster": 4
+        }
+      },
+      "groundOpponentHitsByPlayerSpell": {
+        "000E4CB7": 3
+      },
+      "nearMovingPlayerAcquisitionSamples": {
+        "afterRecast": 5
+      },
+      "originalRandomAim": {
+        "distinctPoints": 6,
+        "trackedReferences": [
+          "FF000867",
+          "FF00086B"
+        ],
+        "distanceToMovingPlayerRange": [
+          0,
+          2039
+        ],
+        "distanceToInitialSiteRange": [
+          14368,
+          16472
+        ],
+        "firstPointNearMovedPlayer": {
+          "phase": "beforeRecast",
+          "distanceToPlayer": 1143,
+          "distanceToOriginalCast": 14368
+        }
+      },
+      "combatFollowerHits": 4,
+      "combatFollowerHealthRange": [
+        5000.0,
+        5000.0
+      ],
+      "civilianAcquired": true,
+      "civilianLowestObservedHealth": 4777.38,
+      "clearSkiesSwitch": 0.0,
+      "aspectSummonObserved": false,
+      "lastObservedActiveRealSeconds": 53.1,
+      "firstObservedInactiveRealSeconds": 57.1,
+      "stormControllerStackErrors": 0
+    },
+    "ambient-3-3": {
+      "logDirectory": "run-20261208-180737",
+      "logSHA256": "8faebea1ccceaf7bea918817c2f5ecd636b2e60d473ca52678eb86848333188a",
+      "rank": 3,
+      "heldSouls": 0,
+      "companionsInsight": false,
+      "allComparedActorsLoaded": true,
+      "phaseDistances": {
+        "arrived": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            114,
+            114
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "mid": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            700,
+            700
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "intermediate": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            6901,
+            6901
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "insideEdge": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            11701,
+            11701
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "outside": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            15200,
+            15200
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "returned": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            519,
+            519
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "npcField": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            519,
+            519
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        }
+      },
+      "playerAttributedBoltsByPhase": {
+        "atCast": {
+          "follower": 2
+        },
+        "arrived": {
+          "lateAtCastSite": 2,
+          "follower": 2
+        },
+        "mid": {
+          "follower": 2,
+          "lateAtCastSite": 2
+        },
+        "intermediate": {
+          "lateAtCastSite": 1,
+          "follower": 1
+        },
+        "insideEdge": {
+          "lateAtCastSite": 2,
+          "follower": 2
+        },
+        "outside": {
+          "lateAtCastSite": 1,
+          "follower": 2
+        },
+        "returned": {
+          "follower": 3,
+          "lateAtCastSite": 3
+        }
+      },
+      "groundOpponentHitsByPlayerSpell": {
+        "000E98A3": 11
+      },
+      "nearMovingPlayerAcquisitionSamples": {},
+      "originalRandomAim": {
+        "distinctPoints": 19,
+        "trackedReferences": [
+          "FF000884"
+        ],
+        "distanceToMovingPlayerRange": [
+          264,
+          1890
+        ],
+        "distanceToInitialSiteRange": [
+          13584,
+          16310
+        ],
+        "firstPointNearMovedPlayer": {
+          "phase": "arrived",
+          "distanceToPlayer": 1097,
+          "distanceToOriginalCast": 14168
+        }
+      },
+      "combatFollowerHits": 14,
+      "combatFollowerHealthRange": [
+        3358.762939,
+        4917.387207
+      ],
+      "civilianAcquired": true,
+      "civilianLowestObservedHealth": 3543.19,
+      "clearSkiesSwitch": null,
+      "aspectSummonObserved": true,
+      "lastObservedActiveRealSeconds": 64.6,
+      "firstObservedInactiveRealSeconds": 69.2,
+      "stormControllerStackErrors": 0
+    },
+    "ambient-1-2": {
+      "logDirectory": "run-20261208-180928",
+      "logSHA256": "dd7f356652f1687883756ada8924541584594234c1ee0b89ac163b8dab5a39a3",
+      "rank": 1,
+      "heldSouls": 40,
+      "companionsInsight": true,
+      "allComparedActorsLoaded": true,
+      "phaseDistances": {
+        "arrived": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            114,
+            114
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "mid": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            700,
+            700
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "intermediate": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            6901,
+            6901
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "insideEdge": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            11701,
+            11701
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "outside": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            15200,
+            15200
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "returned": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            519,
+            519
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "active": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            519,
+            519
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        },
+        "expired": {
+          "caster": [
+            15000,
+            15000
+          ],
+          "oldSiteOpponent": [
+            519,
+            519
+          ],
+          "newSiteOpponent": [
+            15803,
+            15803
+          ]
+        }
+      },
+      "playerAttributedBoltsByPhase": {
+        "atCast": {
+          "follower": 2
+        },
+        "arrived": {
+          "follower": 2,
+          "lateAtCastSite": 2
+        },
+        "mid": {
+          "lateAtCastSite": 2,
+          "follower": 2
+        },
+        "intermediate": {
+          "follower": 2,
+          "lateAtCastSite": 2
+        },
+        "insideEdge": {
+          "follower": 2,
+          "lateAtCastSite": 2
+        },
+        "outside": {
+          "follower": 2
+        },
+        "returned": {
+          "follower": 2,
+          "lateAtCastSite": 2
+        },
+        "active": {
+          "lateAtCastSite": 12,
+          "follower": 12
+        }
+      },
+      "groundOpponentHitsByPlayerSpell": {
+        "000E4CB7": 22
+      },
+      "nearMovingPlayerAcquisitionSamples": {},
+      "originalRandomAim": {
+        "distinctPoints": 24,
+        "trackedReferences": [
+          "FF00087F"
+        ],
+        "distanceToMovingPlayerRange": [
+          121,
+          1693
+        ],
+        "distanceToInitialSiteRange": [
+          13837,
+          16150
+        ],
+        "firstPointNearMovedPlayer": {
+          "phase": "arrived",
+          "distanceToPlayer": 800,
+          "distanceToOriginalCast": 14207
+        }
+      },
+      "combatFollowerHits": 26,
+      "combatFollowerHealthRange": [
+        5000.0,
+        5000.0
+      ],
+      "civilianAcquired": true,
+      "civilianLowestObservedHealth": 687.48,
+      "clearSkiesSwitch": null,
+      "aspectSummonObserved": false,
+      "lastObservedActiveRealSeconds": 115.2,
+      "firstObservedInactiveRealSeconds": 116.7,
+      "stormControllerStackErrors": 0
+    }
+  }
+}

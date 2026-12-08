@@ -1,106 +1,242 @@
+using System.Text.Json;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 
 sealed partial class YsmirBuild
 {
-    // Vanilla uses zero as its neutral weapon-speed AV. Normalized setups use one.
-    // A permanent-value test on the recipient stays stable while temporary shouts refresh.
-    MagicEffect NormalizedFuryEffect(MagicEffect normal) {
+    static readonly string[] FuryMasks = ["Wind", "Fire", "Frost", "FrostFire", "Shock", "FireShock", "FrostShock", "Chaos"];
+
+    List<FormKey> FuryVisuals(MagicEffect carrier) {
+        var groups = JsonSerializer.Deserialize<string[][]>(File.ReadAllText(Path.Combine(root, "builder", "obj", "fury-art", "groups.json")))!;
+        var visuals = new Dictionary<string, FormKey>();
+        var signals = new List<FormKey>();
+        var effects = new List<FormKey>();
+        var handLists = new List<FormKey>();
+        var curved = List("YSMR_FuryCurvedWeapons", official.Values.OfType<IWeaponGetter>()
+            .Where(w => w.EditorID?.Contains("Scimitar", StringComparison.OrdinalIgnoreCase) == true)
+            .Select(w => w.FormKey));
+        for (int mask = 0; mask < FuryMasks.Length; mask++) {
+            var handModels = new List<FormKey>();
+            foreach (var name in groups[mask]) {
+                if (!visuals.TryGetValue(name, out var key)) {
+                    var art = new ArtObject(NewKey(), SkyrimRelease.SkyrimSE) {
+                        EditorID = "YSMR_FuryArt" + name, Type = ArtObject.TypeEnum.MagicHitEffect,
+                        Model = new Model { File = $@"ysmir\fury\{name}.nif" }
+                    };
+                    mod.ArtObjects.Add(art);
+                    var fx = new VisualEffect(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_FuryFX" + name };
+                    fx.EffectArt.SetTo(art.FormKey);
+                    mod.VisualEffects.Add(fx);
+                    key = visuals[name] = fx.FormKey;
+                }
+                handModels.Add(key);
+            }
+            var list = List("YSMR_FuryHands" + FuryMasks[mask], handModels);
+            var state = Spell("YSMR_FuryDisplay" + FuryMasks[mask], TargetType.Self);
+            var signal = Effect("YSMR_FuryDisplayEffect" + FuryMasks[mask], MagicEffectArchetype.TypeEnum.Script);
+            signal.Flags |= MagicEffect.Flag.NoDuration | MagicEffect.Flag.NoMagnitude | MagicEffect.Flag.NoHitEvent;
+            state.Effects.Add(Eff(signal.FormKey));
+            signals.Add(state.FormKey);
+            effects.Add(signal.FormKey);
+            handLists.Add(list.FormKey);
+        }
+        var life = Script(carrier, "YSMR_ElementalFury");
+        Prop(life, "Signals", List("YSMR_FuryDisplaySignals", effects).FormKey);
+        Prop(life, "ArtByMask", List("YSMR_FuryArtByMask", handLists).FormKey);
+        Prop(life, "CurvedWeapons", curved.FormKey);
+        Prop(life, "Warhammer", K("Skyrim", 0x6D930));
+        return signals;
+    }
+
+    // Older saves may still hold one of the two mutually exclusive speed modifiers.
+    void PreserveFurySpeed(MagicEffect normal) {
         normal.SecondActorValueWeight = 1;
         var normalized = (MagicEffect)Copy(normal, NewKey());
-        normalized.EditorID = normal.EditorID + "Normalized";
+        normalized.EditorID += "Normalized";
         var speed = new GetPermanentActorValueConditionData { ActorValue = ActorValue.WeaponSpeedMult };
         normalized.Conditions.Add(Cond(speed, 0, CompareOperator.GreaterThan));
         normal.Conditions.Add(Cond(speed.DeepCopy(), 0, CompareOperator.LessThanOrEqualTo));
-        return normalized;
-    }
-
-    // Mutually exclusive recipient conditions select exactly one magnitude and one set of visuals.
-    static void FuryMagnitudes(Spell spell, MagicEffect normal, MagicEffect normalized, float bonus) {
-        var slot = spell.Effects.Single();
-        slot.BaseEffect.SetTo(normal.FormKey);
-        slot.Data!.Magnitude = 1 + bonus;
-        var alternative = slot.DeepCopy();
-        alternative.BaseEffect.SetTo(normalized.FormKey);
-        alternative.Data!.Magnitude = bonus;
-        spell.Effects.Add(alternative);
     }
 
     void FuryAttackSpeed() {
         var perk = (Perk)Named("YSMR_DragonSoulPower");
         var eligible = (FormList)Named("YSMR_ShoutsFormListMagnitude");
-        var fixedMagnitudeSpells = (FormList)Named("YSMR_FixedMagnitudeSpells");
-        var keyword = (Keyword)Named("YSMR_ElementalFuryActive");
-        var originalBuff = Orig<IMagicEffectGetter>("Dragonborn", 0x3CECE);
-        var nativeSpeed = Orig<IMagicEffectGetter>("Skyrim", 0x108A3E);
-        var ally = (MagicEffect)Copy(originalBuff, NewKey());
-        ally.EditorID = "YSMR_BattleFuryAllySpeed";
-        // Keep Battle Fury's own art, menu object and impact. Borrow only the dual
-        // weapon-speed modifier; Dual Flurry's perk marker belongs to its skill tree.
-        ally.Archetype = nativeSpeed.Archetype.DeepCopy();
-        ally.SecondActorValue = nativeSpeed.SecondActorValue;
-        ally.MagicSkill = nativeSpeed.MagicSkill;
-        ally.Description = Txt("Attack faster for <dur> seconds.");
-        ally.CastType = CastType.FireAndForget;
-        ally.TargetType = TargetType.TargetActor;
-        ally.Conditions.Clear();
-        ally.Flags = MagicEffect.Flag.Recover | MagicEffect.Flag.NoArea | MagicEffect.Flag.NoHitEvent
-            | MagicEffect.Flag.DispelWithKeywords | MagicEffect.Flag.PowerAffectsDuration | MagicEffect.Flag.PowerAffectsMagnitude;
-        ally.Keywords = new() { new FormLink<IKeywordGetter>(keyword.FormKey) };
-        var weaponSound = mod.MagicEffects[K("Dragonborn", 0x200C8)].Sounds!;
-        ally.Sounds = new();
-        foreach (var sound in weaponSound) ally.Sounds.Add(sound.DeepCopy());
-        var normalizedAlly = NormalizedFuryEffect(ally);
+        var fixedMag = (FormList)Named("YSMR_FixedMagnitudeSpells");
+        var fixedTime = (FormList)Named("YSMR_FixedDurationSpells");
+        var carrierKey = K("Skyrim", 0x2C56F);
+        var carrier = (MagicEffect)Copy(official[carrierKey], carrierKey);
+        var enchantKey = ((MagicEffectEnhanceWeaponArchetype)carrier.Archetype).Association.FormKey;
+        var enchant = (ObjectEffect)Copy(official[enchantKey], enchantKey);
+        // The wind is now displayed through the same two hand nodes as the seven EAE combinations.
+        // Keep the underlying vanilla hit effect, attack-speed archetype, sounds and weapon restriction.
+        var weaponHit = EditEffect(enchant.Effects.Single().BaseEffect.FormKey);
+        weaponHit.EnchantArt.SetToNull();
+        weaponHit.EnchantShader.SetToNull();
+        carrier.EnchantArt.SetToNull();
+        carrier.EnchantShader.SetToNull();
+        carrier.Flags |= MagicEffect.Flag.PowerAffectsDuration; // Preserve MagicShout without dispelling unrelated shouts.
+        var active = (Keyword)Named("YSMR_ElementalFuryActive");
+        carrier.Keywords ??= new();
+        carrier.Keywords.Add(active.ToLink());
+        var views = FuryVisuals(carrier);
 
+        var rankKeyword = new Keyword(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_FuryRankKeyword" };
+        mod.Keywords.Add(rankKeyword);
+        var weaponSpeed = new Keyword(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_FuryWeaponSpeed" };
+        mod.Keywords.Add(weaponSpeed);
+        carrier.Keywords.Add(weaponSpeed.ToLink());
+        var ranks = new List<FormKey>();
         var selfRanks = Words("Skyrim", 0x32921).ToArray();
         var allyRanks = Words("Dragonborn", 0x2AD09).ToArray();
-        float[] bonuses = [.30f, .50f, .70f];
-        for (int i = 0; i < bonuses.Length; i++) {
+        var originalBuff = Orig<IMagicEffectGetter>("Dragonborn", 0x3CECE);
+        var ally = (MagicEffect)Copy(originalBuff, NewKey());
+        ally.EditorID = "YSMR_BattleFuryWeaponBuff";
+        ally.TargetType = TargetType.TargetActor;
+        ally.Flags |= MagicEffect.Flag.PowerAffectsDuration | MagicEffect.Flag.PowerAffectsMagnitude;
+        // Receiver restrictions are checked by the relay on each actor before this single buff.
+        ally.Conditions.Clear();
+        ally.Flags |= MagicEffect.Flag.DispelWithKeywords;
+        ally.Keywords = new() { weaponSpeed.ToLink() };
+        // Old saves can still contain an active normalized actor-value modifier.
+        var retiredAlly = (MagicEffect)Copy(originalBuff, NewKey());
+        retiredAlly.EditorID = "YSMR_BattleFuryAllySpeed";
+        var dual = Orig<IMagicEffectGetter>("Skyrim", 0x108A3E);
+        retiredAlly.Archetype = dual.Archetype.DeepCopy();
+        retiredAlly.SecondActorValue = dual.SecondActorValue;
+        retiredAlly.MagicSkill = dual.MagicSkill;
+        retiredAlly.Description = Txt("Attack faster for <dur> seconds.");
+        retiredAlly.CastType = CastType.FireAndForget;
+        retiredAlly.TargetType = TargetType.TargetActor;
+        retiredAlly.Conditions.Clear();
+        retiredAlly.Flags = MagicEffect.Flag.Recover | MagicEffect.Flag.NoArea | MagicEffect.Flag.NoHitEvent
+            | MagicEffect.Flag.DispelWithKeywords | MagicEffect.Flag.PowerAffectsDuration | MagicEffect.Flag.PowerAffectsMagnitude;
+        retiredAlly.Keywords = new() { active.ToLink() };
+        retiredAlly.Sounds = new();
+        foreach (var sound in mod.MagicEffects[K("Dragonborn", 0x200C8)].Sounds!) retiredAlly.Sounds.Add(sound.DeepCopy());
+        PreserveFurySpeed(retiredAlly);
+        for (int i = 0; i < 3; i++) {
             int rank = i + 1;
-            float bonus = bonuses[i];
             var self = selfRanks[i];
-            var selfEffect = mod.MagicEffects[self.Effects.Single().BaseEffect.FormKey];
-            FuryMagnitudes(self, selfEffect, NormalizedFuryEffect(selfEffect), bonus);
+            var entry = self.Effects.Single();
+            var old = mod.MagicEffects[entry.BaseEffect.FormKey];
+            PreserveFurySpeed(old);
+            if (i == 0) {
+                carrier.MenuDisplayObject.SetTo(old.MenuDisplayObject.FormKey);
+                carrier.Sounds = new();
+                foreach (var sound in old.Sounds ?? []) carrier.Sounds.Add(sound.DeepCopy());
+            }
+            entry.BaseEffect.SetTo(carrierKey);
+            var marker = Effect("YSMR_FuryRank" + rank, MagicEffectArchetype.TypeEnum.Script);
+            marker.Flags |= MagicEffect.Flag.DispelWithKeywords | MagicEffect.Flag.NoMagnitude | MagicEffect.Flag.PowerAffectsDuration;
+            marker.Keywords = new() { rankKeyword.ToLink(), weaponSpeed.ToLink() };
+            ranks.Add(marker.FormKey);
+            var markerSlot = entry.DeepCopy();
+            markerSlot.BaseEffect.SetTo(marker.FormKey);
+            markerSlot.Data!.Magnitude = 0;
+            // Clear the preceding rank and its speed before adding the shared vanilla carrier.
+            self.Effects.Insert(0, markerSlot);
 
             var voice = allyRanks[i];
+            var outer = voice.Effects.Single();
             var buff = Spell("YSMR_BattleFuryAllySpell" + rank, TargetType.TargetActor);
             buff.Name = voice.Name?.DeepCopy();
             buff.MenuDisplayObject.SetTo(voice.MenuDisplayObject.FormKey);
-            buff.Effects.Add(Eff(ally.FormKey, duration: (uint)(60 * rank)));
-            FuryMagnitudes(buff, ally, normalizedAlly, bonus);
-            eligible.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(buff.FormKey));
-
-            // Preserve the original area delivery and release audio of this rank. Weapon
-            // restrictions belong on the recipient, so an unarmed player can still help a follower.
-            var outer = voice.Effects.Single();
+            buff.Effects.Add(Eff(ally.FormKey, entry.Data!.Magnitude, duration: (uint)(60 * rank)));
+            eligible.Items.Add(buff.ToLink<ISkyrimMajorRecordGetter>());
             var relay = (MagicEffect)Copy(mod.MagicEffects[outer.BaseEffect.FormKey], NewKey());
             relay.EditorID = "YSMR_BattleFuryAllyCast" + rank;
             relay.Flags |= MagicEffect.Flag.NoDuration | MagicEffect.Flag.NoMagnitude;
             relay.Flags &= ~MagicEffect.Flag.PowerAffectsMagnitude;
             relay.Conditions.Clear();
-            foreach (var rule in originalBuff.Conditions) {
-                if (rule.Data is not (IHasKeywordConditionDataGetter or IIsUndeadConditionDataGetter)) continue;
-                // A friendly commanded combatant may use the shout even if it is undead or Daedric.
+            foreach (var condition in originalBuff.Conditions) {
+                if (condition.Data is not (IHasKeywordConditionDataGetter or IIsUndeadConditionDataGetter)) continue;
                 relay.Conditions.Add(Cond(new IsCommandedActorConditionData(), or: true));
-                relay.Conditions.Add(rule.DeepCopy());
+                relay.Conditions.Add(condition.DeepCopy());
             }
             relay.VirtualMachineAdapter = null;
             Prop(Script(relay, "YSMR_BattleFury"), "AllyBuff", buff.FormKey);
             outer.BaseEffect.SetTo(relay.FormKey);
             outer.Conditions.Clear();
 
-            foreach (var spell in new[] { self, buff })
-                fixedMagnitudeSpells.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(spell.FormKey));
-            // Add b*0.025*souls to the stored base (1+b, or b for normalized actors).
-            // Duration still uses the ordinary multiplier; NPC casts have no player perk.
+            // Scale only the bonus, not the neutral 1.0 in the original EnhanceWeapon magnitude.
+            foreach (var spell in new[] { self, buff }) fixedMag.Items.Add(spell.ToLink<ISkyrimMajorRecordGetter>());
             var extra = new PerkEntryPointModifyActorValue {
                 EntryPoint = APerkEntryPointEffect.EntryType.ModSpellMagnitude, PerkConditionTabCount = 3,
-                Priority = 10, ActorValue = ActorValue.DragonSouls, Value = bonus * .025f,
+                Priority = 10, ActorValue = ActorValue.DragonSouls, Value = (entry.Data.Magnitude - 1) * .025f,
                 Modification = PerkEntryPointModifyActorValue.ModificationType.AddAVMult
             };
             extra.Conditions.Add(Tab(1, Cond(Is(self.FormKey), or: true), Cond(Is(buff.FormKey))));
             perk.Effects.Add(extra);
+        }
+        FuryChaos(enchant, ranks, views);
+        eligible.Items.Add(enchant.ToLink<ISkyrimMajorRecordGetter>());
+        fixedTime.Items.Add(enchant.ToLink<ISkyrimMajorRecordGetter>());
+    }
+
+    static ConditionFloat HasFuryEffect(FormKey key, bool caster = false, bool present = true, bool or = false) {
+        var condition = new HasMagicEffectConditionData();
+        condition.MagicEffect.Link.SetTo(key);
+        if (caster) condition.RunOnType = Condition.RunOnType.Target;
+        return Cond(condition, present ? 1 : 0, or: or);
+    }
+
+    void FuryChaos(ObjectEffect enchant, List<FormKey> ranks, List<FormKey> visuals) {
+        // Native fire-and-forget MGEF conditions are evaluated in effect order. Use a
+        // separate short-lived receipt for each roll so a previous hit's damage-over-time
+        // never has to be cancelled or mistaken for this hit. No script makes a damage roll.
+        var rollsKey = new Keyword(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_FuryRollKeyword" };
+        mod.Keywords.Add(rollsKey);
+        var reset = Effect("YSMR_FuryResetRolls", MagicEffectArchetype.TypeEnum.Script, TargetType.Touch);
+        reset.Flags |= MagicEffect.Flag.DispelWithKeywords | MagicEffect.Flag.NoHitEvent | MagicEffect.Flag.NoDuration | MagicEffect.Flag.NoMagnitude;
+        reset.Keywords = new() { rollsKey.ToLink() };
+        enchant.Effects.Add(Eff(reset.FormKey));
+
+        // Each contact applies on the victim. "Target" in its MGEF condition is the attacker.
+        void RequireShout(MagicEffect effect) {
+            for (int rank = 0; rank < ranks.Count; rank++)
+                effect.Conditions.Add(HasFuryEffect(ranks[rank], caster: true, or: rank+1 < ranks.Count));
+        }
+        RequireShout(reset);
+        var templates = new[] { 0x2C46Eu, 0x2C470u, 0x2C472u }
+            .Select(id => Orig<IObjectEffectGetter>("Dragonborn", id)).ToArray();
+        var rolls = new List<FormKey>();
+        for (int bit = 0; bit < 3; bit++) {
+            var original = (IMagicEffectGetter)official[templates[0].Effects[bit].BaseEffect.FormKey];
+            var roll = Effect("YSMR_FuryRoll" + FuryMasks[1 << bit], MagicEffectArchetype.TypeEnum.Script, TargetType.Touch);
+            roll.Flags |= MagicEffect.Flag.NoHitEvent | MagicEffect.Flag.NoMagnitude;
+            roll.Keywords = new() { rollsKey.ToLink() };
+            RequireShout(roll);
+            roll.Conditions.Add(original.Conditions.Single(c => c.Data is IGetRandomPercentConditionDataGetter).DeepCopy());
+            enchant.Effects.Add(Eff(roll.FormKey, duration: 1));
+            rolls.Add(roll.FormKey);
+        }
+        for (int rank = 0; rank < ranks.Count; rank++) {
+            for (int bit = 0; bit < 3; bit++) {
+                var hit = templates[rank].Effects[bit].DeepCopy();
+                var damage = (MagicEffect)Copy(official[hit.BaseEffect.FormKey], NewKey());
+                damage.EditorID = "YSMR_FuryChaos" + FuryMasks[1 << bit] + (rank+1);
+                // The dominant enchantment shader would otherwise tint every result one color.
+                // The original hit shader and all damage/resistance data remain on the target.
+                damage.EnchantShader.SetToNull();
+                damage.Conditions.Remove(damage.Conditions.Single(c => c.Data is IGetRandomPercentConditionDataGetter));
+                damage.Conditions.Add(HasFuryEffect(ranks[rank], caster: true));
+                damage.Conditions.Add(HasFuryEffect(rolls[bit]));
+                damage.Keywords!.Add(new FormLink<IKeywordGetter>(K("Skyrim", 0x46B99)));
+                hit.BaseEffect.SetTo(damage.FormKey);
+                enchant.Effects.Add(hit);
+            }
+        }
+        // Snapshot the same receipts during contact, before another weapon hit can replace
+        // them. The sole script operation forwards the selected appearance to the wielder.
+        for (int mask = 0; mask < visuals.Count; mask++) {
+            var show = Effect("YSMR_FuryContact" + FuryMasks[mask], MagicEffectArchetype.TypeEnum.Script, TargetType.Touch);
+            show.Flags |= MagicEffect.Flag.NoHitEvent | MagicEffect.Flag.NoDuration | MagicEffect.Flag.NoMagnitude;
+            RequireShout(show);
+            for (int bit = 0; bit < 3; bit++)
+                show.Conditions.Add(HasFuryEffect(rolls[bit], present: (mask & (1 << bit)) != 0));
+            Prop(Script(show, "YSMR_ElementalFury"), "Signal", visuals[mask]);
+            enchant.Effects.Add(Eff(show.FormKey));
         }
     }
 }

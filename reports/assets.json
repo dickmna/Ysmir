@@ -118,5 +118,480 @@
     "path": "meshes/ysmir/storm/lightning.nif",
     "bytes": 2450,
     "sha256": "62f83abedc12daf9e2e50a0d49f00aa2bd01d612bcc31145a95fa442d8929d26"
+  },
+  {
+    "path": "meshes/ysmir/fury/WindR.nif",
+    "bytes": 10306,
+    "sha256": "1864183365e657c72c2df9c419a7ea26f58703c386ecc30eedeaedd0067e9990"
+  },
+  {
+    "path": "meshes/ysmir/fury/WindL.nif",
+    "bytes": 10306,
+    "sha256": "c5c07dfb616014cda1905060d190e3dce5572907c6471b96952a335cbe6d4165"
+  },
+  {
+    "path": "textures/ysmir/fury/arts/effects/snowflakes.dds",
+    "bytes": 87536,
+    "sha256": "446cf37cd05e9fe42a64b05e2e880f5e9b976dc5d23949ec36d0b326d933e984"
+  },
+  {
+    "path": "textures/ysmir/fury/arts/effects/glow.dds",
+    "bytes": 349680,
+    "sha256": "ee58d098caec324be479e4ea18940ba676f3fa95bcf40420eaea42e4f9a10317"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireSwordR.nif",
+    "bytes": 12855,
+    "sha256": "ee6b7913285a4e52c63490060d008f89b9536c02939071af7038f3a3dac855f7"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireSwordL.nif",
+    "bytes": 12855,
+    "sha256": "fd20f90b113e4f67b8f5256c7a4c9bc8010e8651af04b18b86e539c16967bc6e"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireDaggerR.nif",
+    "bytes": 9255,
+    "sha256": "e87e83da7d61f5ac1749745ffaf482e7c356adfc2a92c7f41902c67fc5642ed3"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireDaggerL.nif",
+    "bytes": 9255,
+    "sha256": "309f7a2ba468c25ce32cc218bba1e9d26b64a793e48b8d0c6de2e1ee86224cff"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireWarAxeR.nif",
+    "bytes": 17145,
+    "sha256": "661833210e63a40869620333f051c3b34c44f800f7c6f6d6b6ea587f5e2cbd98"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireWarAxeL.nif",
+    "bytes": 17145,
+    "sha256": "1511bc0fb171334bd6b66ee03ddd9f20b4e860d7ba16b63065252be9f3917180"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireMaceR.nif",
+    "bytes": 9251,
+    "sha256": "0c66a5402c671899cfff15f17044142b11ded7cc4096f1a0c6b24dad0964cb68"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireMaceL.nif",
+    "bytes": 9251,
+    "sha256": "7aa51f29ae79983a110b87701201d440d2e174bde8a042faf0efe41dda0acef7"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireGreatsword.nif",
+    "bytes": 12865,
+    "sha256": "ddc40033493d8d560212ef81c154ba18b839ac85792500b6b2e343b370548db2"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireBattleaxe.nif",
+    "bytes": 17151,
+    "sha256": "5fbd900d7c5e7f2fb25a2c56d6e482f78b1104a3cd779158bfc5b8196ad78dff"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireWarhammer.nif",
+    "bytes": 9261,
+    "sha256": "fd3fd35499b664f7e1df51778c051343cfe66eb19d59c4577bbc0e3731208a56"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireCurvedSwordR.nif",
+    "bytes": 15837,
+    "sha256": "329b1ea775493b83fb4464d30bb374d6754b59422c2e0497593178065e2b3e97"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireCurvedSwordL.nif",
+    "bytes": 15837,
+    "sha256": "dbe7306ca22131b650cf86ec61ff485b3f6255904ed91c6a6e99b2156f0506cc"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostSwordR.nif",
+    "bytes": 6568,
+    "sha256": "569f54cc1071d7106cc0583131791af08c33074db6a0af070a2d070e01362361"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostSwordL.nif",
+    "bytes": 6568,
+    "sha256": "51f9a4c1483c88358c56e49df11b89d8753403500bf095c720e25a1d7104517d"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostDaggerR.nif",
+    "bytes": 6570,
+    "sha256": "d26040d1e63366a7019c6fd04d244faef039fc055d880cf98dab0aff39a377e8"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostDaggerL.nif",
+    "bytes": 6570,
+    "sha256": "9f6bcc1b52c0fd0df6fb9fe0858e5c7e635ae9908b4b168bf474c859dfa732c8"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostWarAxeR.nif",
+    "bytes": 9559,
+    "sha256": "6220f07d8fe010bfa19657053f46c442ab68792a5dc5e055dbd2f771de02da64"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostWarAxeL.nif",
+    "bytes": 9559,
+    "sha256": "a0e3deedafeb2cdef60fa64dd9c7a8b151569a7afde75ce481aae172a83aeacb"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostMaceR.nif",
+    "bytes": 6566,
+    "sha256": "0bb3f9d0fac0b9628183b2a4ec61c08246022f6bfee04938b0abcbaca15e4e16"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostMaceL.nif",
+    "bytes": 6566,
+    "sha256": "604b55d339d497a5e7b94269311227f86134d5ff5e7585b050e9f4675ac8c12b"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostGreatsword.nif",
+    "bytes": 6578,
+    "sha256": "ad1ed7421cd7b6504ee1cbd043bed47c20bec04eed7efc70fba9bd827156964f"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostBattleaxe.nif",
+    "bytes": 9565,
+    "sha256": "ee114a3cabcbafa36a49ca42eeb6518dd209ead09be375d8e065bb3a4adf02a4"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostWarhammer.nif",
+    "bytes": 6576,
+    "sha256": "4966b3e8f71be3f34bd09e9ec70e909b2cc6355ae5f29eec552f7b5567e6e826"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostCurvedSwordR.nif",
+    "bytes": 9431,
+    "sha256": "eb95a7cdb388f8fbcca2d445cc173dd4f72ece60d36aca6627feff81d5bc2471"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostCurvedSwordL.nif",
+    "bytes": 9431,
+    "sha256": "688299fbb465e99c3c3244443bb37097b6870cc4d1192062e8da4a9fbfe1abb4"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireSwordR.nif",
+    "bytes": 14042,
+    "sha256": "1813f38f1f4eebe1823e3c7f3e9b9be1c307a26afe22d790796d65757b50c406"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireSwordL.nif",
+    "bytes": 14042,
+    "sha256": "db6482d12e41c292728020ca225db91eed01141195fdf26fd6be8869c4004cfe"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireDaggerR.nif",
+    "bytes": 10451,
+    "sha256": "90f97db004daa6ddd30fb7524971436fdbb7892a30ce299dd85156499b9e4bb3"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireDaggerL.nif",
+    "bytes": 10451,
+    "sha256": "d3defea67fdf823249ea42d015085b094d20d82fa7cf17058b1838e04f3ea7ec"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireWarAxeR.nif",
+    "bytes": 18343,
+    "sha256": "d6ec310411e6ec714565c7ea43240009af8ba95b7b0cf4b3a539470fc485c026"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireWarAxeL.nif",
+    "bytes": 18343,
+    "sha256": "dffdcd5cdb66aceed179ba21b9c8ad85491f2abd4b42cf29d3df1a8a1782f24e"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireMaceR.nif",
+    "bytes": 10447,
+    "sha256": "0656582ca8dd8acfd681b3f1f1db9958c24a107aaa21aad7ae619bc5745144a3"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireMaceL.nif",
+    "bytes": 10447,
+    "sha256": "a9b6e2fa1fc9d6e4d5ce40d4f0ff488475c86935c1e560fffe8977c5b3d43852"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireGreatsword.nif",
+    "bytes": 14042,
+    "sha256": "56915b8f92fec77b953ae32ec3abfd40c249212bc3998167aceda54990a39f58"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireBattleaxe.nif",
+    "bytes": 18343,
+    "sha256": "04909550b0782c80617236c53fc370cf5320306102221c66784113571efd1549"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireWarhammer.nif",
+    "bytes": 10457,
+    "sha256": "76106f892620879b3fdd18fb7a60704a1239d31b3b75da6f6b9b9c00cd712069"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireCurvedSwordR.nif",
+    "bytes": 17061,
+    "sha256": "fe9a02f4582c223e6bb0c950ec7ec4f4863a5688a1d8f7dba7089b512fd35f0e"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostFireCurvedSwordL.nif",
+    "bytes": 17061,
+    "sha256": "b7a685c01e65446943b6978ef78b6caa86674428d21b6b23b829bf1fa486b728"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockSwordR.nif",
+    "bytes": 5886,
+    "sha256": "b52952a6fa2b30a198f3189f52c066f8cfec27a1404b929c3c98d702feb9b399"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockSwordL.nif",
+    "bytes": 5886,
+    "sha256": "c889903c1467f3fc21200b8fab13ce89dacb07a049819086d6179d1f5bcf9e2d"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockDaggerR.nif",
+    "bytes": 5824,
+    "sha256": "99f88230c6a8ca36a749ce5bbe854837a9dcfd9b5f87012e34d73c688f5f9641"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockDaggerL.nif",
+    "bytes": 5824,
+    "sha256": "efde7908c431d1b4a28613bbb31121c5951b5155ff0a841c6e101b1a4f1f34b7"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockWarAxeR.nif",
+    "bytes": 8750,
+    "sha256": "c302631be6b8815e263d8ee595f68e1cb7433f94685343f498ac3a00c29c2e8d"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockWarAxeL.nif",
+    "bytes": 8750,
+    "sha256": "dc57726685e5487dee95063d784492c60baa99af106421e3cb25a69f33f585f0"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockMaceR.nif",
+    "bytes": 5820,
+    "sha256": "b0d19e659bd9d889a92eda69e390590d6eab9cd4e715d1b62f6fd0df2aad15f7"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockMaceL.nif",
+    "bytes": 5820,
+    "sha256": "f353e7d62f9f4171acd6558060b5a37ae56d243adc7ff13f922a551ca343aeae"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockGreatsword.nif",
+    "bytes": 5896,
+    "sha256": "976b54ef5b65000dc65d18b8326539ff3e0c4198d195035260741ea28ac4bec5"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockBattleaxe.nif",
+    "bytes": 8756,
+    "sha256": "5d27f07f5013b7e586f36889339c3272e4fcdd80908b6f25436baa222ce466ff"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockWarhammer.nif",
+    "bytes": 5830,
+    "sha256": "be93c5acac06e92945f1ae321b6cd0ad053c52f53848425cc562a98a85b520f6"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockCurvedSwordR.nif",
+    "bytes": 8918,
+    "sha256": "22eced6ecf4baf5a2ce68b73685c336f95eb99055d912e723ba47ade7d84574a"
+  },
+  {
+    "path": "meshes/ysmir/fury/ShockCurvedSwordL.nif",
+    "bytes": 8918,
+    "sha256": "aef839bee94c3299a8cf4fe8223125763f2e2dc507759a6bf98cdb9ef4a603d0"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockSwordR.nif",
+    "bytes": 14297,
+    "sha256": "2487120b1a6e9a1fea12355d530b9d5a635526531904254cb5f1d3a1537dbc5e"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockSwordL.nif",
+    "bytes": 14297,
+    "sha256": "b00cf9507e01e502a4ba7287b1542ffd511b0d52b009eb0ae3c62c8473cc92c1"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockDaggerR.nif",
+    "bytes": 10632,
+    "sha256": "7e528f12aa2923cbd78b7f46c93a85f56e1279c494874eb4079c42dbad1b0717"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockDaggerL.nif",
+    "bytes": 10632,
+    "sha256": "6bdab9a95007689b096cfe4121f3532a70f308f248039ee934c04f4e1f353bcc"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockWarAxeR.nif",
+    "bytes": 18611,
+    "sha256": "c3687115838e4390858c4edd912c9d100647ba3f4a379d92a25a506c3e647194"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockWarAxeL.nif",
+    "bytes": 18611,
+    "sha256": "5f288826410447750ae80ce3340d593e00823f3129110b0d5710266f1d54db38"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockMaceR.nif",
+    "bytes": 10628,
+    "sha256": "9ac0dad0882d10393c502ee9bae24b93e3619b88333c7305fdec75257bab79a0"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockMaceL.nif",
+    "bytes": 10628,
+    "sha256": "b09f902e0c09d3ad2c39481eb44618741991234a55736c1a256e0ded398eeffb"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockGreatsword.nif",
+    "bytes": 14307,
+    "sha256": "520df9454005c91b618576aa3db3c0a4f7d2dacf96fa03275e969b89caf6ed36"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockBattleaxe.nif",
+    "bytes": 18617,
+    "sha256": "0e58a21759aa1aa08adddff5e51b978c5775b8ad8d234d70fc83bc565e5b59e3"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockWarhammer.nif",
+    "bytes": 10702,
+    "sha256": "edd047c4ef17e20a4f94c330f8a387eeffd6458829db622cc351c3e7ca3ae7eb"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockCurvedSwordR.nif",
+    "bytes": 17430,
+    "sha256": "f8ba1373ae0bcbf8f4fa793cb762baadb1ff349721ca78918f85cbd36320b6d7"
+  },
+  {
+    "path": "meshes/ysmir/fury/FireShockCurvedSwordL.nif",
+    "bytes": 17430,
+    "sha256": "295591e87d13c00b794a885da8945feb14da88fbd20f98049fea9530c0e148b8"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockSwordR.nif",
+    "bytes": 8916,
+    "sha256": "08716d5bd523e72f5951dff84821f124ddf078801599b3027b9c52442a28d3a7"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockSwordL.nif",
+    "bytes": 8916,
+    "sha256": "a9f7111405cdd5a925c8136d80a5395d41c8fe7664aafd33f741bcca7768a540"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockDaggerR.nif",
+    "bytes": 8918,
+    "sha256": "8437f929e082d7c0425b7ba98ebdabc263a28e0502af23037e2760e3e3fe3b52"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockDaggerL.nif",
+    "bytes": 8918,
+    "sha256": "de932e5b77fb2260223f264556a344092582517d5d599ead7f05940cf47303ef"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockWarAxeR.nif",
+    "bytes": 11847,
+    "sha256": "b0c8699882e8047b50ea2a826b8856fe9f919e3023be26167b1cc9001119f37a"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockWarAxeL.nif",
+    "bytes": 11847,
+    "sha256": "ab0cc9043fb0458ab7536570bab399dca29fe64fbbd257ac0dfb20ad5f40e63b"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockMaceR.nif",
+    "bytes": 8830,
+    "sha256": "cb1a6444b6e0fd71a2bb819a7c0eb364a0faecbf2ddabdefb479f238108208e5"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockMaceL.nif",
+    "bytes": 8830,
+    "sha256": "1cf9beb99c167ae86049b814ee85fcddd11a81c97480d28d0364bc07546cc837"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockGreatsword.nif",
+    "bytes": 8926,
+    "sha256": "6eed37f70124d8472b01620db0f770a74f36e29434742740f9b683cf575c4610"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockBattleaxe.nif",
+    "bytes": 11853,
+    "sha256": "07467bd5b3adc7277776ff7188b84308e8e1de55bc75fa63cb8a25523dcdd83e"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockWarhammer.nif",
+    "bytes": 8924,
+    "sha256": "9b756fca87f14ea6a937903e48a0b9d86afda009537602915005f6499e3bfe2a"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockCurvedSwordR.nif",
+    "bytes": 12041,
+    "sha256": "008e9cba299ba407e0d1a0cb791564a8e765ac26379b0807debc36254cd60cdd"
+  },
+  {
+    "path": "meshes/ysmir/fury/FrostShockCurvedSwordL.nif",
+    "bytes": 12041,
+    "sha256": "9159de2133694029537aa13b6e3cecaa90ee8e670847bbbc44d67f63324bb1a8"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosSwordR.nif",
+    "bytes": 20959,
+    "sha256": "e9da3786aef646b89df44cf5c52c463a663e47edbaa209cf1e422bff1a43f3da"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosSwordL.nif",
+    "bytes": 20959,
+    "sha256": "d119f33ce617f904e48ec3144e1d21f87e9098bd176f1f54db876edda0c08ac2"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosDaggerR.nif",
+    "bytes": 17098,
+    "sha256": "603c0c1149944b1a0b34dc8164cd15fd4f2889c8d23659a02b65fe604e9c277d"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosDaggerL.nif",
+    "bytes": 17098,
+    "sha256": "cdd231648bf6f66cc464893d7a4c4adcbd5e6ce38d630c0f3010a3a63331e6d6"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosWarAxeR.nif",
+    "bytes": 25285,
+    "sha256": "afbce1f7d97edfd14e84f94a2673aec2b9a7546c97848676117a715cd225c4f2"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosWarAxeL.nif",
+    "bytes": 25285,
+    "sha256": "9a456594aaa577c3966f894ee96fceda7ed94795ee5d3733fdd1144e581df602"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosMaceR.nif",
+    "bytes": 17142,
+    "sha256": "3ea9b99d9c550c4a19b0bf839cd52b8b4e4023b4d216fb11a64bbe6be0b309de"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosMaceL.nif",
+    "bytes": 17142,
+    "sha256": "22ede6fbcc2e5567cf176734de02c7e0f527240ce118af0448aa1ef5fc9ddc45"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosGreatsword.nif",
+    "bytes": 20969,
+    "sha256": "078ffdf295f9efb8f870b2be3fe91dffd796794760105f658029598c57c927f7"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosBattleaxe.nif",
+    "bytes": 25291,
+    "sha256": "38c2e2bfc9d860ae4e128b1e4f5ec005fdf81f196e82d795b282eaeb46eaa466"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosWarhammer.nif",
+    "bytes": 17104,
+    "sha256": "2a21228bf05c203f188e9c834716e2db93cd4be0b042756a782a61fba4410c19"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosCurvedSwordR.nif",
+    "bytes": 24161,
+    "sha256": "49c55e6e498520f422fdc8efb065b529286542cf5971fe573cbefa99b4e8e5da"
+  },
+  {
+    "path": "meshes/ysmir/fury/ChaosCurvedSwordL.nif",
+    "bytes": 24161,
+    "sha256": "4a4ab8161a2fcac1854354f1a99859065b65431adc4e7e48adeb138468e89743"
   }
 ]

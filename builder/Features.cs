@@ -32,8 +32,7 @@ sealed partial class YsmirBuild
         // soul-scaled Health damage. Shock drains half its Health damage from Magicka.
         mod.MagicEffects[M(K(EF,0x813))].SecondActorValueWeight=1;
         mod.MagicEffects[M(K(EF,0x823))].SecondActorValueWeight=0.5f;
-        // The direct actor-value implementation no longer uses FT's former
-        // Elemental Fury weapon enchantment or its weapon-hit effect.
+        // Discard the imported overrides before FuryAttackSpeed restores the official enchantment.
         mod.Remove(new[]{K("Skyrim",0x2C593),K("Skyrim",0x2C594)});
         var active=new Keyword(NewKey(),SkyrimRelease.SkyrimSE){EditorID="YSMR_ElementalFuryActive"};mod.Keywords.Add(active);
         for(int tier=0;tier<3;tier++) {
@@ -220,8 +219,45 @@ sealed partial class YsmirBuild
     const string StormBeamModel = @"ysmir\storm\lightning.nif";
 
     void Storm() {
-        foreach(var voice in Words("Skyrim",0x7097D))
-            voice.Effects[0].Data!.Area=600;
+        var stormKey = new Keyword(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_StormSearchActive" };
+        mod.Keywords.Add(stormKey);
+        int rank = 0;
+        foreach (var voice in Words("Skyrim", 0x7097D)) {
+            rank++;
+            var stockTarget = voice.Effects[0];
+            var tracker = (MagicEffect)Copy(official[stockTarget.BaseEffect.FormKey], NewKey());
+            tracker.EditorID = "YSMR_StormContact" + rank;
+            tracker.Flags = (tracker.Flags & ~MagicEffect.Flag.Hostile) | MagicEffect.Flag.NoHitEvent;
+            tracker.Sounds = null;
+            tracker.Explosion.SetToNull();
+            tracker.ImageSpaceModifier.SetToNull();
+            tracker.Conditions.Single(c => c.Data is IsInInteriorConditionData).Data.RunOnType = Condition.RunOnType.Subject;
+            tracker.Conditions.Add(Cond(new GetDeadConditionData(), 0));
+            // One native sky strike per acquisition. The next area cast decides who is still inside.
+            var strike = tracker.VirtualMachineAdapter!.Scripts.Single();
+            foreach (var prop in strike.Properties.OfType<ScriptFloatProperty>()) {
+                if (prop.Name == "fDelay") prop.Data = 0.05f;
+                if (prop.Name == "fStartDelayRand") prop.Data = 0.7f;
+            }
+            var area = Spell("YSMR_StormSearchSpell" + rank);
+            area.Flags = Orig<ISpellGetter>("Skyrim", 0x18609).Flags;
+            area.Effects.Add(Eff(tracker.FormKey, area: 600, duration: 2));
+            fixedDuration.Add(area.FormKey);
+
+            var field = Effect("YSMR_StormSearch" + rank, MagicEffectArchetype.TypeEnum.Script);
+            field.Keywords = new() { new FormLink<IKeywordGetter>(stormKey.FormKey) };
+            field.Flags |= MagicEffect.Flag.PowerAffectsDuration | MagicEffect.Flag.DispelWithKeywords;
+            field.Conditions.Add(Cond(new IsInInteriorConditionData(), 0));
+            var relay = Script(field, "YSMR_AncientDragonborn");
+            Prop(relay, "StormArea", area.FormKey);
+            Prop(relay, "XMarker", K("Skyrim", 0x3B));
+            Prop(relay, "StormSwitch", K("Skyrim", 0x101DAB));
+            stockTarget.BaseEffect.SetTo(field.FormKey);
+            stockTarget.Data!.Magnitude = 0;
+            stockTarget.Data.Area = 0;
+            // The separate stock weather effect still scatters stray bolts around the moving caster.
+            fixedMagnitude.Add(voice.FormKey);
+        }
         // The staff of Jyrik Gauldurson also uses the stock projectile.
         var beam=(Projectile)Copy(Orig<IProjectileGetter>("Skyrim",0xE4CB5),NewKey());
         beam.EditorID="YSMR_StormLightningProjectile";

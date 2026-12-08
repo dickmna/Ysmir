@@ -59,8 +59,10 @@ sealed partial class YsmirBuild : IDisposable
         var importFolder=Path.Combine(root,"inputs","quest-interface");
         Directory.CreateDirectory(importFolder);
         var misc=Archive.CreateReader(GameRelease.SkyrimSE,Path.Combine(game,"Skyrim - Misc.bsa"));
-        var questScript=misc.Files.Single(f=>f.Path.Replace('\\','/').Equals("scripts/dlc1vqdragonscript.pex",StringComparison.OrdinalIgnoreCase));
-        File.WriteAllBytes(Path.Combine(importFolder,"dlc1vqdragonscript.pex"),questScript.GetBytes());
+        foreach (var file in new[] { "dlc1vqdragonscript.pex", "visualeffect.pex" }) {
+            var stock = misc.Files.Single(f => f.Path.Replace('\\','/').Equals("scripts/" + file, StringComparison.OrdinalIgnoreCase));
+            File.WriteAllBytes(Path.Combine(importFolder, file), stock.GetBytes());
+        }
         ft=Load(Environment.GetEnvironmentVariable("YSMIR_FT_PLUGIN") ?? Path.Combine(root,"inputs","ft",FT));
         elemental=Load(Environment.GetEnvironmentVariable("YSMIR_ELEMENTAL_PLUGIN") ?? Path.Combine(root,"inputs","elemental","Main Files","No Shaders",EF));
         sprint=Load(Environment.GetEnvironmentVariable("YSMIR_SPRINT_PLUGIN") ?? Path.Combine(root,"inputs","sprint","data",WS));
@@ -81,6 +83,7 @@ sealed partial class YsmirBuild : IDisposable
             IObjectEffectGetter x => mod.ObjectEffects.DuplicateInAsNewRecord(x,key),
             IStaticGetter x => mod.Statics.DuplicateInAsNewRecord(x,key),
             IEffectShaderGetter x => mod.EffectShaders.DuplicateInAsNewRecord(x,key),
+            IVisualEffectGetter x => mod.VisualEffects.DuplicateInAsNewRecord(x,key),
             IArtObjectGetter x => mod.ArtObjects.DuplicateInAsNewRecord(x,key),
             IExplosionGetter x => mod.Explosions.DuplicateInAsNewRecord(x,key),
             IHazardGetter x => mod.Hazards.DuplicateInAsNewRecord(x,key),

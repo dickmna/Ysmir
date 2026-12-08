@@ -70,6 +70,14 @@ sealed partial class YsmirBuild
         }
         foreach(var (path,data) in correctedModels)WriteAsset(path,data);
         WriteAsset("meshes/"+StormBeamModel.Replace('\\','/'),File.ReadAllBytes(Path.Combine(root,"builder","obj","storm-call-arc.nif")));
+        var furyDir = Path.Combine(root, "builder", "obj", "fury-art");
+        var furyFiles = JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(Path.Combine(furyDir, "files.json")))!;
+        foreach (var (path, digest) in furyFiles) {
+            var data = File.ReadAllBytes(Path.Combine(furyDir, path));
+            if (!Convert.ToHexString(SHA256.HashData(data)).Equals(digest, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Fury asset changed: " + path);
+            WriteAsset(path, data);
+        }
         File.Delete(Path.Combine(root,"package","meshes","ysmir","storm","strikeimpact.nif"));
         File.WriteAllText(Path.Combine(root,"reports","assets.json"),JsonSerializer.Serialize(assets,new JsonSerializerOptions{WriteIndented=true}));
     }
@@ -131,7 +139,7 @@ sealed partial class YsmirBuild
         File.WriteAllLines(Path.Combine(root,"reports","unresolved.txt"),errors);
         if(errors.Length>0)throw new InvalidDataException("Unresolved links: "+string.Join("; ",errors.Take(15)));
         mod.ModHeader.Author="dickmna";
-        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.4.15. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
+        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.4.19. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
         mod.ModHeader.Flags|=SkyrimModHeader.HeaderFlag.Small;
         var path=Path.Combine(root,"package",output.FileName.String);
         var masters=new[]{"Skyrim","Update","Dawnguard","Dragonborn"}.Select(n=>K(n,0).ModKey).ToArray();

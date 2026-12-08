@@ -12,6 +12,7 @@ param(
     [Parameter(Mandatory=$true)][string[]]$PapyrusImports,
     [Parameter(Mandatory=$true)][string]$PapyrusFlags,
     [Parameter(Mandatory=$true)][string]$Champollion,
+    [Parameter(Mandatory=$true)][string]$VibrantWeaponsArchive,
     [string]$PreviousAudioPlugin
 )
 $ErrorActionPreference = 'Stop'
@@ -28,6 +29,8 @@ $env:YSMIR_PREVIOUS_AUDIO_PLUGIN = if ($PreviousAudioPlugin) { (Resolve-Path -Li
 $taskProject = Join-Path $taskRoot 'builder\Ysmir.Builder.csproj'
 & dotnet build $taskProject --nologo
 if ($LASTEXITCODE -ne 0) { throw 'Builder compilation failed.' }
+& python (Join-Path $taskRoot 'builder/fury_art.py') $VibrantWeaponsArchive $env:YSMIR_GAME_DATA
+if ($LASTEXITCODE -ne 0) { throw 'Elemental Fury art generation failed.' }
 $arcTool = Join-Path $taskRoot 'storm-call-lightning-vfx-fix\no-skse\build_mesh.py'
 & python $arcTool $env:YSMIR_GAME_DATA --write-arc (Join-Path $taskRoot 'builder\obj\storm-call-arc.nif')
 if ($LASTEXITCODE -ne 0) { throw 'Storm Call beam generation failed.' }
@@ -43,8 +46,10 @@ $taskPex = Join-Path $taskRoot 'package\Scripts'
 $taskDecompiled = Join-Path $taskRoot 'verify-decompiled'
 New-Item -ItemType Directory -Path $taskPex,$taskDecompiled -Force | Out-Null
 $questInterface = Join-Path $taskRoot 'inputs\quest-interface'
-& $Champollion (Join-Path $questInterface 'dlc1vqdragonscript.pex') -p $questInterface --no-debug-line
-if ($LASTEXITCODE -ne 0) { throw 'Could not read the Dawnguard summon timer interface.' }
+foreach ($interface in @('dlc1vqdragonscript.pex','visualeffect.pex')) {
+    & $Champollion (Join-Path $questInterface $interface) -p $questInterface --no-debug-line
+    if ($LASTEXITCODE -ne 0) { throw "Could not read the stock Papyrus interface: $interface" }
+}
 $taskImports = (@($taskSources,$questInterface) + @($PapyrusImports | ForEach-Object { (Resolve-Path -LiteralPath $_).Path })) -join ';'
 foreach ($taskSource in Get-ChildItem -LiteralPath $taskSources -Filter '*.psc') {
     & $PapyrusCompiler $taskSource.BaseName "-i=$taskImports" "-o=$taskPex" "-f=$PapyrusFlags"

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.19 — 2026-12-08
+
+- Storm Call checks a 600-foot radius around its original outdoor cast point every 3–6 seconds. Later arrivals can be struck after the caster moves away. The original stray lightning continues to fall around the moving caster. The three ranks retain their weather, release thunder, sky lightning, dragon soul scaling and Companion's Insight damage rules.
+
+## 1.4.18 — 2026-12-08
+
+- Storm Call can strike newcomers throughout its duration, including non-hostile bystanders. The lightning carries MagicShout, so Companion's Insight handles follower damage under its original combat conditions. The one-second tracking effect has a fixed duration and the lightning delivers the hit.
+
+## 1.4.17 — 2026-12-08
+
+- Fixed Storm Call failing to strike enemies that enter its range. All three ranks keep the target effect active between cloak updates so the original lightning timer can fire.
+
+## 1.4.16 — 2026-12-08
+
+- Elemental Fury and Battle Fury use their original temporary weapon enchantments. Elemental Fury rolls Dragonborn Chaos Damage on weapon contact. Its MagicShout effects scale with held dragon souls. Weapons display jg1’s matching single, dual or triple-element art, and the original wind on a zero-element hit.
+- Drain Vitality changes the three shared Dawnguard effects to Absorb, including the six dragon spells. The original effect IDs are available to Bards College Expansion.
+- Storm Call uses a moving native cloak to acquire nearby living hostiles outdoors. Bethesda’s strike script retains the original lightning timing, projectiles and attribution.
+
 ## 1.4.15 — 2026-12-04
 
 - Elemental Fury's shock burst now drains Magicka equal to half its Health damage. Its three ranks deal 5, 10 or 15 base Magicka damage, with the usual dragon soul scaling.

@@ -205,7 +205,11 @@ def verify_shout_audio(shouts, byid, named, winning, check):
         ranks = []
         for rank, word in enumerate(fields(shout,'SNAM')):
             voice=winning[form(shout,U32(word,4))]
-            effect=winning[form(voice,effects(voice)[0]['id'])]
+            slots=effects(voice)
+            if shout['fid']==0x32921:
+                assert len(slots)==2 and sound(winning[form(voice,slots[0]['id'])]) is None and slots[1]['id']==0x2C56F
+                slots=slots[1:]
+            effect=winning[form(voice,slots[0]['id'])]
             descriptor=sound(effect)
             record=byid[descriptor]
             actual=record['edid'] if descriptor>>24==4 else f"{owners[descriptor>>24]}:{descriptor&0xFFFFFF:06X}"
@@ -273,7 +277,7 @@ def main():
     check(bool(header['flags']&0x200),'ESL flag set')
     own=len(masters)
     check(all(0x800<=(r['fid']&0xFFFFFF)<=0xFFF for r in rs if r['fid']>>24==own),'All new IDs fit legacy ESL range 800-FFF')
-    stable=json.loads((ROOT/'inputs'/'stable-formids.json').read_text())
+    stable=json.loads((ROOT/'inputs'/'stable-formids.json').read_bytes())
     check(all((r['fid']&0xFFFFFF)==stable[r['edid']] for r in rs if r['fid']>>24==own),'Released FormIDs remain stable and are independent of build order')
     check(not any(r['flags']&0x20 for r in rs),'No deleted records')
     check(not any(re.search('phantom|wordwallbroken',r['edid'],re.I) for r in rs),'No Phantom Form records')
@@ -343,14 +347,23 @@ def main():
     cast='allybuff.cast(akcaster as objectreference, aktarget as objectreference)'
     check(ally.count(cast)==1 and all(g in ally.split(cast)[0] for g in gates) and 'enchant' not in ally,
           'Compiled Battle Fury checks both hands and hostility before casting exactly once from the original caster')
-    bursts=(decompiled/'YSMR_ElementalFury.psc').read_text().lower()
-    check(bursts.count('utility.randomint(1, 100) <= 50')==3 and
-          all(f'{e}ready = now + 2.0' in bursts and f'{e}.cast(bearer as objectreference, bearer as objectreference)' in bursts
-              for e in ('fire','frost','shock')) and 'asEventName != "HitFrame"'.lower() in bursts,
-          'Compiled Elemental Fury rolls independently on HitFrame with a two-second cooldown and bearer-centered cast per element')
-    for name,needles in {'YSMR_ElementalFury':['registerforanimationevent','onanimationevent','getcurrentrealtime','lastclock','fire.cast','frost.cast','shock.cast'], 'YSMR_VoicePush':['caster.pushactoraway(target','getactorvalue("dragonsouls")','0.025','game.getplayer()','force += 5.0']}.items():
-        p=next(p for p in decompiled.glob('*.psc') if p.stem.lower()==name.lower());s=p.read_text().lower()
-        check(all(x in s for x in needles),'Compiled behavior present: '+name)
+    fury=(decompiled/'YSMR_ElementalFury.psc').read_text().lower()
+    start=fury.split('event oneffectstart(',1)[1].split('endevent',1)[0]
+    hit=start.split('if signal',1)[1].split('bearer =',1)[0]
+    check(hit.count('signal.cast(akcaster as objectreference, akcaster as objectreference)')==1
+          and hit.count('.cast(')==1 and 'return' in hit and 'random' not in hit and 'aktarget' not in hit,
+          'The compiled weapon callback forwards only its native visual result to the wielder; damage and all three random tests reside on the ENCH')
+    check('if signal' in start and
+          'if signals' in start and 'artbymask.getat(0)' in start and start.index('artbymask.getat(0)')<start.index('"hitframe"')
+          and 'return' in start.split('self.updatehands()',1)[1].split('"hitframe"',1)[0]
+          and all(x in fury for x in ('event onmagiceffectapply','signals.hasform(akeffect','artbymask.getat(mask)',
+                  'getequippedweapon(left)','curvedweapons.hasform','haskeyword(warhammer','rightfx.play(','leftfx.play(',
+                  'rightfx.stop(','leftfx.stop(','"weapondraw"','"weaponsheathe"','event onobjectequipped','event onobjectunequipped'))
+          and not any(x in fury for x in ('.addspell(','.removespell(','registerforupdate','utility.wait(')),
+          'The carrier alone owns both hand visuals, starts on wind, responds to the native signal and equipment, and cleans up both at expiry without installing abilities')
+    push=(decompiled/'YSMR_VoicePush.psc').read_text().lower()
+    check(all(x in push for x in ['caster.pushactoraway(target','getactorvalue("dragonsouls")','0.025','game.getplayer()','force += 5.0']),
+          'Compiled Voice Push retains native knockback and player soul scaling')
     assets=json.loads((REPORT/'assets.json').read_text())
     menus=hashlib.sha256()
     for row in sorted(shouts,key=lambda r:r['fid']):
@@ -366,11 +379,16 @@ def main():
     check(hashlib.sha256((PKG/arc).read_bytes()).hexdigest()=='62f83abedc12daf9e2e50a0d49f00aa2bd01d612bcc31145a95fa442d8929d26',
           'The private Storm Call mesh is byte-for-byte the in-game approved Preview 2 main arc')
     for a in sorted(assets,key=lambda asset:asset['path']):
-        if a['path'].lower() in repaired or a['path'].lower()==arc:continue
+        if a['path'].lower() in repaired or a['path'].lower()==arc or '/ysmir/fury/' in a['path'].lower():continue
         artwork.update(a['path'].encode()+b'\0'+hashlib.sha256((PKG/a['path']).read_bytes()).digest())
     check(artwork.hexdigest()=='1a13eb756b99352bd1e4ad59421585772751d67e24293a32cc07ec0bac4adbd1',
           'The other 19 art files match the paths and bytes in the 1.4.3 installation archive')
-    check(len(assets)==24 and sum(a['path'].endswith('.nif') for a in assets)==20 and sum(a['path'].endswith('.dds') for a in assets)==4,'All 20 models and four summon textures are packaged')
+    fury_art={row['path'].lower():row['sha256'] for row in assets if '/ysmir/fury/' in row['path'].lower()}
+    built_art=json.loads((ROOT/'builder/obj/fury-art/files.json').read_bytes())
+    check(fury_art=={n.lower():h for n,h in built_art.items()} and len(fury_art)==95 and
+          sum(n.endswith('.nif') for n in fury_art)==93 and sum(n.endswith('.dds') for n in fury_art)==2
+          and len(assets)==119 and sum(a['path'].lower().endswith('.nif') for a in assets)==113,
+          'All 91 original EAE particle models, two vanilla wind node variants, two EAE textures and the previous 24 art files are shipped')
     menu_paths={0x10ea48:'inventory/maginvshoutselfwhite',0x10ea47:'inventory/maginvshoutpinkmagic',
                 0x10f0fc:'inventory/maginvshoutfrost',named['YSMR_MAGINVShoutThrowVoice']['fid']:'resources/maginvshoutthrowvoice'}
     for static_id,expected in menu_paths.items():
@@ -409,9 +427,12 @@ def main():
     check(not any('phantom' in a['path'].lower() or 'powerwordsah' in a['path'].lower() for a in assets),'Removed Phantom Form models and word-wall mesh stay excluded')
     shout_audio = verify_shout_audio(shouts, byid, named, winning, check)
     build=json.loads((REPORT/'build.json').read_text())
-    retired_heroes={'YSMR_Valor_FelldirTheOld','YSMR_Valor_GormlaithGoldenHilt','YSMR_Valor_HakonOneEye'}
-    check(set(build['unreferencedPrivateRecords'])==retired_heroes and all(name in named for name in retired_heroes),
-          'All private forms have a current reference path except the three retired hero records kept for old saves')
+    retired={'YSMR_Valor_'+n for n in ('FelldirTheOld','GormlaithGoldenHilt','HakonOneEye')}
+    retired.update('YSMR_Absorb_DLC1DragonDrainVitality'+n+'Effect' for n in ('Health','Magicka','Stamina'))
+    retired.update(('YSMR_BattleFuryAllySpeed','YSMR_BattleFuryAllySpeedNormalized'))
+    retired.update('YSMR_Elemental_VoiceElementalFury'+str(rank)+suffix for rank in (1,2,3) for suffix in ('','Normalized'))
+    check(set(build['unreferencedPrivateRecords'])==retired and all(name in named for name in retired),
+          'All private forms have references except the released hero, private absorb and direct-speed records kept for old saves')
     check(not build['unresolved'] and build['sha256'].lower()==hashlib.sha256(path.read_bytes()).hexdigest(),'Builder link validation and checksum match this binary')
     result=dict(status='PASS',verification='Offline only; no in-game execution',records=len(rs),
                 newRecords=sum(r['fid']>>24==own for r in rs),shouts=len(shouts),shoutSlots=sum(len(fields(r,'SNAM')) for r in shouts),
