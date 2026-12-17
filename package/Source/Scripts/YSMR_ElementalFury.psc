@@ -7,14 +7,13 @@ Spell Property Shock Auto
 Spell Property Signal Auto
 FormList Property Signals Auto
 FormList Property ArtByMask Auto
+Keyword Property RankKeyword Auto
 FormList handArt
 Bool drawn
 Bool refreshing
 Bool dirty
 Bool reloadArt
 Bool finished
-FormList Property CurvedWeapons Auto
-Keyword Property Warhammer Auto
 VisualEffect rightFX
 VisualEffect leftFX
 Actor bearer
@@ -33,6 +32,11 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
   EndIf
   bearer = akTarget
   If Signals
+    ; Other vanilla spells share the speed effect but never receive Ysmir's rank.
+    If !bearer || !bearer.HasMagicEffectWithKeyword(RankKeyword)
+      finished = True
+      Return
+    EndIf
     handArt = ArtByMask.GetAt(0) as FormList
     drawn = bearer.IsWeaponDrawn()
     RegisterForAnimationEvent(bearer, "weaponDraw")
@@ -76,7 +80,7 @@ Event OnAnimationEvent(ObjectReference akSource, String asEventName)
 EndEvent
 
 Event OnEffectFinish(Actor akTarget, Actor akCaster)
-  If Signals
+  If Signals && !finished
     finished = True
     UnregisterForAnimationEvent(akTarget, "weaponDraw")
     UnregisterForAnimationEvent(akTarget, "weaponSheathe")
@@ -89,17 +93,17 @@ Event OnEffectFinish(Actor akTarget, Actor akCaster)
 EndEvent
 
 Event OnMagicEffectApply(ObjectReference akCaster, MagicEffect akEffect)
-  If !Signals || finished || !bearer || akCaster != bearer || !Signals.HasForm(akEffect)
+  If !Signals || finished || !bearer || akCaster != bearer
+    Return
+  EndIf
+  If !Signals.HasForm(akEffect)
     Return
   EndIf
   Int mask = 0
   While mask < 8
     If Signals.GetAt(mask) == akEffect
-      FormList selected = ArtByMask.GetAt(mask) as FormList
-      If selected != handArt
-        handArt = selected
-        UpdateHands()
-      EndIf
+      handArt = ArtByMask.GetAt(mask) as FormList
+      UpdateHands()
       Return
     EndIf
     mask += 1
@@ -107,10 +111,6 @@ Event OnMagicEffectApply(ObjectReference akCaster, MagicEffect akEffect)
 EndEvent
 
 VisualEffect Function HandEffect(Bool left)
-  Weapon blade = bearer.GetEquippedWeapon(left)
-  If !blade
-    Return None
-  EndIf
   Int hand = 1
   Int side = 0
   If left
@@ -121,12 +121,7 @@ VisualEffect Function HandEffect(Bool left)
   If kind < 1 || kind > 6 || (left && kind >= 5)
     Return None
   EndIf
-  If kind == 1 && CurvedWeapons.HasForm(blade)
-    kind = 8
-  ElseIf kind == 6 && blade.HasKeyword(Warhammer)
-    kind = 7
-  EndIf
-  Return HandArt.GetAt((kind - 1) * 2 + side) as VisualEffect
+  Return handArt.GetAt(side) as VisualEffect
 EndFunction
 
 Function UpdateHands()

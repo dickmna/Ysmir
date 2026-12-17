@@ -1,0 +1,14 @@
+{
+  "Core/Scripts/YSMR_AncientDragonborn.pex": "36ccb5814cac6c5f4c7cf148684430bd2cf6ee865befe7a082508230c9c011b9",
+  "Core/Scripts/YSMR_BattleFury.pex": "7a6c05a60e76e68c31d411f7a6e1d61a27d7c92cd90a40c65b6bbc2b504fac52",
+  "Core/Scripts/YSMR_ElementalFury.pex": "5c204ffd4f332857a4223cf3797389ef116917d74d5bfeb5446ffd34945f0bdf",
+  "Core/Scripts/YSMR_FrostBreath.pex": "ddea6f6e7b231b5cb9e547e989265d4ffd19e07e20a02fb9d608bae9a5c9af88",
+  "Core/Scripts/YSMR_ShoutCooldown.pex": "818ad44e9fc7e55ba618f22d4306df504a8829e64f1b351f86e472f241049134",
+  "Core/Scripts/YSMR_Shrine.pex": "88412cfe4b41f434dddb545a9083ea981ef7e85d55f9f333ffc861970c6eafcb",
+  "Core/Scripts/YSMR_SpeedRefresh.pex": "24d51e06b2334a8ac41b9efdccba0424dd105892c12e0561e0acbb0697301400",
+  "Core/Scripts/YSMR_VoicePush.pex": "7e08b3478c9f5d3b8df3f442cb0bf81b9646aae19064f269e57dfb558c8afa01",
+  "Core/Scripts/dbsanctuarywordwalltriggerscript.pex": "547ab517a035e57f05a1f841c742f3b430bc5587904ad2f57537d56d68dfbe35",
+  "Core/Scripts/dlc1wordwalltriggerscript.pex": "11e15ffe0d982d5f4969fd0e8d7c79e523b5ee72653fe462a1436e2d88add718",
+  "Core/Scripts/dlc2wordwalltriggerscript.pex": "2a3a3abfa0075b0618b37f67df3a36618ab93df572b0d9e306dd4276afad7972",
+  "Core/Scripts/wordwalltriggerscript.pex": "cb7930e50451ecfceb266b209c76d30e6e3adad749785e79f4255e27f3a4c859"
+}

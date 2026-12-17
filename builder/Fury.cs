@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
@@ -8,44 +7,38 @@ sealed partial class YsmirBuild
     static readonly string[] FuryMasks = ["Wind", "Fire", "Frost", "FrostFire", "Shock", "FireShock", "FrostShock", "Chaos"];
 
     List<FormKey> FuryVisuals(MagicEffect carrier) {
-        var groups = JsonSerializer.Deserialize<string[][]>(File.ReadAllText(Path.Combine(root, "builder", "obj", "fury-art", "groups.json")))!;
-        var visuals = new Dictionary<string, FormKey>();
         var signals = new List<FormKey>();
         var effects = new List<FormKey>();
         var handLists = new List<FormKey>();
-        var curved = List("YSMR_FuryCurvedWeapons", official.Values.OfType<IWeaponGetter>()
-            .Where(w => w.EditorID?.Contains("Scimitar", StringComparison.OrdinalIgnoreCase) == true)
-            .Select(w => w.FormKey));
+        FormKey Hand(string name) {
+            var art = new ArtObject(NewKey(), SkyrimRelease.SkyrimSE) {
+                EditorID = "YSMR_FuryArt" + name, Type = ArtObject.TypeEnum.MagicHitEffect,
+                Model = new Model { File = $@"ysmir\fury\{name}.nif" }
+            };
+            mod.ArtObjects.Add(art);
+            var fx = new VisualEffect(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_FuryFX" + name };
+            fx.EffectArt.SetTo(art.FormKey);
+            mod.VisualEffects.Add(fx);
+            return fx.FormKey;
+        }
+        var burst = mod.MagicEffects[M(K(EF, 0x800))].Sounds!.Single(x => x.Type == MagicEffect.SoundType.Release);
         for (int mask = 0; mask < FuryMasks.Length; mask++) {
-            var handModels = new List<FormKey>();
-            foreach (var name in groups[mask]) {
-                if (!visuals.TryGetValue(name, out var key)) {
-                    var art = new ArtObject(NewKey(), SkyrimRelease.SkyrimSE) {
-                        EditorID = "YSMR_FuryArt" + name, Type = ArtObject.TypeEnum.MagicHitEffect,
-                        Model = new Model { File = $@"ysmir\fury\{name}.nif" }
-                    };
-                    mod.ArtObjects.Add(art);
-                    var fx = new VisualEffect(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_FuryFX" + name };
-                    fx.EffectArt.SetTo(art.FormKey);
-                    mod.VisualEffects.Add(fx);
-                    key = visuals[name] = fx.FormKey;
-                }
-                handModels.Add(key);
-            }
-            var list = List("YSMR_FuryHands" + FuryMasks[mask], handModels);
+            var label = FuryMasks[mask];
+            handLists.Add(List("YSMR_FuryHands" + label, new[] { Hand(label+"R"), Hand(label+"L") }).FormKey);
             var state = Spell("YSMR_FuryDisplay" + FuryMasks[mask], TargetType.Self);
             var signal = Effect("YSMR_FuryDisplayEffect" + FuryMasks[mask], MagicEffectArchetype.TypeEnum.Script);
             signal.Flags |= MagicEffect.Flag.NoDuration | MagicEffect.Flag.NoMagnitude | MagicEffect.Flag.NoHitEvent;
+            // The old release sound belongs to a successful burst, never to a camera change.
+            if (mask != 0) signal.Sounds = new() { burst.DeepCopy() };
             state.Effects.Add(Eff(signal.FormKey));
             signals.Add(state.FormKey);
             effects.Add(signal.FormKey);
-            handLists.Add(list.FormKey);
         }
+        // A single visual per hand follows the weapon node in either view.
         var life = Script(carrier, "YSMR_ElementalFury");
+        Prop(life, "RankKeyword", Named("YSMR_FuryRankKeyword").FormKey);
         Prop(life, "Signals", List("YSMR_FuryDisplaySignals", effects).FormKey);
         Prop(life, "ArtByMask", List("YSMR_FuryArtByMask", handLists).FormKey);
-        Prop(life, "CurvedWeapons", curved.FormKey);
-        Prop(life, "Warhammer", K("Skyrim", 0x6D930));
         return signals;
     }
 
@@ -68,25 +61,26 @@ sealed partial class YsmirBuild
         var carrier = (MagicEffect)Copy(official[carrierKey], carrierKey);
         var enchantKey = ((MagicEffectEnhanceWeaponArchetype)carrier.Archetype).Association.FormKey;
         var enchant = (ObjectEffect)Copy(official[enchantKey], enchantKey);
-        // The wind is now displayed through the same two hand nodes as the seven EAE combinations.
-        // Keep the underlying vanilla hit effect, attack-speed archetype, sounds and weapon restriction.
+        // The hand models replace only EnchantArt. Keep the vanilla EnchantShader on
+        // both records: its ambient sound supplies the sustained weapon wind.
+        enchant.Flags |= ObjectEffect.Flag.NoAutoCalc;
+        enchant.EnchantmentCost = 0;
         var weaponHit = EditEffect(enchant.Effects.Single().BaseEffect.FormKey);
         weaponHit.EnchantArt.SetToNull();
-        weaponHit.EnchantShader.SetToNull();
         carrier.EnchantArt.SetToNull();
-        carrier.EnchantShader.SetToNull();
         carrier.Flags |= MagicEffect.Flag.PowerAffectsDuration; // Preserve MagicShout without dispelling unrelated shouts.
         var active = (Keyword)Named("YSMR_ElementalFuryActive");
         carrier.Keywords ??= new();
         carrier.Keywords.Add(active.ToLink());
-        var views = FuryVisuals(carrier);
 
         var rankKeyword = new Keyword(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_FuryRankKeyword" };
         mod.Keywords.Add(rankKeyword);
+        var views = FuryVisuals(carrier);
         var weaponSpeed = new Keyword(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_FuryWeaponSpeed" };
         mod.Keywords.Add(weaponSpeed);
         carrier.Keywords.Add(weaponSpeed.ToLink());
         var ranks = new List<FormKey>();
+        float[] bonuses = [.3f, .5f, .7f];
         var selfRanks = Words("Skyrim", 0x32921).ToArray();
         var allyRanks = Words("Dragonborn", 0x2AD09).ToArray();
         var originalBuff = Orig<IMagicEffectGetter>("Dragonborn", 0x3CECE);
@@ -115,6 +109,9 @@ sealed partial class YsmirBuild
         retiredAlly.Sounds = new();
         foreach (var sound in mod.MagicEffects[K("Dragonborn", 0x200C8)].Sounds!) retiredAlly.Sounds.Add(sound.DeepCopy());
         PreserveFurySpeed(retiredAlly);
+        // Keep the 1.4.15 receiver release; the outer shout already carries the thunder.
+        ally.Sounds = new();
+        foreach (var sound in retiredAlly.Sounds) ally.Sounds.Add(sound.DeepCopy());
         for (int i = 0; i < 3; i++) {
             int rank = i + 1;
             var self = selfRanks[i];
@@ -125,11 +122,19 @@ sealed partial class YsmirBuild
                 carrier.MenuDisplayObject.SetTo(old.MenuDisplayObject.FormKey);
                 carrier.Sounds = new();
                 foreach (var sound in old.Sounds ?? []) carrier.Sounds.Add(sound.DeepCopy());
+                // The shared Thunder B descriptor plays Storm Voice for other shouts.
+                BindSound(carrier, MagicEffect.SoundType.OnHit, Named("YSMR_SFX_UnrelentingForceB").FormKey);
             }
             entry.BaseEffect.SetTo(carrierKey);
             var marker = Effect("YSMR_FuryRank" + rank, MagicEffectArchetype.TypeEnum.Script);
             marker.Flags |= MagicEffect.Flag.DispelWithKeywords | MagicEffect.Flag.NoMagnitude | MagicEffect.Flag.PowerAffectsDuration;
             marker.Keywords = new() { rankKeyword.ToLink(), weaponSpeed.ToLink() };
+            // This effect must run first for recasts. Give it the original release
+            // and screen cue, plus the 1.4.15 self burst. OnHit belongs only to
+            // the speed effect. Haknir also casts that effect on its own.
+            marker.Sounds = new() { old.Sounds!.Single(s => s.Type == MagicEffect.SoundType.Release).DeepCopy() };
+            marker.ImageSpaceModifier.SetTo(old.ImageSpaceModifier.FormKey);
+            marker.HitEffectArt.SetTo(old.HitEffectArt.FormKey);
             ranks.Add(marker.FormKey);
             var markerSlot = entry.DeepCopy();
             markerSlot.BaseEffect.SetTo(marker.FormKey);
@@ -163,7 +168,7 @@ sealed partial class YsmirBuild
             foreach (var spell in new[] { self, buff }) fixedMag.Items.Add(spell.ToLink<ISkyrimMajorRecordGetter>());
             var extra = new PerkEntryPointModifyActorValue {
                 EntryPoint = APerkEntryPointEffect.EntryType.ModSpellMagnitude, PerkConditionTabCount = 3,
-                Priority = 10, ActorValue = ActorValue.DragonSouls, Value = (entry.Data.Magnitude - 1) * .025f,
+                Priority = 10, ActorValue = ActorValue.DragonSouls, Value = bonuses[i] * DragonSoulRate,
                 Modification = PerkEntryPointModifyActorValue.ModificationType.AddAVMult
             };
             extra.Conditions.Add(Tab(1, Cond(Is(self.FormKey), or: true), Cond(Is(buff.FormKey))));
@@ -216,9 +221,15 @@ sealed partial class YsmirBuild
                 var hit = templates[rank].Effects[bit].DeepCopy();
                 var damage = (MagicEffect)Copy(official[hit.BaseEffect.FormKey], NewKey());
                 damage.EditorID = "YSMR_FuryChaos" + FuryMasks[1 << bit] + (rank+1);
-                // The dominant enchantment shader would otherwise tint every result one color.
-                // The original hit shader and all damage/resistance data remain on the target.
+                // Keep 1.4.15 target art and impact audio, and the Chaos damage values.
+                var source = mod.MagicEffects[M(K(EF, 0x803u + 0x10u * (uint)bit))];
+                damage.BaseCost = 0;
                 damage.EnchantShader.SetToNull();
+                damage.HitShader.SetTo(source.HitShader.FormKey);
+                damage.CastingLight.SetTo(source.CastingLight.FormKey);
+                damage.CastingArt.SetTo(source.CastingArt.FormKey);
+                damage.ImpactData.SetTo(source.ImpactData.FormKey);
+                damage.Projectile.SetTo(source.Projectile.FormKey);
                 damage.Conditions.Remove(damage.Conditions.Single(c => c.Data is IGetRandomPercentConditionDataGetter));
                 damage.Conditions.Add(HasFuryEffect(ranks[rank], caster: true));
                 damage.Conditions.Add(HasFuryEffect(rolls[bit]));

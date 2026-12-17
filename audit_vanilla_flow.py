@@ -12,7 +12,7 @@ from verify import U16, U32, F32, effects, field, fields, subrecords, vmad
 
 ROOT = Path(__file__).resolve().parent
 MASTERS = ('Skyrim.esm', 'Update.esm', 'Dawnguard.esm', 'HearthFires.esm', 'Dragonborn.esm')
-TYPES = {'SHOU', 'SPEL', 'MGEF', 'ENCH', 'PROJ', 'EXPL', 'HAZD', 'IPDS', 'IPCT', 'ACTI', 'PERK', 'NPC_',
+TYPES = {'SHOU', 'SPEL', 'MGEF', 'ENCH', 'PROJ', 'EXPL', 'HAZD', 'IPDS', 'IPCT', 'IMAD', 'COLL', 'ACTI', 'PERK', 'NPC_',
          'QUST', 'SMQN', 'FLST', 'KYWD', 'WOOP', 'GLOB', 'RACE'}
 # Anchor the comparison in the playable Bethesda forms, including any left entirely inherited.
 PLAYER_SHOUTS = {
@@ -33,7 +33,9 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def read_groups(path):
+def read_groups(path, types=None):
+    if types is None:
+        types = TYPES
     rows = {}
     with path.open('rb') as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
         assert data[:4] == b'TES4'
@@ -45,7 +47,7 @@ def read_groups(path):
             end = group + U32(data, group+4)
             assert group + 24 <= end <= len(data)
             kind = data[group+8:group+12].decode('ascii')
-            if kind in TYPES:
+            if kind in types:
                 pos = group + 24
                 while pos < end:
                     size, flags, fid = struct.unpack_from('<III', data, pos+4)

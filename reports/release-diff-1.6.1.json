@@ -1,0 +1,77 @@
+{
+  "baselineVersion": "1.6.0",
+  "baselineSHA256": "189a4ad226c549c6ef6ce6cbc1ba125099087e2e8b4f9027909c23b36c7934ed",
+  "pluginSHA256": "c221839ae36a1835fddae66f1b0b0d8a374e075e8ddd6aac8ccc1404e59e7d93",
+  "ussepSHA256": "46cd3e484a67628c46238cec8dedb066bde80cf81f62417fc3c5bbffe908804e",
+  "ussepRecordsChanged": {
+    "00044236 NPC_ GormlaithGoldenHilt": [
+      "DNAM",
+      "SPCT",
+      "SPLO"
+    ],
+    "00044237 NPC_ FelldirTheOld": [
+      "CNAM",
+      "DNAM",
+      "SPCT",
+      "SPLO",
+      "ZNAM"
+    ],
+    "00044238 NPC_ HakonOneEye": [
+      "CNAM",
+      "DNAM",
+      "SPLO"
+    ]
+  },
+  "filesIdentical": 114,
+  "filesChanged": [
+    "Core/Ysmir - Readme.txt",
+    "Core/Ysmir - Shout System Overhaul.esp",
+    "Optional/Ysmir - USSEP Patch.esp",
+    "fomod/info.xml"
+  ],
+  "filesAdded": [],
+  "filesRemoved": 0,
+  "recordsIdentical": 470,
+  "recordsChanged": {
+    "00044236 NPC_ GormlaithGoldenHilt": [
+      "DNAM",
+      "SPCT",
+      "SPLO"
+    ],
+    "00044237 NPC_ FelldirTheOld": [
+      "CNAM",
+      "DNAM",
+      "SPCT",
+      "SPLO",
+      "ZNAM"
+    ],
+    "00044238 NPC_ HakonOneEye": [
+      "CNAM",
+      "DNAM",
+      "SPLO"
+    ],
+    "000CD9F7 NPC_ MQ206Gormlaith": [
+      "DNAM",
+      "SPCT",
+      "SPLO"
+    ],
+    "000CDA00 NPC_ MQ206Felldir": [
+      "CNAM",
+      "DNAM",
+      "SPCT",
+      "SPLO",
+      "ZNAM"
+    ],
+    "000CDA01 NPC_ MQ206Hakon": [
+      "CNAM",
+      "DNAM",
+      "SPLO"
+    ]
+  },
+  "recordsRemoved": 0,
+  "headerFields": [
+    "SNAM"
+  ],
+  "recordsAdded": [],
+  "packageSHA256": "1d52c14a3d90e363dd24102cbe306f235cc23fd523a9205542d9a9b706a05e4a"
+}

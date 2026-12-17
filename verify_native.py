@@ -3,15 +3,74 @@ import math
 import os
 import hashlib
 import json
+import re
 import struct
+import sys
 from pathlib import Path
 
 from audit_vanilla_flow import MASTERS, PLAYER_SHOUTS, describe as trace_record, form, read_groups, trace
 from verify import U16, U32, F32, effects, entries, field, fields, read_records, vmad
 
+sys.path.insert(0,str(Path(__file__).parent/'patches/bce-shout-models'))
+from archive import Archive
+
 
 def describe(row):
     return trace_record(row)[0]
+
+
+def verify_miraak_souls(original, output, named, eligible, fixed, durations, check):
+    template = 'Dragonborn.esm:017F7D'
+    boss = 'Dragonborn.esm:01FB98'
+    counter = 'Dragonborn.esm:0200E0'
+    perk = named['YSMR_DragonSoulPower']
+    ability = named['YSMR_MiraakDragonSouls']
+    reserve = named['YSMR_MiraakSoulReserve']
+    sync = named['YSMR_MiraakSoulSync']
+    for tag, addition in (('PRKR', perk), ('SPLO', ability)):
+        new_key = form(addition, addition['fid'])
+        recipients = set()
+        for key, row in output.items():
+            if row['tag'] == 'NPC_' and any(form(row, U32(v)) == new_key for v in fields(row, tag)):
+                recipients.add(key)
+        assert recipients == {template, boss}
+        for key in recipients:
+            row, stock = output[key], original[key]
+            assert not U16(field(stock, 'ACBS'), 18) & 8
+            old = [(form(stock, U32(v)), v[4:]) for v in fields(stock, tag)]
+            current = [(form(row, U32(v)), v[4:]) for v in fields(row, tag)]
+            assert current[:-1] == old and current[-1][0] == new_key
+            if tag == 'PRKR':
+                assert current[-1][1][0] == 1
+    for suffix in ('017936', '017938', '017F81', '0200D9'):
+        key = 'Dragonborn.esm:' + suffix
+        row = original[key]
+        assert key not in output and form(row, U32(field(row, 'TPLT'))) == template
+        assert U16(field(row, 'ACBS'), 18) & 8
+    check(True, 'Only the Miraak template and summit boss gain the shared perk and soul ability directly; all four gameplay projections inherit them')
+
+    spit = field(ability, 'SPIT')
+    assert (U32(spit, 8), U32(spit, 16), U32(spit, 20)) == (4, 0, 0)
+    bonus, update = effects(ability)
+    assert bonus == dict(id=reserve['fid'], mag=3, area=0, duration=0, conditions=[])
+    data = field(reserve, 'DATA')
+    assert U32(data) & 2 and (U32(data, 64), U32(data, 68)) == (0, 133)
+    assert update['id'] == sync['fid'] and update['mag'] == update['area'] == update['duration'] == 0
+    condition, = update['conditions']
+    assert (condition[0], form(ability, U32(condition, 4)), U16(condition, 8),
+            U32(condition, 12), U32(condition, 20)) == (0x24, counter, 277, 133, 0)
+    (script, [(prop, kind, value)]), = vmad(sync)
+    assert (script, prop, kind, form(sync, value)) == ('YSMR_VoicePush', 'MiraakStolenSouls', 1, counter)
+    assert original[counter]['edid'] == 'DLC2SoulStealCount'
+    check(not ({counter, 'Dragonborn.esm:0200D8', 'Dragonborn.esm:0179D7'} & output.keys()),
+          'A recoverable three-soul reserve is added to the base value mirrored from the official net counter without editing either Dragonborn quest')
+
+    combat = {'Dragonborn.esm:03D2AD', 'Dragonborn.esm:03D5B2'}
+    command = 'Dragonborn.esm:034813'
+    push = output['Skyrim.esm:07F82F']
+    assert ('SoulPower', 1, perk['fid']) in dict(vmad(push))['YSMR_VoicePush']
+    check(combat <= eligible and not combat & (fixed | durations) and command in fixed & durations,
+          "Miraak's third Cyclone word and Dragon Aspect scale, Unrelenting Force reads the caster's perk, and the staged soul command keeps its magnitude and timing")
 
 
 def verify_breath_walls(original, output, named, eligible, fixed, durations, check):
@@ -80,7 +139,218 @@ def verify_breath_walls(original, output, named, eligible, fixed, durations, che
         check(True, f'{element} Breath preserves the material and impact routes at all three ranks. Only existing hazards become dedicated 30-second walls with soul-scaled contact damage; the ordinary wall spell and its ground hazards stay vanilla')
 
 
-def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durations, check):
+# Keys are the three permanent Sovngarde actors, not the temporary summons.
+VALOR_GEAR = {
+    0x44236: (0xEA537, [(0x13955, 1), (0x68C57, 1), (0x68C7B, 1), (0xEAFDF, 30)]),
+    0x44237: (0x39F20, []),
+    0x44238: (0xEA537, [(0x68C79, 1)]),
+}
+
+
+def valor_gear(actor):
+    outfit, = fields(actor, 'DOFT')
+    items = sorted(struct.unpack('<Ii', b) for b in fields(actor, 'CNTO'))
+    assert fields(actor, 'COCT') == ([struct.pack('<I', len(items))] if items else [])
+    assert not fields(actor, 'COED') and not fields(actor, 'SOFT')
+    return U32(outfit), items
+
+
+def verify_valor_equipment(rows, memories, variant, check):
+    for summon, memory in memories.items():
+        called, vision = rows[summon], rows[memory]
+        base = U32(field(vision, 'TPLT'))
+        assert base == U32(field(called, 'TPLT'))
+        story = rows[base]
+        assert not fields(story, 'TPLT')
+        assert not U16(field(called, 'ACBS'), 18) & 0x100
+        assert U16(field(vision, 'ACBS'), 18) & 0x100
+        for actor in (called, story, vision):
+            owner = rows[U32(field(actor, 'TPLT'))] if U16(field(actor, 'ACBS'), 18) & 0x100 else actor
+            assert valor_gear(owner) == valor_gear(actor) == VALOR_GEAR[base], actor['edid']
+        check(True, f"{variant}: {story['edid']} has matching equipment in the summon, Sovngarde and vision")
+
+
+def verify_valor_scenes(resolve):
+    """Check quest aliases and the specific scene actions that direct the heroes."""
+    heroes = ('Gormlaith', 'Felldir', 'Hakon')
+    bases = (0x44236, 0x44237, 0x44238)
+    for quest, first, actors in ((0x36193, 58, (0xCD9F7, 0xCDA00, 0xCDA01)),
+                                 (0x46EF1, 5, bases), (0x46EF2, 0, bases)):
+        names, ids = {}, {}
+        alias = None
+        for tag, data in resolve(quest)['fields']:
+            if tag == 'ALST': alias = U32(data)
+            if tag == 'ALED': alias = None
+            if alias is None: continue
+            if tag == 'ALID': names[alias] = data.rstrip(b'\0').decode()
+            if tag == 'ALUA': ids[alias] = U32(data)
+        if quest == 0x36193: assert names[57] == 'AncientAlduin'
+        for alias, (hero, fid) in enumerate(zip(heroes, actors), first):
+            assert (names[alias], ids[alias]) == (hero, fid)
+
+    actions = {
+        0x44241: [(i, 33, 33, 0x7A0E1) for i in (58, 59, 60)] + [
+            (59, 40, 40, 0x100081), (58, 45, 45, 0x10D4BB), (57, 45, 45, 0xFF529),
+            (59, 48, 49, 0xFA17D), (59, 50, 57, 0xC64FF), (59, 58, 61, 0xCAF8E)],
+        0x503B2: [(i, phase, phase, pack) for phase in (11, 17, 24)
+                  for i, pack in enumerate((0x9822F, 0x98233, 0x98234))],
+    }
+    forced = {0x7A0E1: 0x44250, 0x100081: 0x5D16B,
+              0x9822F: 0x3CD34, 0x98233: 0x3CD34, 0x98234: 0x3CD34}
+    result = []
+    for fid, expected in actions.items():
+        scene = resolve(fid)
+        rows = scene['fields']
+        actual = []
+        for i, (tag, data) in enumerate(rows):
+            if tag != 'PNAM' or len(data) != 4 or i < 4: continue
+            if [t for t, _ in rows[i-4:i]] != ['ALID','INAM','SNAM','ENAM']: continue
+            actual.append((U32(rows[i-4][1]), U32(rows[i-2][1]), U32(rows[i-1][1]), U32(data)))
+        for alias, start, end, pack in expected:
+            assert actual.count((alias, start, end, pack)) == 1, (scene['edid'], alias, pack)
+            package = resolve(pack)
+            assert package['tag'] == 'PACK' and U32(field(package,'PKDT')) & 0x100000
+            shout = None
+            if pack in forced:
+                targets = [U32(b,4) for b in fields(package,'PTDA') if len(b)>=8 and U32(b)==1]
+                assert targets == [forced[pack]]
+                power = resolve(forced[pack])
+                assert power['tag'] == 'SHOU'
+                shout = power['edid']
+            result.append(dict(scene=scene['edid'], sceneProvider=scene['file'], alias=alias,
+                               phases=[start,end], package=package['edid'], provider=package['file'], shout=shout))
+    return result
+
+
+def verify_valor_glow(game, winning, byid, named, ranks, check):
+    arrival = named['YSMR_SummonCallOfValorTargetFX']
+    assert field(arrival, 'MODL').rstrip(b'\0').lower() == b'ysmir\\resources\\callofvalortargetfx.nif'
+    for voice, hero in zip(ranks(0x5196A), (0x923FA, 0x923F9, 0x923FB), strict=True):
+        summon, = effects(voice)
+        data = field(byid[summon['id']], 'DATA')
+        assert (U32(data, 8), U32(data, 96), summon['duration']) == (hero, arrival['fid'], 60)
+        spells = [U32(v) for v in fields(byid[hero], 'SPLO')]
+        assert spells.count(0x10B2DE) == 1 and 0xA98FA not in spells
+    check(True, 'All three Call of Valor ranks keep their arrival art and summon heroes with the Sovngarde glow in place of ghost transparency')
+    if os.environ.get('YSMIR_FT_PLUGIN'):
+        verify_valor_ft(Path(os.environ['YSMIR_FT_PLUGIN']), arrival, byid, check)
+    ability = winning['Skyrim.esm:10B2DE']
+    assert U32(field(ability,'SPIT'),8) == 4
+    glow, = effects(ability)
+    assert glow['id'] == 0x10B2DA and not glow['conditions']
+    visual = read_groups(game/'Skyrim.esm', types={'RFCT','ARTO','EFSH'})
+    assert U32(field(visual['Skyrim.esm:10B2DC'], 'DATA')) == 0x10B2DB
+    mesh = field(visual['Skyrim.esm:10B2DB'], 'MODL').rstrip(b'\0').decode()
+    sparks = field(visual['Skyrim.esm:10B2DF'], 'ICO2').rstrip(b'\0').decode()
+    assert Archive(game/'Skyrim - Meshes0.bsa').read('meshes/'+mesh).startswith(b'Gamebryo')
+    assert Archive(game/'Skyrim - Textures5.bsa').read('textures/'+sparks).startswith(b'DDS ')
+    assert Archive(game/'Skyrim - Misc.bsa').read('scripts/fxsovengardescript.pex').startswith(b'\xfaW\xc0\xde')
+    check(True, 'The native Sovngarde ability resolves to the original script, glow mesh and spark texture')
+
+
+def verify_valor_ft(source, arrival, byid, check):
+    ft = read_groups(source, types={'NPC_', 'MGEF', 'ARTO'})
+    for fid in (*VALOR_GEAR, 0x923F9, 0x923FA, 0x923FB, 0xCDA00, 0xCD9F7, 0xCDA01):
+        reference = ft[f'Skyrim.esm:{fid:06X}']
+        assert valor_gear(byid[fid]) == valor_gear(reference), reference['edid']
+    check(True, 'Outfits, carried items and counts match all nine Forceful Tongue hero records')
+    for effect in (0x51963, 0x51965, 0x51966):
+        ref = ft[f'Skyrim.esm:{effect:06X}']
+        data = field(ref, 'DATA')
+        # Cost and local art IDs differ. All visual slots and flags must agree.
+        actual = field(byid[effect], 'DATA')
+        assert data[:4] + data[8:96] + data[100:] == actual[:4] + actual[8:96] + actual[100:]
+        hero = ft[form(ref, U32(data,8))]
+        base = ft[form(hero, U32(field(hero, 'TPLT')))]
+        for actor in (hero, base):
+            spells = [U32(v) for v in fields(actor,'SPLO')]
+            assert 0x10B2DE in spells and 0xA98FA not in spells
+        called = byid[hero['fid']]
+        # Compare against the actual FT summon, not a similarly named story NPC.
+        expected = [U32(v) for v in fields(hero, 'SPLO')]
+        if hero['fid'] == 0x923FB:
+            expected = [{0x2F7BA:0x3F9EA, 0x32921:0x2395A}.get(k,k) for k in expected]
+        assert [U32(v) for v in fields(called,'SPLO')] == expected
+        assert field(called,'DNAM')[:36] == field(hero,'DNAM')[:36]
+        assert fields(called,'CNAM') == fields(hero,'CNAM')
+        assert fields(called,'ZNAM') == fields(hero,'ZNAM')
+        assert sorted(fields(called,'PRKR')) == sorted(fields(hero,'PRKR'))
+        check(True, called['edid']+' matches FT skills, class, combat style, spells and perk ranks with voiced shout substitutions')
+        art = ft[form(ref, U32(data,96))]
+        assert art['edid'] == 'FT_SummonCallOfValorTargetFX'
+        assert field(art,'DNAM') == field(arrival,'DNAM')
+    bsa = Archive(source.with_suffix('.bsa'))
+    package = Path(__file__).parent/'package'
+    model = bsa.read('meshes/' + field(art, 'MODL').rstrip(b'\0').decode())
+    installed = (package/'meshes'/field(arrival, 'MODL').rstrip(b'\0').decode().replace('\\','/')).read_bytes()
+    assert installed == re.sub(br'forceful tongue', lambda _: br'ysmir\resources', model, flags=re.I)
+    for suffix in ('Burst','Bright','Depth','Edge'):
+        name = 'GradSummonCallOfValor' + suffix + '.dds'
+        assert b'ysmir\\resources\\' + name.encode() in installed
+        assert (package/'textures/ysmir/resources'/name).read_bytes() == bsa.read('textures/forceful tongue/' + name)
+    check(True, 'FT reference confirms three summon effects, Sovngarde ability, golden arrival model and all four color gradients')
+
+
+def check_glow_properties(winning):
+    (script, props), = vmad(winning['Skyrim.esm:10B2DA'])
+    assert script == 'FXSovengardeSCRIPT'
+    assert sorted(props) == [('FXSovengardeGlowEffect', 1, 0x10B2DC), ('SovengardeFXS', 1, 0x10B2DF)]
+
+
+def verify_fury_presentation(game, original, byid, named, ranks, check):
+    # Check the spell's actual ordered effects. The carrier is also used alone
+    # by DLC2dunHaknirBuff, so a descriptor on that record alone proves little.
+    carrier = byid[0x2C56F]
+    legacy = original['Skyrim.esm:02C56F']
+    thunder = named['YSMR_SFX_UnrelentingForceB']
+    assert field(legacy, 'SNDD') == struct.pack('<4I', 3, 0xA28C4, 5, 0xA0F53)
+    assert fields(carrier, 'SNDD') == [struct.pack('<4I', 3, 0xA28C4, 5, thunder['fid'])]
+    stock = read_groups(game/'Skyrim.esm', types={'SNDR'})['Skyrim.esm:0A0F53']
+    def mix(row):
+        return [(k,v) for k,v in row['fields'] if k not in ('EDID','ANAM')]
+    def sample(row):
+        path, = fields(row,'ANAM')
+        return path.rstrip(b'\0').decode().replace('\\','/').lower().removeprefix('data/')
+    stock_audio = Archive(game/'Skyrim - Sounds.bsa').read(sample(stock))
+    check(mix(thunder) == mix(stock) and
+          (Path(__file__).parent/'package'/sample(thunder)).read_bytes() == stock_audio,
+          'Elemental Fury OnHit mix and WAV match Skyrim.esm and Skyrim - Sounds.bsa exactly')
+    assert U32(field(carrier, 'DATA'), 132) == 0x440D4
+    assert original['Skyrim.esm:0440D4']['edid'] == 'MAGShoutSprint03'
+    assert U32(field(carrier, 'DATA'), 96) == 0  # one self burst per cast
+    for rank, voice in enumerate(ranks(0x32921), 1):
+        lead, speed = [byid[e['id']] for e in effects(voice)]
+        old = named['YSMR_Elemental_VoiceElementalFury'+str(rank)]
+        assert lead['edid'] == f'YSMR_FuryRank{rank}' and speed is carrier
+        assert fields(lead, 'SNDD') == [struct.pack('<II', 3, 0xA28C4)]
+        assert U32(field(lead, 'DATA'), 132) == U32(field(legacy, 'DATA'), 132) == 0x440D4
+        assert U32(field(lead, 'DATA'), 96) == U32(field(old, 'DATA'), 96) == 0x7534B
+        assert [(phase, fid) for eff in (lead, speed) for raw in fields(eff, 'SNDD')
+                for phase, fid in struct.iter_unpack('<II', raw) if phase == 5] == [(5, thunder['fid'])]
+        check(True, f'Elemental Fury rank {rank} has its release, screen modifier and burst on the first effect and exactly one OnHit thunder')
+
+    refs = {}
+    for master in MASTERS:
+        refs.update(read_groups(game/master, types={'ARTO', 'EFSH', 'SOUN'}))
+    assert refs['Skyrim.esm:07534B']['edid'] == 'ShoutSelfAreaEffect01'
+    enchant = byid[U32(field(carrier, 'DATA'), 8)]
+    hit = byid[effects(enchant)[0]['id']]
+    assert enchant['fid'] == 0x2C594 and hit['fid'] == 0x2C593
+    for effect in (carrier, hit):
+        data = field(effect, 'DATA')
+        assert U32(data, 116) == 0  # the hand models supply the wind geometry
+        shader_id = U32(data, 36)
+        assert shader_id == 0x510D3
+        shader = refs[form(effect, shader_id)]
+        ambient = refs[form(shader, U32(field(shader, 'DATA'), 308))]
+        assert ambient['edid'] == 'MAGShoutElementalFuryEnchantmentLP'
+        assert form(ambient, U32(field(ambient, 'SDSC'))) == 'Skyrim.esm:05A6F6'
+        check(True, effect['edid']+' keeps the native wind loop shader without a second wind model')
+
+
+def verify_fury(game, original, byid, named, ranks, key, power, eligible, fixed, durations, check):
+    verify_fury_presentation(game, original, byid, named, ranks, check)
+
     def members(row):
         return [U32(v) for v in fields(row, 'LNAM')]
 
@@ -101,7 +371,10 @@ def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durat
     data = field(carrier, 'DATA')
     assert (U32(data, 64), U32(data, 8), U32(data, 68)) == (39, enchant['fid'], 85)
     native = original[key(enchant['fid'])]
-    assert field(enchant, 'ENIT') == field(native, 'ENIT')
+    cost = bytearray(field(native, 'ENIT'))
+    struct.pack_into('<II', cost, 0, 0, U32(cost,4) | 1)
+    assert field(enchant, 'ENIT') == cost and U32(cost,12) == 0
+    check(True, 'Elemental Fury uses an explicit zero cost and zero charge with auto-calculation disabled')
     slots=effects(enchant)
     assert len(slots)==22 and slots[:1]==effects(native) and slots[0]['id']==0x2C593
     assert all(e['area']==0 and not e['conditions'] for e in slots)
@@ -126,27 +399,71 @@ def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durat
         signal,=props(contact).values()
         display_states.append(signal['fid'])
     life = props(carrier)
-    assert set(life) == {'Signals', 'ArtByMask', 'CurvedWeapons', 'Warhammer'}
-    assert life['Warhammer'] == 0x6D930 and members(life['CurvedWeapons'])
-    expected_models = json.loads((Path(__file__).parent/'builder/obj/fury-art/groups.json').read_bytes())
-    assert len(expected_models) == len(masks)
+    assert set(life) == {'Signals','ArtByMask','RankKeyword'}
+    assert life['RankKeyword'] == named['YSMR_FuryRankKeyword']
+    expected_models = [[label+side for side in ('R','L')] for label in masks]
+    # The loose strip is only a burst. Both elements must be available to
+    # the inner spiral when the outer controller has stopped emitting.
+    first = {'FrostFire':'Frost', 'FrostShock':'Shock', 'FireShock':'Shock'}
+    second = {'FrostFire':'Fire', 'FrostShock':'Frost', 'FireShock':'Fire'}
+    from models import Nif, Shader
+    wind=Nif(Archive(game/'Skyrim - Meshes1.bsa').read('meshes/magic/elemetalfuryenchaddon01.nif'))
+    assert wind.indices('BSEffectShaderProperty')==[76,96] and wind.indices('BSPSysSimpleColorModifier')==[82,102]
+    assert wind.indices('NiPSysMeshEmitter')==[80,100]
+    assert F32(wind.blocks[92],64)>4.02 and F32(wind.blocks[23],76)==0
+    assert [F32(wind.blocks[j],k) for j in (44,48) for k in (12,28)]==[0.,0.,15.,15.]
+    folder=Path(__file__).parent/'package/textures/ysmir/fury'
+    for pair in first:
+        a,b,combined=((folder/(name+'.dds')).read_bytes() for name in (first[pair],second[pair],pair))
+        assert a[:148]==b[:148]==combined[:148] and U32(combined,128)==98
+        offset=148
+        for width in (1024,512,256,128,64,32,16,8):
+            middle=offset+width*width//2
+            end=offset+width*width
+            assert combined[offset:middle]==a[offset:middle] and combined[middle:end]==b[middle:end]
+            assert a[offset:end]!=b[offset:end]
+            offset=end
+        assert combined[offset:]==a[offset:] and len(combined)==offset+48
+    check(True,'All three mixed atlases supply both elements in the looping strip and have intact BC7 mip chains')
     for label, models, state_id, sig_id, art_list_id in zip(
             masks, expected_models, display_states, members(life['Signals']), members(life['ArtByMask']), strict=True):
         signal = byid[state_id]
         slot, = effects(signal)
         assert signal['edid'] == 'YSMR_FuryDisplay'+label and U32(field(signal,'SPIT'),20)==0
         assert slot == dict(id=sig_id, mag=0, area=0, duration=0, conditions=[]) and not vmad(byid[sig_id])
+        assert fields(byid[sig_id],'SNDD') == ([] if label=='Wind' else [struct.pack('<II',3,0x3edd4)])
         assert U32(field(byid[sig_id],'DATA')) & 0x600 == 0x600
-        assert len(models) == 16 and len(members(byid[art_list_id])) == len(models)
+        assert len(models) == 2 and len(members(byid[art_list_id])) == len(models)
         for i, (fx_id, model) in enumerate(zip(members(byid[art_list_id]), models, strict=True)):
             fx = byid[fx_id]
             art = byid[U32(field(fx,'DATA'))]
             assert fx['tag']=='RFCT' and art['tag']=='ARTO'
             path = field(art,'MODL').rstrip(b'\0').decode().replace(chr(92),'/')
             assert path == 'ysmir/fury/'+model+'.nif'
-            # EAE reuses its right-hand models for two-handed weapons; the wind has two distinct nodes.
-            hand = b'SHIELD' if i%2 and (label=='Wind' or i//2 not in (4,5,6)) else b'WEAPON'
-            assert b'NamedNode&'+hand in (Path(__file__).parent/'package/meshes'/path).read_bytes(), model
+            hand = (b'WEAPON',b'SHIELD')[i]
+            raw=(Path(__file__).parent/'package/meshes'/path).read_bytes()
+            assert raw.count(b'NamedNode&') == 1 and b'NamedNode&'+hand in raw, model
+            nif=Nif(raw)
+            assert nif.bytes()==raw and len(nif.indices('BSStripParticleSystem'))==2
+            n=len(wind.blocks)
+            assert nif.kinds[:n]==wind.kinds and nif.names[:-1]==wind.names and len(nif.blocks)==n+1
+            changed={j for j in range(1,n) if wind.blocks[j]!=nif.blocks[j]}
+            if label == "Wind":
+                assert not changed and raw.count(b'DarkSwirlStripParts.dds')==2
+            else:
+                assert changed=={76,82,96,102}, (model,changed)
+                for j,name in ((76,first.get(label,label)),(96,label)):
+                    shader=Shader.read(nif.blocks[j])
+                    assert shader.source.replace(chr(92),'/')=='textures/ysmir/fury/'+name+'.dds'
+                    assert (folder/(name+'.dds')).is_file()
+                    base_shader=Shader.read(wind.blocks[j])
+                    shader.source=base_shader.source
+                    shader.parameters[9]=base_shader.parameters[9]
+                    assert shader.bytes()==wind.blocks[j]
+                for j in (82,102):
+                    assert nif.blocks[j][:53]+nif.blocks[j][69:]==wind.blocks[j][:53]+wind.blocks[j][69:]
+            check(True,model+' preserves Skyrim wind geometry, burst/loop/end keys, particle size, lifetime and speed')
+    check(True,'Both camera views share the same seven elemental looks and plain wind')
     check(True, 'The original temporary ENCH contains three native random rolls, nine direct elemental damage entries, and eight mutually exclusive hand-art signals')
     speed_entries = [p for p in power if p['function']==5]
     assert len(speed_entries) == 3
@@ -174,6 +491,7 @@ def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durat
         receiver_data = field(receiver,'DATA')
         assert (U32(receiver_data,64), key(U32(receiver_data,8)), U32(receiver_data,84))==(39,'Dragonborn.esm:0200C7',3)
         assert form(stock_ally,U32(field(stock_ally,'DATA'),8))=='Dragonborn.esm:0200C7'
+        assert fields(receiver,'SNDD')==fields(named['YSMR_BattleFuryAllySpeed'],'SNDD')
         assert close(slot['mag'],1+bonus) and (slot['duration'],slot['area'],slot['conditions'])==(60*rank,0,[])
         assert all(key(s['fid']) in eligible & fixed and key(s['fid']) not in durations for s in (voice,ally))
         entry, = [p for p in speed_entries if any(U32(c,12)==voice['fid'] for _,c in p['conditions'])]
@@ -191,7 +509,11 @@ def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durat
             assert gates(element)==[(0,214,1,rank_list[rank-1],1),(0,214,1,rolls[bit]['fid'],0)]
             assert not vmad(element) and describe(element)['keywords']==describe(src)['keywords']+['Skyrim.esm:046B99']
             expected=bytearray(field(src,'DATA'))
-            struct.pack_into('<I',expected,36,0)  # Remove static blade tint; native target effects are unchanged.
+            struct.pack_into('<f',expected,4,0)
+            struct.pack_into('<I',expected,36,0)
+            target = named['YSMR_Elemental_'+('FlameBlast','FrostNova','ThunderClap')[bit]+'EnemyEffect']
+            for offset in (24,32,72,92,100):
+                expected[offset:offset+4]=field(target,'DATA')[offset:offset+4]
             assert field(element,'DATA')==expected and U32(expected,84)==1 and F32(expected,60)==(0,2,.5)[bit]
             assert U32(expected)&(1<<21) and fields(element,'SNDD')==fields(src,'SNDD')
         # Exercise the serialized condition graph, including a previously selected triple
@@ -208,7 +530,7 @@ def verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durat
                 selected=[m for m,e in enumerate(slots[14:]) if accepted(byid[e['id']])]
                 assert selected==[mask]
                 assert [b for b,n in enumerate(native_ids) if accepted(byid[n])]==[b for b in range(3) if mask & (1<<b)]
-        check(True, f'Rank {rank} keeps both speed ENCHs and direct weapon damage; all 64 previous/new mask pairs select identical damage and visual bits, with the original contact DATA, resistance, duration and two secondary AV weights')
+        check(True, f'Rank {rank} keeps both speed ENCHs and direct weapon damage; all 64 previous/new mask pairs select identical damage and visual bits, with 1.4.15 target visuals and impact data, native resistance, duration, and secondary AV weights')
         for souls in (0,20,40,100,115):
             mult = 1+.025*souls
             damage = 10*rank*mult
@@ -293,13 +615,110 @@ def audit_secondary_values(variant, winning, shipped, check):
     bursts = [f'YSMR_FuryChaos{element}{rank}' for element in ('Fire','Frost','Shock') for rank in (1,2,3)]
     check(rank_count == 81 and all(routes[name].get('ElementalFuryShout') == [1, 2, 3] for name in bursts)
           and all(name in routes for name in ('YSMR_FireBreathWallDamage', 'YSMR_FrostBreathWallDamage')),
-          f'{variant}: audited all 81 shout ranks, including the hidden enchantment’s native contact damage and both material-impact wall effects')
+          f'{variant}: audited all 81 shout ranks, including the hidden enchantment鈥檚 native contact damage and both material-impact wall effects')
     return dict(shouts=sum(map(len, PLAYER_SHOUTS.values())), wordSlots=rank_count, reachableEffects=len(uses),
                 pluginEffects=len(owned), distinctEffectsAudited=len(audited), effectsWithSecondaryAV=configured,
                 dragonAspect=dict(form=aspect_key, primaryAV=fire_frost[1], secondaryAV=fire_frost[2],
                                   weight=fire_frost[3], ranks=[{'rank': rank, 'magnitude': mag, 'seconds': dur}
                                                               for rank, mag, _, dur in aspect_slots]),
                 zeroWeight=findings)
+
+
+def verify_shout_repairs(original,byid,named,key,limit,summon,decompiled,check):
+    def data(i):
+        return field(byid[i], 'DATA')
+
+    def src(i):
+        return original[key(i)]
+
+    for i in (0x51967,0x51964,0x51969,0x20030D5):
+        old=bytearray(field(src(i),'SPIT'))
+        struct.pack_into('<I',old,4,U32(old,4)|0x200000)
+        assert old==field(byid[i],'SPIT')
+    check(True,'All three Call of Valor spells and Summon Durnehviir exclude absorption and reflection')
+
+    wyrm=byid[0x301f990]
+    stock=src(wyrm['fid'])
+    frost_ids = [0xf810a,0xdd607]
+    assert U32(field(stock,'SPCT'))==2 and [U32(b) for b in fields(stock,'SPLO')]==frost_ids
+    assert [src(i)['edid'] for i in frost_ids]==['DragonFrostBreathShout04','DragonFrostIceStormShout02']
+    assert not fields(wyrm,'SPLO') and not fields(wyrm,'SPCT')
+    assert all(i not in byid for i in frost_ids)
+    race=src(0x301f98f)
+    assert 'Dragonborn.esm:039B8D' in [form(race,U32(b)) for b in fields(race,'SPLO')]
+    assert [e['mag'] for e in effects(src(0x3039b8d))]==[100,25,0]
+    assert [e['mag'] for e in effects(src(0x3031db9))]==[20]
+    baseline=[(t,b) for t,b in stock['fields'] if t not in ('SPCT','SPLO')]
+    assert [t for t,b in baseline]==[t for t,b in wyrm['fields']]
+    for (t,a),(_,b) in zip(baseline,wyrm['fields'],strict=True):
+        if t=='DPLT':
+            assert (U32(a),U32(b))==(0x21e81,0xeb249)
+        elif t=='AIDT':
+            assert a[0]==2 and b==b'\x01'+a[1:] and b[2]==50
+        elif t in ('ATKR','RNAM','SNAM','WNAM','ZNAM'):
+            assert form(stock,U32(a))==key(U32(b)) and a[4:]==b[4:]
+        elif t=='FULL':
+            assert b.rstrip(b'\0')==b'Fire Wyrm'
+        elif t=='QNAM':
+            # Mutagen converts three float tint channels through normalized color values.
+            assert all(abs(F32(a,n)-F32(b,n))<=3e-8 for n in (0,4,8))
+        else:
+            assert a==b,t
+    assert U16(field(wyrm,'ACBS'),8)==11 and all(i not in byid for i in (0x301f98f,0x3031db9,0x3039b8d))
+    check(True,'Fire Wyrm uses AllowWander and Aggressive without either frost shout. Level 11, energy 50, 20 damage, racial abilities, faction and death script preserved')
+    for i in (0x20e16,0x562ea,0x562eb):
+        assert U32(data(i))==0x10225805
+        assert vmad(byid[i])==[('DLC2VoiceFireBreathScript',[('DLC2BlackBookReward3',1,0x3020e99),('Wyrm',1,0x301f990)])]
+    assert not vmad(named['YSMR_FireBreathWallDamage'])
+    assert all(U32(data(i),12)==0xffffffff for i in (0x5d16f,0x5d170,0x5d171))
+    assert {s.lower()for s,_ in vmad(byid[0x64d68])}=={'magicsetactoralphascript','magicimodscript'}
+    check(True,'All breath ranks keep their proper school and death handling. Only the direct Fire Breath activates the wyrm script. Ethereal has no unbound modifier')
+    for i in (0x30200bd,0x3028ebb,0x30200bf):
+        assert U32(data(i))==0x200205
+        assert field(byid[i],'SNDD')==struct.pack('<II',3,named['YSMR_SFX_Cyclone']['fid'])
+    for i in (0x30200bd,0x3028ebb,0x30200bf,0x303cecd,0x40008bf,0x40008c0,0x40008c1):
+        assert field(byid[i],'KWDA')==struct.pack('<I',0x46b99) and not U32(data(i))&0x100
+    loop=fields(byid[0x5a6f6],'CTDA')
+    assert [(b[0],U16(b,8),F32(b,4),U32(b,12),U32(b,20)) for b in loop]==[
+        (32,263,0,0,0),(1,214,1,0x2c56f,0),(1,214,1,named['YSMR_BattleFuryWeaponBuff']['fid'],0),(0,699,1,0x10e2b4,0)]
+    check(True,'Cyclone keeps only its release sound. Battle Fury relays carry MagicShout without dispelling it. The shared wind loop requires drawn weapons and a speed effect')
+
+    slots=effects(summon)
+    assert len(slots)==5 and len({e['id']for e in slots})==5
+    assert U32(field(summon,'SPIT'),4)&0x200000
+    assert (limit['entry'],limit['function'],limit['tabs'],limit['values'])==(68,2,2,[5])
+    (tab,c),=limit['conditions']
+    assert (tab,c[0],U16(c,8),F32(c,4),U32(c,12),U32(c,20))==(1,0,72,1,summon['fid'],0)
+    thresholds=[]
+    for rank,e in enumerate(slots):
+        assert e['duration']==20 and data(e['id'])==data(slots[0]['id'])
+        assert U32(data(e['id']),64)==18 and U32(data(e['id']),8)==named['YSMR_Aspect_dlc2DBAncientDragonborn']['fid']
+        if rank==0:
+            assert not e['conditions']
+        else:
+            gate,=e['conditions']
+            assert (gate[0],U16(gate,8),U32(gate,12),U32(gate,20))==(96,14,133,0)
+            thresholds.append(F32(gate,4))
+    assert thresholds==[5,10,15,20]
+    check(True,'Conjure Ancients gives one to five distinct 20-second summons in a single dispellable spell. Only that spell receives extra command capacity')
+
+    breath=(decompiled/'DLC2VoiceFireBreathScript.psc').read_text().lower()
+    assert all(s in breath for s in ('akcaster == game.getplayer()','dlc2blackbookreward3.getvalue() == 2.0',
+        'if !allgood || !spelltarget || !wyrm','allgood = false','game.getplayer().getactorvalue("dragonsouls")',
+        'int remaining = 2','int threshold = 5','while threshold <= 30 && (souls >= threshold as float)',
+        'remaining += 1','threshold += 5','while remaining > 0','spelltarget.placeactoratme(wyrm, 4, none)','remaining -= 1'))
+    assert breath.count('placeactoratme(')==1 and not re.search(r'(mod|set|damage|force)actorvalue\(',breath)
+    assert breath.index('event ondying')<breath.index('allgood = false')<breath.index('placeactoratme(')
+    lessons=(decompiled/'FreeformHighHrothgarBScript.psc').read_text().lower()
+    for word in ('fus','feim','yol'):
+        assert f'function give{word}ability()\n  self.learnmeditation(greybeards{word}ability)' in lessons
+    assert lessons.count('.addspell(')==1 and '!student.hasspell(lesson' in lessons and 'student.addspell(lesson, true)' in lessons
+    assert not any(token in lessons for token in ('removespell','hasmagiceffect','dispelspell'))
+    assert not {0xe827d,0xe8281,0xe8282,0xe8283}.intersection(byid)
+    for count in range(0,81):
+        assert 1+sum(count>=t for t in thresholds)==min(5,1+count//5)
+        assert 2+sum(count>=t for t in range(5,31,5))==min(8,2+count//5)
+    check(True,'Decompiled Dragon Storm thresholds and native Conjure Ancients conditions match the held-soul tiers. All three original meditation callbacks teach their own ability without removing the others')
 
 
 def audit_native(plugin, byid, named, check):
@@ -356,8 +775,11 @@ def audit_native(plugin, byid, named, check):
             assert form(original[sk],U32(a,4))==spell and F32(b,8)==5
             if shout['fid'] not in changes:
                 old,new = original[spell],winning[spell]
-                check(signature(old)==signature(new) and field(old,'SPIT')[:32]==field(new,'SPIT')[:32],
-                      f'{shout["edid"]} word {i} retains native spell parameters, ordered effects and conditions')
+                expected_spit = bytearray(field(old,'SPIT')[:32])
+                if spell == 'Dawnguard.esm:0030D5':
+                    struct.pack_into('<I',expected_spit,4,U32(expected_spit,4)|0x200000)
+                check(signature(old)==signature(new) and expected_spit==field(new,'SPIT')[:32],
+                      f'{shout["edid"]} word {i} retains ordered effects and conditions with verified spell flags')
         if shout['fid'] not in changes:
             plain.append(sk)
     assert len(roots)==76 and len(plain)==12
@@ -392,12 +814,20 @@ def audit_native(plugin, byid, named, check):
             for slot in effects(voice):
                 k=form(voice,slot['id'])
                 a,b=describe(original[k]),describe(winning[k])
+                if k in ('Skyrim.esm:0562EA','Skyrim.esm:0562EB'):
+                    a['flags']=hex(int(a['flags'],16)|0x10024800)
+                if k=='Skyrim.esm:05D171':
+                    a['school']=-1
+                if k=='Skyrim.esm:064D68':
+                    assert a['scripts'].pop('magicimodbeginloopend') == {}
+                if k in ('Dragonborn.esm:0200BD','Dragonborn.esm:028EBB','Dragonborn.esm:0200BF'):
+                    a['flags']=hex(int(a['flags'],16)&~0x100)
                 for col in ('archetype','actorValue','flags','school','skillUsage','associated','cast','delivery','perk',
                             'scriptAIScore','scriptAIDelay','conditions','explosion'):
                     assert a.get(col)==b.get(col),(k,col)
                 if k not in freezes and k!='Dragonborn.esm:03CECD':
                     assert a.get('scripts')==b.get('scripts'),k
-    check(True,'Direct gameplay fields match the official masters for both breaths, Ice Form and the nine ordinary voices, with dedicated checks for both freezes and Battle Fury')
+    check(True,'Native gameplay fields match with explicit exceptions for breath, Cyclone, Ethereal and summon repairs')
     check(not any(tag in output for tag in ('Skyrim.esm:10D9F0','Skyrim.esm:10D9F1','Skyrim.esm:0E8281',
           'Dragonborn.esm:026480','Dawnguard.esm:00C73A')), 'Official shrines, Black Book rewards and scripted quest timers retain their owners')
 
@@ -410,12 +840,13 @@ def audit_native(plugin, byid, named, check):
     growth=[p for p in power if p['function']==14]
     check(len(power)==5 and len(growth)==2 and {p['entry'] for p in growth}=={29,30} and roots<=eligible and
           all(p['function']==14 and p['tabs']==3 and p['values'][0]==133 and math.isclose(p['values'][1],.025,rel_tol=1e-6) for p in growth),
-          'All 76 voice spells are covered by the soul perk, with separate magnitude and duration exceptions')
+          'All 76 voice spells are covered by the 2.5% soul perk, with separate magnitude and duration exceptions')
     for p in growth:
         conditions=[(tab,U16(c,8),U32(c,12),F32(c,4),c[0]&1) for tab,c in p['conditions']]
         exc='YSMR_FixedMagnitudeSpells' if p['entry']==29 else 'YSMR_FixedDurationSpells'
         assert conditions==[(1,560,0x46b99,1,1),(1,372,named['YSMR_ShoutsFormListMagnitude']['fid'],1,0),
                             (1,372,named[exc]['fid'],0,0)]
+    verify_miraak_souls(original, output, named, eligible, fixed, durations, check)
     verify_breath_walls(original, output, named, eligible, fixed, durations, check)
 
     for i,voice in enumerate(ranks(0x7097b),1):
@@ -474,7 +905,7 @@ def audit_native(plugin, byid, named, check):
           fields(winning[armor],'CTDA')==fields(original[armor],'CTDA') and
           fields(winning[armor],'KWDA')==fields(original[armor],'KWDA'),
           'Marked for Death inherits the official armor calculation, stacking and recovery, adding only magic-resistance loss')
-    fury_samples = verify_fury(original, byid, named, ranks, key, power, eligible, fixed, durations, check)
+    fury_samples = verify_fury(game, original, byid, named, ranks, key, power, eligible, fixed, durations, check)
     haknir = [r for r in original.values() if r['tag']=='SPEL' and 'haknir' in r['edid'].lower() and any(form(r,e['id'])=='Skyrim.esm:02C56F' for e in effects(r))]
     check(bool(haknir) and all(form(r,r['fid']) not in output for r in haknir), 'Haknir retains his native speed spell and has no Elemental Fury rank marker to activate Chaos damage')
     cloak=named['YSMR_SprintCollision']
@@ -578,7 +1009,36 @@ def audit_native(plugin, byid, named, check):
     assert field(damage,'DATA')==expected_data
     assert field(damage,'KWDA')==field(stock_damage,'KWDA')+struct.pack('<I',0x46b99)
     assert not any(k in output for k in ('Skyrim.esm:0E4CB5','Skyrim.esm:0E4CB6','Skyrim.esm:0EAFE3'))
-    assert 'YSMR_StormStrikeExplosion' not in named
+    assert {n for n in named if n.startswith('YSMR_Storm')} == {'YSMR_StormLightningProjectile',
+            'YSMR_StormSurfaceFlash','YSMR_StormSurfaceArc','YSMR_StormSurfaceBeam','YSMR_StormSurfaceBolt'}
+    surface=named['YSMR_StormSurfaceBeam']
+    visual=named['YSMR_StormSurfaceFlash']
+    ambient_spell=named['YSMR_StormSurfaceBolt']
+    arc=named['YSMR_StormSurfaceArc']
+    assert field(visual,'MODL')==field(original['Skyrim.esm:03BF7A'],'MODL')
+    assert field(visual,'OBND')==field(original['Skyrim.esm:03BF7A'],'OBND')
+    flash_data=bytearray(field(original['Skyrim.esm:0EAFE3'],'DATA'))
+    struct.pack_into('<f',flash_data,32,128.)
+    assert field(visual,'DATA')==flash_data
+    assert not fields(visual,'EITM') and not fields(visual,'MNAM') and F32(field(visual,'DATA'),24)==F32(field(visual,'DATA'),28)==0
+    collision=original['Skyrim.esm:08878B']
+    hits={original[form(collision,j)]['edid'] for j, in struct.iter_unpack('<I',field(collision,'CNAM'))}
+    assert {'L_GROUND','L_STATIC','L_TERRAIN'}<=hits and not {'L_CHARCONTROLLER','L_BIPED','L_BIPED_NO_CC'}&hits
+    proj=bytearray(field(beam,'DATA'))
+    struct.pack_into('<I',proj,0,U32(proj,0)|2)
+    struct.pack_into('<I',proj,36,visual['fid'])
+    struct.pack_into('<I',proj,88,0x8878b)
+    assert field(surface,'DATA')==proj and field(surface,'MODL')==field(beam,'MODL')
+    struct.pack_into('<II',expected_data,72,surface['fid'],0)
+    assert field(arc,'DATA')==expected_data and field(arc,'KWDA')==field(damage,'KWDA')
+    assert fields(arc,'SNDD')==fields(damage,'SNDD')
+    assert effects(ambient_spell)==[dict(id=arc['fid'],mag=0,area=0,duration=0,conditions=[])]
+    check(True,'Surface lightning uses a zero-damage visual, the original impact sound and no force, enchantment or image-space effect')
+    wave = original['Skyrim.esm:084B32']
+    assert field(wave, 'MODL') == b'Magic\\ShoutAreaExplosion01.nif\x00'
+    assert U32(field(wave, 'DATA'), 4) == 0x960ea and F32(field(wave, 'DATA'), 28) == 0
+    assert original['Skyrim.esm:09E586']['edid'] == 'MAGShoutPush01Imod'
+    assert not {'Skyrim.esm:084B32', 'Skyrim.esm:0960EA', 'Skyrim.esm:09E586'} & output.keys()
     insight_key = "Dragonborn.esm:01E7F0"
     insight = original[insight_key]
     reward_key, ability_key = "Dragonborn.esm:01E7F5", "Dragonborn.esm:01E7F4"
@@ -595,54 +1055,44 @@ def audit_native(plugin, byid, named, check):
         (1,1,560,0x46b99,1), (1,1,696,20,1), (2,0,513,0x14,0),
         (2,0,289,0,1), (2,1,71,0x5c84e,1), (2,1,453,0,1)]
     check(True, "Storm bolts retain MagicShout and the official Companion's Insight follower-in-combat damage multiplier")
+    soul_rate, = [p['values'][1] for p in growth if p['entry'] == 29]
+    storm_samples = []
     for i,voice in enumerate(ranks(0x7097d)):
-        a,b=signature(voice),signature(original[key(voice['fid'])])
-        assert key(voice['fid']) in fixed and key(voice['fid']) not in durations
-        assert len(a)==3 and a[1:]==b[1:] and a[0][1:4]==(0,0,60*(i+1)) and a[0][4]==b[0][4]
-        field_effect=winning[a[0][0]]
-        assert field_effect['edid']=='YSMR_StormSearch'+str(i+1)
-        assert vmad(field_effect)==[('YSMR_AncientDragonborn', [('StormArea',1,named['YSMR_StormSearchSpell'+str(i+1)]['fid']),
-                    ('XMarker',1,0x3b),('StormSwitch',1,0x101dab)])]
-        data=field(field_effect,'DATA')
-        assert (U32(data,64),U32(data,80),U32(data,84))==(1,1,0)
-        assert U32(data)&0x400000 and U32(field(field_effect,'KWDA'))==named['YSMR_StormSearchActive']['fid']
-        assert [(U16(c,8),F32(c,4)) for c in fields(field_effect,'CTDA')]==[(300,0)]
+        stock_voice = original[key(voice['fid'])]
+        a, b = signature(voice), signature(stock_voice)
+        assert field(voice, 'SPIT') == field(stock_voice, 'SPIT')
+        assert key(voice['fid']) in eligible - fixed - durations
+        assert a == [(*b[0][:2], 600, *b[0][3:]), *b[1:]] and a[0][3] == 60*(i+1)
+        target, stock = winning[a[0][0]], original[b[0][0]]
+        assert vmad(target) == vmad(stock) and fields(target,'KWDA') == fields(stock,'KWDA')
+        (name, props), = vmad(target)
+        stock_props = {k:v for k,t,v in props}
+        assert name == 'magicProjectileStormScript'
+        assert (stock_props['fRecast'], stock_props['fRecastRand']) == (3, 3)
+        # The 1.4.15 release keeps the stock target effects, including hostility and the cast wave.
+        assert field(target, 'DATA') == field(stock, 'DATA')
+        assert fields(target, 'CTDA') == fields(stock, 'CTDA')
+        assert (U32(field(target,'DATA'),76), U32(field(target,'DATA'),132)) == (0x84b32,0x9e586)
         weather, stock_weather=winning[a[1][0]], original[b[1][0]]
-        assert vmad(weather)==vmad(stock_weather)
+        assert vmad(weather)==[(n,[(p,t,ambient_spell['fid'] if p=='SpellRef' else v) for p,t,v in props])
+                              for n,props in vmad(stock_weather)]
         ambient, = [dict((n,v) for n,t,v in props) for script,props in vmad(weather) if script.lower()=='magicprojectilestormscript']
-        assert ambient['SpellRef']==0xe4cb7 and ambient['PlacedTargetActivator']==0xb79ff
+        assert ambient['SpellRef']==ambient_spell['fid'] and ambient['PlacedTargetActivator']==0xb79ff
         assert ambient.get('bDontHitCaster',1) and 'magicsetweatherscript' in {n.lower() for n,p in vmad(weather)}
         for tag in ('DATA','KWDA','CTDA'):
             assert fields(weather,tag)==fields(stock_weather,tag)
-        search = named['YSMR_StormSearchSpell'+str(i+1)]
-        spit=field(search,'SPIT')
-        assert (U32(spit,4),U32(spit,8),U32(spit,16),U32(spit,20))==(U32(field(original['Skyrim.esm:018609'],'SPIT'),4),0,1,0)
-        slot, = effects(search)
-        tracker, stock = byid[slot['id']], original[b[0][0]]
-        assert tracker['edid']=='YSMR_StormContact'+str(i+1)
-        assert (slot['area'],slot['mag'],slot['duration'])==(600,0,2) and key(search['fid']) in durations
-        expected_data=bytearray(field(stock,'DATA'))
-        struct.pack_into('<I',expected_data,0,(U32(expected_data) & ~1) | 0x10)
-        for offset in (76,132):
-            struct.pack_into('<I',expected_data,offset,0)
-        assert field(tracker,'DATA')==expected_data
-        (name,props),=vmad(stock)
-        expected_props=[(k,t,0.05 if k=='fDelay' else 0.7 if k=='fStartDelayRand' else v) for k,t,v in props]
-        (actual_name,actual_props),=vmad(tracker)
-        assert actual_name==name=='magicProjectileStormScript'
-        assert len(actual_props)==len(expected_props)
-        assert all(k==j and t==u and (math.isclose(v,w,rel_tol=1e-6) if t==4 else v==w)
-                   for (k,t,v),(j,u,w) in zip(actual_props,expected_props))
-        target_rules = [bytearray(c) for c in fields(stock,'CTDA')]
-        interior, = [c for c in target_rules if U16(c,8)==300]
-        struct.pack_into('<I',interior,20,0)
-        assert fields(tracker,'CTDA')[:-1]==target_rules and not fields(tracker,'SNDD')
-        alive=fields(tracker,'CTDA')[-1]
-        assert (alive[0],U16(alive,8),F32(alive,4),U32(alive,20))==(0,46,0,0)
-        bolt=byid[(0xe4cb7,0xe98a2,0xe98a3)[i]]; hit,=effects(bolt);d=field(byid[hit['id']],'DATA')
+        bolt = byid[(0xe4cb7, 0xe98a2, 0xe98a3)[i]]
+        hit, = effects(bolt)
+        d = field(byid[hit['id']], 'DATA')
+        assert hit == dict(effects(original[key(bolt['fid'])])[0], id=damage['fid'])
+        for souls in (0, 20, 40):
+            direct = round(hit['mag'] * (1 + soul_rate * souls), 4)
+            storm_samples.append(dict(rank=i+1, souls=souls, directHealth=direct, directMagicka=direct/2))
+        assert stock_props['SpellRef'] == bolt['fid'] and key(bolt['fid']) in eligible - fixed
         assert hit['mag']==(40,60,80)[i] and (U32(d,64),U32(d,68),U32(d,88),F32(d,60))==(5,24,25,.5)
         assert (hit['id'],U32(d,72),U32(d,76),U32(d,100))==(damage['fid'],beam['fid'],0xeafe3,0x25dab)
-    check(True,'All three Storm Call ranks use the private beam mesh, fixed 600-foot acquisition, native sky strikes, original weather and the separate original random strike emitter')
+    check(True, 'All three Storm Call releases retain the native shout wave, its sound and the push image modifier')
+    check(True, 'Storm Call preserves 1.4.15 targeting, direct strikes and only changes the visual spell reference for the three weather scripts')
     lure=byid[0x7430d];d=field(lure,'DATA')
     stock_voice=original[key(0x7430f)]
     check(d==field(original[key(0x7430d)],'DATA') and
@@ -654,22 +1104,63 @@ def audit_native(plugin, byid, named, check):
           field(explosion,'MODL').rstrip(b'\0').lower()==b'magic\\throwvoiceimpact.nif' and
           U32(field(explosion,'DATA'),16)==marker['fid'] and vmad(marker)[0][0].lower()=='voiceobjectscript',
           'The stock ThrowVoiceImpact model creates the original speaking marker at the point of impact')
+    verify_valor_glow(game, winning, byid, named, ranks, check)
+    check_glow_properties(winning)
     ft_perks={
         0x923f9:'153CD 153CF 5312A 581F5 581F7 581FC 68BCC D799B 10FCF8 10FCF9 10FCFA',
         0x923fa:'581F5 581F8 581F9 79354 105F1F 105F19 79358 58F69 79374 79345 C1E91',
         0x923fb:'79374 58F6F 58F6C 107832 105F33 79349 52D51 52D52 CB407 3AF9E C5C07'}
     memories={0x923f9:0xcda00,0x923fa:0xcd9f7,0x923fb:0xcda01}
-    def check_actor(actor, source, perks, root):
+    # Class, ordinary spells, spoken shouts. The Sovngarde ability is checked separately.
+    summons={
+        0x923f9:(0x1317A,'10F7EE 7E8E5 1C789 211F0 CDB70 10F7ED 7E8E4 7A82B 10F7EC 45F9C 45F9D 51B16 5AD5E',
+                 '13E07 2395A 32920 3F9EA 44250 5D16B 70980'),
+        0x923fa:(0x13176,'12FCC','13E07 2395A 32920 44250 5D16B 70980'),
+        0x923fb:(0x1CE15,'','13E07 3F9EA 2395A 44250 5D16B 70981')}
+    def check_actor(actor, source, summon, root):
         config=bytearray(field(source,'ACBS'))
-        if root:
+        called=actor['fid'] in summons
+        if called:
+            assert U32(config)&0x10 and not U32(config)&0x80
+            mask=0x112 if actor['fid']==0x923f9 else 0x102
+            struct.pack_into('<H',config,18,U16(config,18)&~mask)
+            assert not U16(config,18)&0x10a
+            struct.pack_into('<3H',config,8,150,150,150)
+        elif root:
             assert not U32(config)&128 and not fields(source,'TPLT')
             struct.pack_into('<3H',config,8,150,150,150)
         else:
             assert U16(config,18)&0x0a==2  # Use Stats, own spell/perk list.
         assert field(actor,'ACBS')==config
-        assert [(U32(v),v[4]) for v in fields(actor,'PRKR')]==[(int(p,16),1) for p in perks.split()]
+        assert [(U32(v),v[4]) for v in fields(actor,'PRKR')]==[(int(p,16),1) for p in ft_perks[summon].split()]
         # The master stores localized string IDs; Mutagen normalizes face float precision.
         ignored={'FULL','SHRT','ACBS','PRKR','PRKZ','QNAM','NAM9'}
+        base = actor['fid'] if root else U32(field(source,'TPLT'))
+        assert valor_gear(actor) == VALOR_GEAR[base]
+        ignored.update({'COCT','CNTO','DOFT'})
+        assert U32(field(byid[summon],'TPLT')) == base
+        vision = actor['fid'] == memories[summon]
+        cls, spells, shouts = summons[summon]
+        excluded = {0x10B2DE} if vision else set()
+        if actor['fid'] == 0xCD9F7:
+            assert vision and spells == '12FCC'
+            spells = ''
+            excluded.add(0x12FCC)
+        assert U32(field(actor,'CNAM')) == cls
+        assert fields(actor,'ZNAM') == ([struct.pack('<I',0x44CD0)] if summon==0x923F9 else [])
+        assert field(actor,'DNAM')[:36] == field(byid[summon],'DNAM')[:36]
+        assert field(actor,'DNAM')[36:] == field(source,'DNAM')[36:]
+        powers=[U32(b) for b in fields(actor,'SPLO')]
+        expected={int(n,16) for n in (spells+' '+shouts).split()}
+        if not vision: expected.add(0x10B2DE)
+        assert len(powers)==len(expected)==U32(field(actor,'SPCT')) and set(powers)==expected
+        assert powers==[U32(b) for b in fields(byid[summon],'SPLO') if U32(b) not in excluded]
+        for n in spells.split():
+            assert winning[key(int(n,16))]['tag']=='SPEL'
+        for n in shouts.split():
+            shout=byid[int(n,16)]
+            assert shout['tag']=='SHOU' and [F32(b,8) for b in fields(shout,'SNAM')]==[5.0]*3
+        ignored.update({'SPCT','SPLO','CNAM','ZNAM','DNAM'})
         for tag in {t for t,_ in actor['fields']+source['fields']}-ignored:
             assert fields(actor,tag)==fields(source,tag),(actor['edid'],tag)
         for tag in ('QNAM','NAM9'):
@@ -677,17 +1168,28 @@ def audit_native(plugin, byid, named, check):
             for old,new in zip(fields(source,tag),fields(actor,tag)):
                 assert len(old)==len(new) and all(abs(F32(old,i)-F32(new,i))<1e-6 for i in range(0,len(old),4))
 
-    for summon, perks in ft_perks.items():
+    for summon in ft_perks:
         base=U32(field(original[key(summon)],'TPLT'))
         for actor_id in (summon,memories[summon],base):
             actor,source=byid[actor_id],original[key(actor_id)]
-            check_actor(actor,source,perks,actor_id==base)
+            check_actor(actor,source,summon,actor_id==base)
             if actor_id!=base: assert U32(field(actor,'TPLT'))==base
         legacy=named['YSMR_Valor_'+byid[base]['edid']]
         assert field(legacy,'ACBS')==field(byid[base],'ACBS') and not fields(legacy,'PRKR')
-        check(True,byid[base]['edid']+' shares level 150, native attributes and 11 distinct FT perks across all three appearances; scene-specific lists and flags are preserved')
-    check(not any(key(i) in output for i in (0x36193,0x44241,0x46ef2)),
-          'The time-wound quest, its battle scene and the Sovngarde finale remain owned by the game')
+        check(True,byid[base]['edid']+' shares level 150, 11 perks, class, skills and combat shouts across all three appearances. Only the living hero lacks the glow')
+    check([fields(byid[i],'SPLO').count(struct.pack('<I',0x12FCC)) for i in (0xCD9F7,0x44236,0x923FA)] == [0,1,1],
+          'Gormlaith knows Healing in Sovngarde and Call of Valor only. MQ206 retains all six combat shouts')
+    verify_valor_equipment(byid, memories, 'Main', check)
+    check(not any(i in byid for i in (0x36193,0x44241,0x46ef1,0x46ef2,0x503b2)) and
+          not any(r['tag'] in ('SCEN','PACK') for r in byid.values()),
+          'Ysmir leaves MQ206, MQ304, MQ305, scenes and AI packages untouched')
+    scenes = {}
+    for master in MASTERS:
+        scenes.update(read_groups(game/master, types={'SCEN','PACK'}))
+    def story_actions(records):
+        return verify_valor_scenes(lambda fid: records[key(fid)])
+    check(len(story_actions(winning | scenes)) == 18,
+          'Main preserves the quest aliases, Dragonrend, Frost Breath, Gormlaith encounter, ritual and three Clear Skies rounds')
     build=json.loads((plugin.parents[1]/'reports/build.json').read_bytes())
     ussep_hash=build['ussepPatchSHA256']
     ussep_patch=None
@@ -699,7 +1201,7 @@ def audit_native(plugin, byid, named, check):
         masters=[m.rstrip(b'\0').decode() for m in fields(header,'MAST')]
         check(header['flags'] & 0x200 and masters==['Skyrim.esm','Unofficial Skyrim Special Edition Patch.esp',plugin.name],
               'The ESL-flagged USSEP patch loads after both USSEP and Ysmir')
-        bases={U32(field(byid[h],'TPLT')):perks for h,perks in ft_perks.items()}
+        bases={U32(field(byid[h],'TPLT')):h for h in ft_perks}
         check(len(rows)==3 and set(forwarded)==set(bases) and all(r['tag']=='NPC_' for r in rows),
               'The USSEP patch contains exactly the three Skyrim Sovngarde NPC overrides and owns no new forms')
         ussep=Path(os.environ.get('YSMIR_USSEP_PLUGIN',game/'Unofficial Skyrim Special Edition Patch.esp'))
@@ -707,13 +1209,19 @@ def audit_native(plugin, byid, named, check):
         assert hashlib.sha256(ussep.read_bytes()).hexdigest()==source_hash.lower()
         sources=read_groups(ussep)
         merged = output | read_groups(patch)
+        scenes.update(read_groups(ussep, types={'SCEN','PACK'}))
+        check(len(story_actions(original | sources | merged | scenes)) == 18,
+              'USSEP preserves the same hero aliases and 18 scripted scene actions')
+        check_glow_properties(original | sources | merged)
+        check(True, 'USSEP retains both visual properties of the Sovngarde glow script')
         secondary_values['USSEP'] = audit_secondary_values('USSEP', original | sources | merged, merged, check)
-        for actor_id,perks in bases.items():
+        for actor_id,summon in bases.items():
             actor,source=forwarded[actor_id],sources[key(actor_id)]
-            check_actor(actor,source,perks,True)
+            check_actor(actor,source,summon,True)
             assert all(fields(actor,t)==fields(source,t) for t in ('FULL','SHRT'))
             assert {s.lower() for s,_ in vmad(actor)}=={'defaultblockactivation','uskp_blockpickpocketing'}
-        check(True,'All three patched heroes retain their USSEP records and both pickpocket protection script bindings with Ysmir levels and perks')
+        verify_valor_equipment(byid | forwarded, memories, 'USSEP', check)
+        check(True,'All three patched heroes retain both USSEP script bindings with the same combat settings and equipment as their summons')
         ussep_patch=dict(file=patch.name, sha256=ussep_hash.lower(), masters=masters,
                          overrides=[key(i) for i in sorted(bases)], newRecords=0)
     for i,voice in enumerate(ranks(0x48ac9),1):
@@ -730,17 +1238,17 @@ def audit_native(plugin, byid, named, check):
     check((clock['entry'],clock['function'],clock['tabs'],clock['values'],clock['conditions'])==(70,1,2,[1],[]),
           'Slow Time matches Slow Time Edit: temporary unconditional 1.0 player clock precedes the world Voice cast')
     head=entries(byid[0x301df9b]);base_head=entries(original['Dragonborn.esm:01DF9B'])
-    assert len(head)==len(base_head)+1 and [p['entry'] for p in head[:-1]]==[p['entry'] for p in base_head]
-    combat=byid[head[-1]['ability']];trigger=byid[effects(combat)[0]['id']]
+    assert len(head)==len(base_head)+2 and [p['entry'] for p in head[:-2]]==[p['entry'] for p in base_head]
+    combat=byid[head[-2]['ability']];trigger=byid[effects(combat)[0]['id']]
     summon=byid[vmad(trigger)[0][1][0][2]];summon_effect=byid[effects(summon)[0]['id']]
     actor=byid[U32(field(summon_effect,'DATA'),8)]
     assert vmad(trigger)==[('YSMR_AncientDragonborn',[('YSMR_DragonAspectSummon',1,summon['fid'])])]
     assert U16(field(actor,'ACBS'),8)==100 and not U32(field(actor,'ACBS'))&128
     assert [U16(c,8) for c in effects(combat)[0]['conditions']]==[289,214,72]
-    slow_bonus=next(p for p in head[:-1] if any(U32(c,12)==0x48ad0 for _,c in p['conditions']))
+    slow_bonus=next(p for p in head[:-2] if any(U32(c,12)==0x48ad0 for _,c in p['conditions']))
     assert slow_bonus['values']==[1.5] and {U32(c,12) for _,c in slow_bonus['conditions']}==(
         {0x48ad0,0x48ad1,0x48ad2}|{named[f'YSMR_SlowTimeWorldSpell{i}']['fid'] for i in (1,2,3)})
-    assert effects(summon)[0]['duration']==20
+    verify_shout_repairs(original,byid,named,key,head[-1],summon,plugin.parent.parent/'verify-decompiled',check)
     for voice in ranks(0x301df92)[1:]:
         names={s.lower() for s,_ in vmad(byid[effects(voice)[0]['id']])}
         assert names=={'magicplayeffectshaderonhitscript','dlc2dragonbornaspectartscript'}
@@ -755,20 +1263,33 @@ def audit_native(plugin, byid, named, check):
           quantities(legacy)==quantities(original['Dragonborn.esm:03CECF']),
           'The former Battle Fury delivery and its properties still resolve for existing saves')
     decompiled=plugin.parent.parent/'verify-decompiled'
+    def has_soul_rate(script, expression):
+        # Champollion can render the same float32 as 0.025 or 0.0250000004.
+        match = re.search(re.escape(expression).replace('RATE', r'(\d+\.\d+)'), script)
+        return match and struct.pack('<f',float(match[1])) == struct.pack('<f',.025)
+
     pex=(decompiled/'YSMR_ShoutCooldown.psc').read_text().lower()
     official_timer=(plugin.parent.parent/'inputs/quest-interface/dlc1vqdragonscript.psc').read_text().lower()
     check('registerforsingleupdategametime(fsummontime)' in official_timer and
-          'fsummontime = 1.0' in official_timer and 'durnehviirquest.fsummontime = 1.0 + 0.025' in pex and
+          'fsummontime = 1.0' in official_timer and
+          has_soul_rate(pex, 'durnehviirquest.fsummontime = 1.0 + RATE * self.getactorreference().getactorvalue("dragonsouls")') and
           'akspell == durnehviirshout || akspell == durnehviirspell' in pex and
           'registerforsingleupdategametime' not in pex,
           'Durnehviir scales the official one-game-hour quest timer once per summon without replacing its scene, teaching or departure')
     movement=(decompiled/'YSMR_VoicePush.psc').read_text().lower()
-    relay=(decompiled/'YSMR_AncientDragonborn.psc').read_text().lower()
-    assert all(t in relay for t in ('ysmr_dragonaspectsummon.cast(aktarget','aktarget.dispelspell(ysmr_dragonaspectsummon)',
-               'aktarget.placeatme(xmarker','stormcaster = akcaster','stormswitch.getvalue()','origincell.isattached()',
-               'stormarea.remotecast(anchor, stormcaster, anchor)','anchor == origin','origin = none','anchor.delete()'))
-    assert relay.count('utility.randomfloat(3.0, 6.0)')==2 and relay.count('placeatme(')==1
-    assert 'unregisterforupdate' not in relay.split('event oneffectfinish(',1)[1]
+    sync, knockback = movement.split('if !target || !caster', 1)
+    check('target != game.getplayer()' in sync and
+          'target.setactorvalue("dragonsouls", miraakstolensouls.getvalue())' in sync and
+          'return' in sync and 'caster.hasperk(soulpower)' in knockback and
+          has_soul_rate(knockback, 'force *= 1.0 + RATE * caster.getactorvalue("dragonsouls")'),
+          'The shipped effect syncs the NPC base to the current quest counter and reads the souls held by the caster for knockback')
+    ancient = (decompiled/'YSMR_AncientDragonborn.psc').read_text().lower()
+    check('ysmr_dragonaspectsummon.cast(aktarget' in ancient
+          and 'aktarget.dispelspell(ysmr_dragonaspectsummon)' in ancient
+          and all(t not in ancient for t in ('storm','strike','placeatme','remotecast','registerfor','onupdate','xmarker'))
+          and [r['fid'] for r in byid.values() for name,_ in vmad(r)
+               if name.lower() == 'ysmr_ancientdragonborn'] == [trigger['fid']],
+          'Ancient Dragonborn only handles its summon and has no storm markers, timers or casting logic')
     check(all(t not in pex+movement for t in ('sprintpath','sprinttracker','beginsprint','registerforsingleupdate',
               'event onupdate','getposition','utility.wait','placeatme','getheadingangle','crosshair','getcombattarget')),
           'The compiled player alias and shout push script contain no movement sampling, marker spawning or target polling')
@@ -787,5 +1308,5 @@ def audit_native(plugin, byid, named, check):
     check(True,'All 17 original shared-model shout links are accounted for, including the inherited NPC variants')
     ordinary = [k for k in plain if shouts[k]['fid'] not in effect_changes]
     return dict(officialMasters=len(MASTERS),wordSlots=81,uniqueVoiceSpells=len(roots),ordinaryShouts=ordinary,
-                selectedShouts=len(changes | effect_changes),furySamples=fury_samples,secondaryActorValues=secondary_values,
+                selectedShouts=len(changes | effect_changes),furySamples=fury_samples,stormSamples=storm_samples,secondaryActorValues=secondary_values,
                 bce=verify_bce(game,winning,check),ussepPatch=ussep_patch), winning

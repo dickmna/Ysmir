@@ -13,7 +13,7 @@ DIST = ROOT / "dist"
 MAIN = "Ysmir - Shout System Overhaul.esp"
 PATCH = "Ysmir - Immersive Illusion Spells Patch.esp"
 CHINESE_README = "Ysmir - 说明.txt"
-VERSION = "1.4.19"
+VERSION = "1.7.0"
 
 
 def digest(data):
@@ -96,7 +96,12 @@ def main():
     files["Optional/" + PATCH] = patch[PATCH]
     for name in ("fomod/info.xml", "fomod/ModuleConfig.xml"):
         files[name] = (INSTALLER / name).read_bytes()
-    write_verified_zip(f"Ysmir - Shout System Overhaul v{VERSION} - FOMOD.zip", files)
+    from audit_release import prepare_release
+    audit = prepare_release(files)
+    filename = f"Ysmir - Shout System Overhaul v{VERSION} - FOMOD.zip"
+    write_verified_zip(filename, files)
+    audit["packageSHA256"] = digest((DIST / filename).read_bytes())
+    (ROOT / "reports/release-diff.json").write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
 
     if args.playtest:
         flat = {**core, CHINESE_README: (PACKAGE / CHINESE_README).read_bytes()}

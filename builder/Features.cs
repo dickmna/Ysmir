@@ -32,7 +32,7 @@ sealed partial class YsmirBuild
         // soul-scaled Health damage. Shock drains half its Health damage from Magicka.
         mod.MagicEffects[M(K(EF,0x813))].SecondActorValueWeight=1;
         mod.MagicEffects[M(K(EF,0x823))].SecondActorValueWeight=0.5f;
-        // Discard the imported overrides before FuryAttackSpeed restores the official enchantment.
+        // FuryAttackSpeed restores the original temporary enchantment after importing the legacy records.
         mod.Remove(new[]{K("Skyrim",0x2C593),K("Skyrim",0x2C594)});
         var active=new Keyword(NewKey(),SkyrimRelease.SkyrimSE){EditorID="YSMR_ElementalFuryActive"};mod.Keywords.Add(active);
         for(int tier=0;tier<3;tier++) {
@@ -219,45 +219,8 @@ sealed partial class YsmirBuild
     const string StormBeamModel = @"ysmir\storm\lightning.nif";
 
     void Storm() {
-        var stormKey = new Keyword(NewKey(), SkyrimRelease.SkyrimSE) { EditorID = "YSMR_StormSearchActive" };
-        mod.Keywords.Add(stormKey);
-        int rank = 0;
-        foreach (var voice in Words("Skyrim", 0x7097D)) {
-            rank++;
-            var stockTarget = voice.Effects[0];
-            var tracker = (MagicEffect)Copy(official[stockTarget.BaseEffect.FormKey], NewKey());
-            tracker.EditorID = "YSMR_StormContact" + rank;
-            tracker.Flags = (tracker.Flags & ~MagicEffect.Flag.Hostile) | MagicEffect.Flag.NoHitEvent;
-            tracker.Sounds = null;
-            tracker.Explosion.SetToNull();
-            tracker.ImageSpaceModifier.SetToNull();
-            tracker.Conditions.Single(c => c.Data is IsInInteriorConditionData).Data.RunOnType = Condition.RunOnType.Subject;
-            tracker.Conditions.Add(Cond(new GetDeadConditionData(), 0));
-            // One native sky strike per acquisition. The next area cast decides who is still inside.
-            var strike = tracker.VirtualMachineAdapter!.Scripts.Single();
-            foreach (var prop in strike.Properties.OfType<ScriptFloatProperty>()) {
-                if (prop.Name == "fDelay") prop.Data = 0.05f;
-                if (prop.Name == "fStartDelayRand") prop.Data = 0.7f;
-            }
-            var area = Spell("YSMR_StormSearchSpell" + rank);
-            area.Flags = Orig<ISpellGetter>("Skyrim", 0x18609).Flags;
-            area.Effects.Add(Eff(tracker.FormKey, area: 600, duration: 2));
-            fixedDuration.Add(area.FormKey);
-
-            var field = Effect("YSMR_StormSearch" + rank, MagicEffectArchetype.TypeEnum.Script);
-            field.Keywords = new() { new FormLink<IKeywordGetter>(stormKey.FormKey) };
-            field.Flags |= MagicEffect.Flag.PowerAffectsDuration | MagicEffect.Flag.DispelWithKeywords;
-            field.Conditions.Add(Cond(new IsInInteriorConditionData(), 0));
-            var relay = Script(field, "YSMR_AncientDragonborn");
-            Prop(relay, "StormArea", area.FormKey);
-            Prop(relay, "XMarker", K("Skyrim", 0x3B));
-            Prop(relay, "StormSwitch", K("Skyrim", 0x101DAB));
-            stockTarget.BaseEffect.SetTo(field.FormKey);
-            stockTarget.Data!.Magnitude = 0;
-            stockTarget.Data.Area = 0;
-            // The separate stock weather effect still scatters stray bolts around the moving caster.
-            fixedMagnitude.Add(voice.FormKey);
-        }
+        foreach(var voice in Words("Skyrim",0x7097D))
+            voice.Effects[0].Data!.Area=600;
         // The staff of Jyrik Gauldurson also uses the stock projectile.
         var beam=(Projectile)Copy(Orig<IProjectileGetter>("Skyrim",0xE4CB5),NewKey());
         beam.EditorID="YSMR_StormLightningProjectile";
@@ -273,16 +236,94 @@ sealed partial class YsmirBuild
             spell.Effects.Single().BaseEffect.SetTo(damage.FormKey);
             magnitudeExtras.Add(spell.FormKey);
         }
+        // Only the random weather casts use the surface effect. Actor-targeted
+        // bolts retain the 1.4.15 projectile, impact sound and damage.
+        var flash = (Explosion)Copy(Orig<IExplosionGetter>("Skyrim",0xEAFE3),NewKey());
+        flash.EditorID = "YSMR_StormSurfaceFlash";
+        var shock = Orig<IExplosionGetter>("Skyrim",0x3BF7A);
+        flash.Model = new Model { File = shock.Model!.File.GivenPath };
+        flash.ObjectBounds = shock.ObjectBounds.DeepCopy();
+        flash.Radius = shock.Radius;
+        var surface = (Projectile)Copy(beam, NewKey());
+        surface.EditorID = "YSMR_StormSurfaceBeam";
+        surface.CollisionLayer.SetTo(K("Skyrim", 0x8878B)); // World geometry, no actors.
+        // A zero-area spell needs its impact on the projectile itself.
+        surface.Flags |= Projectile.Flag.Explosion;
+        surface.Explosion.SetTo(flash.FormKey);
+        var arc = (MagicEffect)Copy(damage, NewKey());
+        arc.EditorID = "YSMR_StormSurfaceArc";
+        arc.Projectile.SetTo(surface.FormKey);
+        arc.Explosion.SetToNull();
+        var ambient = (Spell)Copy(mod.Spells[K("Skyrim",0xE4CB7)], NewKey());
+        ambient.EditorID = "YSMR_StormSurfaceBolt";
+        ambient.Effects.Clear();
+        ambient.Effects.Add(Eff(arc.FormKey));
+        foreach (var voice in Words("Skyrim",0x7097D)) {
+            var weather = EditEffect(voice.Effects[1].BaseEffect.FormKey);
+            var controller = weather.VirtualMachineAdapter!.Scripts.Single(x =>
+                x.Name.Equals("magicProjectileStormScript", StringComparison.OrdinalIgnoreCase));
+            var cast = controller.Properties.OfType<ScriptObjectProperty>().Single(x => x.Name == "SpellRef");
+            if (cast.Object.FormKey != K("Skyrim",0xE4CB7)) throw new InvalidDataException("Unexpected ambient spell");
+            cast.Object.SetTo(ambient.FormKey);
+        }
     }
     FormList List(string name,IEnumerable<FormKey> items) {
         var l=new FormList(NewKey(),SkyrimRelease.SkyrimSE){EditorID=name};foreach(var k in items)l.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(k));mod.FormLists.Add(l);return l;
     }
     static PerkCondition Tab(byte tab,params Condition[] conditions) {var p=new PerkCondition{RunOnTabIndex=tab};p.Conditions.AddRange(conditions);return p;}
+    void MiraakSoulPower() {
+        var counter = K("Dragonborn", 0x200E0); // DLC2SoulStealCount, including the summit dragons.
+        var ability = Spell("YSMR_MiraakDragonSouls");
+        ability.Type = SpellType.Ability;
+        ability.CastType = CastType.ConstantEffect;
+
+        // The fixed three in Miraak's death reward are a recoverable bonus. His base
+        // value mirrors the DLC's net count, so returned souls and old saves work too.
+        var reserve = Effect("YSMR_MiraakSoulReserve", MagicEffectArchetype.TypeEnum.ValueModifier);
+        reserve.Archetype.ActorValue = ActorValue.DragonSouls;
+        reserve.CastType = CastType.ConstantEffect;
+        reserve.Flags |= MagicEffect.Flag.Recover | MagicEffect.Flag.NoDuration | MagicEffect.Flag.NoHitEvent;
+        ability.Effects.Add(Eff(reserve.FormKey, 3));
+
+        var sync = Effect("YSMR_MiraakSoulSync", MagicEffectArchetype.TypeEnum.Script);
+        sync.CastType = CastType.ConstantEffect;
+        sync.Flags |= MagicEffect.Flag.NoMagnitude | MagicEffect.Flag.NoDuration | MagicEffect.Flag.NoHitEvent;
+        Prop(Script(sync, "YSMR_VoicePush"), "MiraakStolenSouls", counter);
+        var mismatch = new ConditionGlobal {
+            Data = new GetBaseActorValueConditionData { ActorValue = ActorValue.DragonSouls },
+            CompareOperator = CompareOperator.NotEqualTo,
+        };
+        mismatch.ComparisonValue.SetTo(counter);
+        var update = Eff(sync.FormKey);
+        update.Conditions.Add(mismatch);
+        ability.Effects.Add(update);
+
+        var perk = (Perk)Named("YSMR_DragonSoulPower");
+        // The projections inherit the template's spell list (which includes perks).
+        // The summit boss has his own spell list and must receive both entries directly.
+        foreach (var id in new uint[] { 0x17F7D, 0x1FB98 }) {
+            var key = K("Dragonborn", id);
+            var miraak = (Npc)Copy(official[key], key);
+            miraak.Perks!.Add(new PerkPlacement { Perk = perk.ToLink(), Rank = 1 });
+            miraak.ActorEffect!.Add(ability.ToLink<ISpellRecordGetter>());
+        }
+        var push = EditEffect(K("Skyrim", 0x7F82F)).VirtualMachineAdapter!.Scripts.Single(s => s.Name == "YSMR_VoicePush");
+        Prop(push, "SoulPower", perk.FormKey);
+    }
+
+    const float DragonSoulRate = .025f;
+
     void Progression() {
         var perk=mod.Perks[M(K(FT,0xF86))];perk.EditorID="YSMR_DragonSoulPower";perk.Name=Txt("Dragon Soul Power");
-        perk.Description=Txt("Each held dragon soul increases the power of your Voice by 2.5%.");perk.Conditions.Clear();perk.Effects.Clear();
+        perk.Description=Txt("Each held dragon soul increases the power of your Voice by 2.5%. Absorbing a soul from a slain dragon fully restores your Health, Magicka and Stamina.");perk.Conditions.Clear();perk.Effects.Clear();
         var slowIDs=new uint[]{0x48AD0,0x48AD1,0x48AD2}.Select(x=>K("Skyrim",x)).ToArray();
         fixedMagnitude.AddRange(slowIDs);
+        // These two combat Voice spells use untagged effects. The scripted soul command
+        // does carry MagicShout, but its five-second scene cue must keep its stock timing.
+        magnitudeExtras.Add(K("Dragonborn", 0x3D2AD)); // Miraak's third word of Cyclone
+        magnitudeExtras.Add(K("Dragonborn", 0x3D5B2)); // Miraak's Dragon Aspect
+        fixedMagnitude.Add(K("Dragonborn", 0x34813));
+        fixedDuration.Add(K("Dragonborn", 0x34813));
         var magnitudeExceptions=List("YSMR_FixedMagnitudeSpells",fixedMagnitude.Distinct());
         var durationExceptions=List("YSMR_FixedDurationSpells",fixedDuration.Distinct());
         var voices=mod.Shouts.SelectMany(sh=>sh.WordsOfPower.Select(w=>w.Spell.FormKey));
@@ -290,7 +331,7 @@ sealed partial class YsmirBuild
         // A Voice spell can consist entirely of untagged vanilla effects. Match its identity
         // on the Spell tab, plus the existing MagicShout route for spells from other authors.
         foreach(var (entry,exceptions) in new[]{(APerkEntryPointEffect.EntryType.ModSpellMagnitude,magnitudeExceptions),(APerkEntryPointEffect.EntryType.ModSpellDuration,durationExceptions)}) {
-            var p=new PerkEntryPointModifyActorValue{EntryPoint=entry,PerkConditionTabCount=3,Priority=10,ActorValue=ActorValue.DragonSouls,Value=.025f,Modification=PerkEntryPointModifyActorValue.ModificationType.MultiplyOnePlusAVMult};
+            var p=new PerkEntryPointModifyActorValue{EntryPoint=entry,PerkConditionTabCount=3,Priority=10,ActorValue=ActorValue.DragonSouls,Value=DragonSoulRate,Modification=PerkEntryPointModifyActorValue.ModificationType.MultiplyOnePlusAVMult};
             var keyword=new HasKeywordConditionData();keyword.Keyword.Link.SetTo(K("Skyrim",0x46B99));
             p.Conditions.Add(Tab(1,Cond(keyword,or:true),Cond(In(soulSpells.FormKey)),Cond(In(exceptions.FormKey),0)));perk.Effects.Add(p);
         }

@@ -169,6 +169,62 @@ sealed partial class YsmirBuild
                 hero.Perks.Add(perk.DeepCopy());
     }
 
+    void ValorEquipment(Npc hero) {
+        // Take just the outfit and carried items from this appearance of the hero.
+        // In particular, Felldir has no inventory entries in FT.
+        var source = ft.Npcs[hero.FormKey];
+        hero.DefaultOutfit.SetTo(source.DefaultOutfit.FormKey);
+        hero.Items = null;
+        if (source.Items is { Count: > 0 } items) {
+            hero.Items = new();
+            foreach (var item in items)
+                hero.Items.Add(item.DeepCopy());
+        }
+    }
+
+    void ValorHero(Npc hero, uint summonID, bool vision = false) {
+        // All three appearances use the summon as their combat reference. Keep
+        // the story actors' own flags, packages, aliases and template relationships.
+        var source = ft.Npcs[K("Skyrim", summonID)];
+        if (hero.FormKey == source.FormKey) {
+            hero.Configuration.TemplateFlags &= ~(NpcConfiguration.TemplateFlag.Stats |
+                                                   NpcConfiguration.TemplateFlag.Inventory);
+            if (!source.CombatStyle.IsNull)
+                hero.Configuration.TemplateFlags &= ~NpcConfiguration.TemplateFlag.AIData;
+        }
+        // The vision inherits level and stats from the matching Sovngarde hero.
+        if (!vision) ValorLevel(hero);
+        hero.Class.SetTo(source.Class.FormKey);
+        var skills = hero.PlayerSkills!;
+        foreach (var (skill, value) in source.PlayerSkills!.SkillValues)
+            skills.SkillValues[skill] = value;
+        foreach (var (skill, value) in source.PlayerSkills.SkillOffsets)
+            skills.SkillOffsets[skill] = value;
+        if (!source.CombatStyle.IsNull)
+            hero.CombatStyle.SetTo(source.CombatStyle.FormKey);
+
+        ValorEquipment(hero);
+        ValorPerks(hero, source.FormKey);
+        var powers = hero.ActorEffect!;
+        powers.Clear();
+        var glow = K("Skyrim", 0x10B2DE);
+        foreach (var effect in source.ActorEffect!) {
+            var key = effect.FormKey;
+            // The heroes are still alive when the Elder Scroll shows the past.
+            if (vision && key == glow) continue;
+            // MQ206 waits for Gormlaith's OnDying event. Omit Healing only in the vision.
+            if (hero.FormKey == K("Skyrim", 0xCD9F7) && key == K("Skyrim", 0x12FCC)) continue;
+            // Hakon has no recorded Whirlwind Sprint or Elemental Fury lines.
+            if (summonID == 0x923FB) {
+                if (key == K("Skyrim", 0x2F7BA)) key = K("Skyrim", 0x3F9EA);
+                if (key == K("Skyrim", 0x32921)) key = K("Skyrim", 0x2395A);
+            }
+            powers.Add(new FormLink<ISpellRecordGetter>(key));
+        }
+        if (powers.Count(s => s.FormKey == glow) != (vision ? 0 : 1))
+            throw new InvalidDataException("Unexpected Sovngarde glow for " + hero.EditorID);
+    }
+
     void CallOfValor() {
         foreach (var (summonID, memoryID) in valorHeroes) {
             var summon = Orig<INpcGetter>("Skyrim", summonID);
@@ -182,13 +238,9 @@ sealed partial class YsmirBuild
             legacy.EditorID = "YSMR_Valor_" + original.EditorID;
             ValorLevel(legacy);
 
-            var sovngarde = (Npc)Copy(original, original.FormKey);
-            ValorLevel(sovngarde);
-            ValorPerks(sovngarde, original.FormKey);
-            // Both variants inherit Stats from Sovngarde. Each owns its spell list,
-            // including its quest-specific shouts, and therefore needs its own perks.
-            foreach (var actor in new[] { summon, memory })
-                ValorPerks((Npc)Copy(actor, actor.FormKey), original.FormKey);
+            ValorHero((Npc)Copy(original, original.FormKey), summonID);
+            ValorHero((Npc)Copy(summon, summon.FormKey), summonID);
+            ValorHero((Npc)Copy(memory, memory.FormKey), summonID, vision: true);
         }
     }
 
@@ -218,8 +270,7 @@ sealed partial class YsmirBuild
         foreach (var (summonID, _) in valorHeroes) {
             var key = Orig<INpcGetter>("Skyrim", summonID).Template.FormKey;
             var hero = patch.Npcs.DuplicateInAsNewRecord(ussep.Npcs[key], key);
-            ValorLevel(hero);
-            ValorPerks(hero, key);
+            ValorHero(hero, summonID);
             if (hero.EnumerateFormLinks().Any(l => !l.FormKey.IsNull && !masters.Contains(l.FormKey.ModKey)))
                 throw new InvalidDataException("USSEP hero requires a new master: " + hero.EditorID);
         }

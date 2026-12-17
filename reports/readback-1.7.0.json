@@ -1,0 +1,118 @@
+{
+  "release": "1.7.0",
+  "packageSHA256": "b9d7c13f9807da3e85293b137316e7895a30dcf0b217e62f8f4fe4f89ffce2d5",
+  "offlineOnly": true,
+  "zipCRC": "PASS",
+  "zipMembers": 120,
+  "unmodifiedFiles": 115,
+  "scriptCount": 14,
+  "unchangedPex": 12,
+  "readback": "Both modified vanilla classes decompile identically from the final archive.",
+  "summonCountsDerivedFromCompiledThresholds": [
+    {
+      "souls": 0,
+      "wyrms": 2,
+      "ancients": 1
+    },
+    {
+      "souls": 4,
+      "wyrms": 2,
+      "ancients": 1
+    },
+    {
+      "souls": 5,
+      "wyrms": 3,
+      "ancients": 2
+    },
+    {
+      "souls": 9,
+      "wyrms": 3,
+      "ancients": 2
+    },
+    {
+      "souls": 10,
+      "wyrms": 4,
+      "ancients": 3
+    },
+    {
+      "souls": 14,
+      "wyrms": 4,
+      "ancients": 3
+    },
+    {
+      "souls": 15,
+      "wyrms": 5,
+      "ancients": 4
+    },
+    {
+      "souls": 19,
+      "wyrms": 5,
+      "ancients": 4
+    },
+    {
+      "souls": 20,
+      "wyrms": 6,
+      "ancients": 5
+    },
+    {
+      "souls": 24,
+      "wyrms": 6,
+      "ancients": 5
+    },
+    {
+      "souls": 25,
+      "wyrms": 7,
+      "ancients": 5
+    },
+    {
+      "souls": 29,
+      "wyrms": 7,
+      "ancients": 5
+    },
+    {
+      "souls": 30,
+      "wyrms": 8,
+      "ancients": 5
+    },
+    {
+      "souls": 40,
+      "wyrms": 8,
+      "ancients": 5
+    },
+    {
+      "souls": 1000,
+      "wyrms": 8,
+      "ancients": 5
+    }
+  ],
+  "fireWyrm": {
+    "localID": "01F990:Dragonborn.esm",
+    "removedShouts": [
+      "0F810A:Skyrim.esm",
+      "0DD607:Skyrim.esm"
+    ],
+    "directSpells": 0,
+    "level": 11,
+    "energy": 50,
+    "aggression": "Aggressive",
+    "packages": "DefaultMasterPackageListAllowWander"
+  },
+  "meditationCombinationsModeled": 48,
+  "notes": "Offline data and script checks. Actor appearance, targeting, placement, audio, saves and runtime cleanup need an in-game check.",
+  "offlineAssertions": 586,
+  "illusionPatchChecks": 57,
+  "installerScenarios": 33,
+  "installerStatus": "PASS",
+  "sourceRebuild": {
+    "packageSHA256": "69da015e7b43cddf23cbb17b5d81743caebc2fd10384d8500df590ac60967d2f",
+    "pluginSHA256": "3fd15c3e169d838891301314494f37c1c02fbf80d85136797886b41b1d6e1f7a",
+    "identicalPluginRecords": 481,
+    "identicalMembers": 118,
+    "identicalVoiceArchive": true,
+    "compiledAgain": [
+      "DLC2VoiceFireBreathScript",
+      "FreeformHighHrothgarBScript"
+    ],
+    "comparison": "Decompiled text matches. Disassembly matches after excluding modification and compilation timestamps."
+  }
+}

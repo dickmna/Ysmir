@@ -12,7 +12,8 @@ param(
     [Parameter(Mandatory=$true)][string[]]$PapyrusImports,
     [Parameter(Mandatory=$true)][string]$PapyrusFlags,
     [Parameter(Mandatory=$true)][string]$Champollion,
-    [Parameter(Mandatory=$true)][string]$VibrantWeaponsArchive,
+    [Parameter(Mandatory=$true)][string]$VaerArchive,
+    [Parameter(Mandatory=$true)][string]$BaselineArchive,
     [string]$PreviousAudioPlugin
 )
 $ErrorActionPreference = 'Stop'
@@ -26,10 +27,11 @@ $env:YSMIR_SHOUT_MODEL_FIX = (Resolve-Path -LiteralPath $ShoutModelFix).Path
 $env:YSMIR_AIRGETLAM = (Resolve-Path -LiteralPath $Airgetlam).Path
 $env:YSMIR_STORM_VOICE = (Resolve-Path -LiteralPath $StormVoice).Path
 $env:YSMIR_PREVIOUS_AUDIO_PLUGIN = if ($PreviousAudioPlugin) { (Resolve-Path -LiteralPath $PreviousAudioPlugin).Path }
+$env:YSMIR_BASELINE = (Resolve-Path -LiteralPath $BaselineArchive).Path
 $taskProject = Join-Path $taskRoot 'builder\Ysmir.Builder.csproj'
 & dotnet build $taskProject --nologo
 if ($LASTEXITCODE -ne 0) { throw 'Builder compilation failed.' }
-& python (Join-Path $taskRoot 'builder/fury_art.py') $VibrantWeaponsArchive $env:YSMIR_GAME_DATA
+& python (Join-Path $taskRoot 'builder/fury_art.py') $VaerArchive $env:YSMIR_GAME_DATA
 if ($LASTEXITCODE -ne 0) { throw 'Elemental Fury art generation failed.' }
 $arcTool = Join-Path $taskRoot 'storm-call-lightning-vfx-fix\no-skse\build_mesh.py'
 & python $arcTool $env:YSMIR_GAME_DATA --write-arc (Join-Path $taskRoot 'builder\obj\storm-call-arc.nif')
@@ -55,6 +57,8 @@ foreach ($taskSource in Get-ChildItem -LiteralPath $taskSources -Filter '*.psc')
     & $PapyrusCompiler $taskSource.BaseName "-i=$taskImports" "-o=$taskPex" "-f=$PapyrusFlags"
     if ($LASTEXITCODE -ne 0) { throw "Script compilation failed: $($taskSource.Name)" }
 }
+& python (Join-Path $taskRoot 'audit_release.py')
+if ($LASTEXITCODE -ne 0) { throw 'Baseline script check failed.' }
 foreach ($taskScript in Get-ChildItem -LiteralPath $taskPex -Filter '*.pex') {
     & $Champollion $taskScript.FullName -p $taskDecompiled --no-debug-line
     if ($LASTEXITCODE -ne 0) { throw "Script verification failed: $($taskScript.Name)" }

@@ -1,0 +1,110 @@
+{
+  "baselineVersion": "1.6.2",
+  "baselineSHA256": "f453e1f15988655340d9306bbcadabc14ed09d64c0247f75f6baea061698ae47",
+  "pluginSHA256": "3fd15c3e169d838891301314494f37c1c02fbf80d85136797886b41b1d6e1f7a",
+  "ussepSHA256": "46cd3e484a67628c46238cec8dedb066bde80cf81f62417fc3c5bbffe908804e",
+  "ussepRecordsChanged": {},
+  "filesIdentical": 115,
+  "filesChanged": [
+    "Core/Ysmir - Readme.txt",
+    "Core/Ysmir - Shout System Overhaul.esp",
+    "fomod/info.xml"
+  ],
+  "filesAdded": [
+    "Core/Scripts/DLC2VoiceFireBreathScript.pex",
+    "Core/Scripts/FreeformHighHrothgarBScript.pex"
+  ],
+  "filesRemoved": 0,
+  "recordsIdentical": 458,
+  "recordsChanged": {
+    "00051964 SPEL VoiceCallHero2": [
+      "SPIT"
+    ],
+    "00051967 SPEL VoiceCallHero1": [
+      "SPIT"
+    ],
+    "00051969 SPEL VoiceCallHero3": [
+      "SPIT"
+    ],
+    "000562EA MGEF VoiceFireBreathEffect2": [
+      "DATA"
+    ],
+    "000562EB MGEF VoiceFireBreathEffect3": [
+      "DATA"
+    ],
+    "0005A6F6 SNDR VOCShoutFXElementalFuryEnchantmentLPSD": [
+      "CTDA"
+    ],
+    "0005D171 MGEF VoiceFrostBreathEffect3": [
+      "DATA"
+    ],
+    "00064D68 MGEF VoiceMakeEthereal": [
+      "VMAD"
+    ],
+    "020030D5 SPEL DLC1SummonDragon": [
+      "SPIT"
+    ],
+    "0301DF9B PERK DLC2DragonAspectHeadPerk": [
+      "CTDA",
+      "DATA",
+      "EPFD",
+      "EPFT",
+      "PRKC",
+      "PRKE",
+      "PRKF"
+    ],
+    "030200BD MGEF DLC2VoiceCyclone01FFAimedArea": [
+      "DATA",
+      "KSIZ",
+      "KWDA",
+      "SNDD"
+    ],
+    "030200BF MGEF DLC2VoiceCyclone03FFAimedArea": [
+      "DATA",
+      "KSIZ",
+      "KWDA",
+      "SNDD"
+    ],
+    "03028EBB MGEF DLC2VoiceCyclone02FFAimedArea": [
+      "DATA",
+      "KSIZ",
+      "KWDA",
+      "SNDD"
+    ],
+    "0303CECD MGEF DLC2VoiceBattleFuryFFSelfArea03": [
+      "KSIZ",
+      "KWDA"
+    ],
+    "04000890 SPEL YSMR_Aspect_dlc2DBConjureAncientsCastBodySpell": [
+      "CTDA",
+      "EFID",
+      "EFIT",
+      "SPIT"
+    ],
+    "040008BF MGEF YSMR_BattleFuryAllyCast1": [
+      "KSIZ",
+      "KWDA"
+    ],
+    "040008C0 MGEF YSMR_BattleFuryAllyCast2": [
+      "KSIZ",
+      "KWDA"
+    ],
+    "040008C1 MGEF YSMR_BattleFuryAllyCast3": [
+      "KSIZ",
+      "KWDA"
+    ]
+  },
+  "recordsRemoved": 0,
+  "headerFields": [
+    "HEDR",
+    "SNAM"
+  ],
+  "recordsAdded": [
+    "0301F990 dlc2FireWyrmCreated",
+    "040009EE YSMR_ConjureAncient2",
+    "040009EF YSMR_ConjureAncient3",
+    "040009F0 YSMR_ConjureAncient4",
+    "040009F1 YSMR_ConjureAncient5"
+  ],
+  "packageSHA256": "69da015e7b43cddf23cbb17b5d81743caebc2fd10384d8500df590ac60967d2f"
+}

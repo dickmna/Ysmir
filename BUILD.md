@@ -1,4 +1,4 @@
-# 构建 Ysmir 1.4.19
+# 构建 Ysmir 1.7.0
 
 运行成品不需要 SKSE 或其他模组。下面是源码重建所需工具和本地输入。
 
@@ -7,7 +7,8 @@
 - Windows PowerShell、.NET SDK 9、Python 3、NumPy 和 lz4。
 - Skyrim Special Edition / Anniversary Edition 的官方 Data 目录及 BSA，包括构建时读取的 HearthFires。主插件的实际 masters 只有 Skyrim、Update、Dawnguard、Dragonborn。
 - Forceful Tongue 3.0.9.1 的 `ForcefulTongue.esp`，以及同目录同名 BSA。
-- Vibrant Weapons EAE 1.2.0 原始 7z（Nexus 111430，SHA-256 为 `f4101b9fb9dc2d87b825c63693ea97c841cfb7efae4470748fe7001b4a1869e3`）。构建器读取七组 EAE 映射与左右手资源，在本地生成模型和纹理。
+- Ysmir 1.6.2 英文 FOMOD。使用 audit_release.py 校验整包 SHA-256。12 个未修改脚本和两个兼容补丁须与基线逐字节相同。对照旧记录逐条检查字段变更和新增 ID。
+- V.A.E.R. – Visual Animated Enchants Reborn 2B（145018）本地 RAR，SHA-256 见 `builder/fury_art.py`。tar 需要支持 RAR。从 AE 的四张效果贴图中读取 BC7 数据。每张有四条纹理，三种双元素组合分别取两种元素的上下半张，沿用各自的压缩块和缩小级别。
 - Nexus 93681 v3.0 的 `Main Files/No Shaders/Elemental Fury for MCO ADXP.esp`。
 - Nexus 49359 v1.1 的 `WhirlwindSprintRedone version 2.esp`。
 - Community Shaders Shout Inventory Model Fix 2.0.0-test1 的核心目录，内含 `meshes/Magic` 下的三个共用模型。输入文件及派生投声模型的指纹见 `inputs/shout-menu-fix-sha256.json`。
@@ -30,8 +31,9 @@
 .\rebuild.ps1 `
   -GameData 'D:\Games\Skyrim Special Edition\Data' `
   -ForcefulTongue 'D:\ModSources\ForcefulTongue\ForcefulTongue.esp' `
+  -BaselineArchive 'D:\ModSources\Ysmir - Shout System Overhaul v1.6.2 - FOMOD.zip' `
+  -VaerArchive 'D:\ModSources\VAEReborn FOMOD Version-145018-2B-1774169732.rar' `
   -ElementalFury 'D:\ModSources\ElementalFury\Main Files\No Shaders\Elemental Fury for MCO ADXP.esp' `
-  -VibrantWeaponsArchive 'D:\ModSources\Vibrant Weapons EAE-111430-1-2-0-1709413366.7z' `
   -WhirlwindSprint 'D:\ModSources\WhirlwindSprint\WhirlwindSprintRedone version 2.esp' `
   -SoulTear 'D:\ModSources\Soul Tear Area Of Effect Vanilla Damage.esp' `
   -ShoutModelFix 'D:\ModSources\Shout Inventory Model Fix\00 Core' `
@@ -44,11 +46,11 @@
   -Champollion 'D:\Tools\Champollion\Champollion.exe'
 ```
 
-脚本会生成 ESP、SEQ、119 个美术资源、一个配音 BSA 和 51 个专属路径的音效，编译并反编译 12 个脚本，再运行 `verify.py`。风暴召唤的专属模型 `meshes/ysmir/storm/lightning.nif` 由 `storm-call-lightning-vfx-fix/no-skse/build_mesh.py` 从官方 `Skyrim - Meshes1.bsa` 的 LightningBolt03 生成。验证器对照第 2 版主电弧的指纹、Overpowered Soul Tear 的 11 条记录及黎明守卫的视觉引用。配音和音效指纹保存在 `inputs/shout-audio-sha256.json`。构建输出位于 `package/`。
+脚本会生成 ESP、SEQ、47 个美术资源、一个配音 BSA 和 51 个专属路径的音效，编译 14 个脚本，核对源码并复用 1.6.2 的 12 个未改动 PEX，保留两个原版脚本类的修改版，反编译整套脚本后运行 `verify.py`。风暴召唤的专属模型 `meshes/ysmir/storm/lightning.nif` 由 `storm-call-lightning-vfx-fix/no-skse/build_mesh.py` 从官方 `Skyrim - Meshes1.bsa` 的 LightningBolt03 生成。验证器对照第 2 版主电弧的指纹、Overpowered Soul Tear 的 11 条记录及黎明守卫的视觉引用。配音和音效指纹保存在 `inputs/shout-audio-sha256.json`。构建输出位于 `package/`。
 
 发布记录的 ID 来自 `inputs/stable-formids.json`。新记录只能追加，不能重新压缩编号或重用已保留编号。当前验证器分别以 Overpowered Soul Tear 的弹体数据和黎明守卫的视觉字段为基准。
 
-`inputs/miraak-shouts.json` 记录已审计的米拉克专用与灰胡子版本的原生冷却；其中 `overrideNeeded` 是此前统一五秒方案的历史标记。当前验证器要求这些记录全部不被覆盖，直接继承官方冷却。三英雄的共享玩家龙吼也会逐条检查。
+`inputs/miraak-shouts.json` 记录已审计的米拉克专用与灰胡子版本的原生冷却；其中 `overrideNeeded` 是此前统一五秒方案的历史标记。当前验证器要求这些记录全部不被覆盖，直接继承官方冷却。三英雄的共享玩家龙吼也会逐条检查。勇气召唤直接读取召唤体自己的装备。上古卷轴回忆继承松加德本体的属性、AI 和装备，保留独立法术列表。校验时核对主包以及安装 USSEP 补丁时三人的职业、技能、战斗风格、法术、龙吼和装备。回忆中的活人不带松加德光效。戈姆莱斯只在松加德和勇气召唤中保留治疗术，回忆版保留六种战斗龙吼。
 
 保留本地 1.2.4 ESP 与安装包时，可运行 `python audit_1_2_5.py --baseline 'D:\Baselines\Ysmir-1.2.4.esp' --baseline-zip 'D:\Baselines\Ysmir - Shout System Overhaul v1.2.4.zip' --game-data 'D:\Games\Skyrim Special Edition\Data'`，独立确认只撤回五条米拉克覆盖，其余 350 条记录及资源、SEQ 不变，并核对官方冷却基线。旧版本审计工具保留用于对应版本。
 
@@ -61,7 +63,7 @@
 python package_runtime.py
 ```
 
-成品为 `dist/Ysmir - Shout System Overhaul v1.4.19 - FOMOD.zip`，可用 MO2 或 Vortex 安装。安装器和包内说明均为英文。主模组包含配音 BSA、51 个 WAV、12 个 PEX、SEQ、113 个模型和 6 张纹理。所有安装使用同一个主 ESP，检测到 USSEP 已启用时自动加装三英雄补丁。沉浸式幻术的投声补丁单独选择。它的两个前置都已启用时默认勾选，两者都已安装但有前置尚未启用时可手动选择，缺少任一前置时该选项不可用。
+成品为 `dist/Ysmir - Shout System Overhaul v1.7.0 - FOMOD.zip`，可用 MO2 或 Vortex 安装。安装器和包内说明均为英文。主模组包含配音 BSA、51 个 WAV、14 个 PEX、SEQ、36 个模型和 11 张纹理。所有安装使用同一个主 ESP，检测到 USSEP 已启用时自动加装三英雄补丁。沉浸式幻术的投声补丁单独选择。它的两个前置都已启用时默认勾选，两者都已安装但有前置尚未启用时可手动选择，缺少任一前置时该选项不可用。
 
 用 Vortex 的原生安装器验证解压后的 ZIP 时，运行 `node installer/verify-install.cjs <解压目录> <modinstaller.node 的路径>`。附加参数 `python package_runtime.py --playtest` 仍可生成无 USSEP 的扁平主包和复测包。
 

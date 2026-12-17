@@ -1,0 +1,28 @@
+{
+  "baselineVersion": "1.6.1",
+  "baselineSHA256": "1d52c14a3d90e363dd24102cbe306f235cc23fd523a9205542d9a9b706a05e4a",
+  "pluginSHA256": "bec4cb0dd7c9cf6237232252f604ed1ae8190e1cc93bcdaac08e3d7e277bd133",
+  "ussepSHA256": "46cd3e484a67628c46238cec8dedb066bde80cf81f62417fc3c5bbffe908804e",
+  "ussepRecordsChanged": {},
+  "filesIdentical": 115,
+  "filesChanged": [
+    "Core/Ysmir - Readme.txt",
+    "Core/Ysmir - Shout System Overhaul.esp",
+    "fomod/info.xml"
+  ],
+  "filesAdded": [],
+  "filesRemoved": 0,
+  "recordsIdentical": 475,
+  "recordsChanged": {
+    "000CD9F7 NPC_ MQ206Gormlaith": [
+      "SPCT",
+      "SPLO"
+    ]
+  },
+  "recordsRemoved": 0,
+  "headerFields": [
+    "SNAM"
+  ],
+  "recordsAdded": [],
+  "packageSHA256": "f453e1f15988655340d9306bbcadabc14ed09d64c0247f75f6baea061698ae47"
+}

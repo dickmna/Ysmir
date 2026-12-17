@@ -49,10 +49,46 @@ def read_records(path):
                 assert len(b) == expected
             fields = list(subrecords(b))
             edid = next((v.rstrip(b'\0').decode('utf-8') for k,v in fields if k == 'EDID'), '')
-            yield dict(tag=tag, fid=fid, flags=flags, fields=fields, edid=edid)
+            yield dict(tag=tag, fid=fid, version=U16(raw, p+20), flags=flags, fields=fields, edid=edid)
             p += 24+n
         assert p == end
     return list(walk(0,len(raw)))
+
+def verify_soul_healing(script, check):
+    s = ' '.join(script.lower().split())
+    check(all('event ' + event + '() self.binddragonabsorption()' in s
+              for event in ('oninit', 'onplayerloadgame')) and
+          'game.getformfromfile(114930, "skyrim.esm") as globalvariable if dragonsabsorbed '
+          'lastabsorbed = dragonsabsorbed.getvalueint() self.registerfortrackedstatsevent()' in s,
+          'New games and loaded saves snapshot Skyrim DragonsAbsorbed before registering for tracked stats')
+    listener = s.split('event ontrackedstatsevent(', 1)[1].split('endevent', 1)[0]
+    check('if arstatname != "dragon souls collected" || !dragonsabsorbed return endif '
+          'int count = dragonsabsorbed.getvalueint() if count <= lastabsorbed return endif '
+          'lastabsorbed = count actor player = self.getactorreference() '
+          'if player as bool && !player.isdead()' in listener and
+          re.findall(r'self.restorepool\(player, "([a-z]+)"\)', listener) == ['health','magicka','stamina']
+          and s.count('self.restorepool(') == 3,
+          'Only a fresh player dragon absorption restores all three pools once, with a living player guard')
+    check('float missing = player.getactorvaluemax(pool) - player.getactorvalue(pool) '
+          'if missing > 0.0 player.restoreactorvalue(pool, missing) endif' in s
+          and not any(op in s for op in ('utility.wait(', '.registerforupdate(', '.registerforsingleupdate(',
+                                          '.modactorvalue(', '.forceactorvalue(', '.setactorvalue(')),
+          'Restores deficits using effective caps without polling, delays or actor value overrides')
+
+
+def validate_model_data(records):
+    # v39 stores raw texture hashes. v40+ adds a version and two array counts.
+    for r in records:
+        if r['version'] < 40:
+            continue
+        for tag, data in r['fields']:
+            if tag != 'MODT':
+                continue
+            assert len(data) >= 12, (r['edid'], 'short MODT')
+            version, textures, indices = struct.unpack_from('<3I', data)
+            assert version == 2 and len(data) == 12 + 12*textures + 4*indices, (
+                r['edid'], 'invalid MODT', r['version'], version, textures, indices, len(data))
+
 
 def fields(r, tag): return [v for k,v in r['fields'] if k == tag]
 def field(r, tag): return fields(r,tag)[0]
@@ -206,9 +242,6 @@ def verify_shout_audio(shouts, byid, named, winning, check):
         for rank, word in enumerate(fields(shout,'SNAM')):
             voice=winning[form(shout,U32(word,4))]
             slots=effects(voice)
-            if shout['fid']==0x32921:
-                assert len(slots)==2 and sound(winning[form(voice,slots[0]['id'])]) is None and slots[1]['id']==0x2C56F
-                slots=slots[1:]
             effect=winning[form(voice,slots[0]['id'])]
             descriptor=sound(effect)
             record=byid[descriptor]
@@ -217,7 +250,15 @@ def verify_shout_audio(shouts, byid, named, winning, check):
                   f"{shout['edid']} rank {rank+1} uses its approved release {actual}")
             ranks.append(record['edid'])
         releases[shout['edid']]=ranks
+    for fid, filename in ((0xA28C4, 'mag_shout_elementalfury_on.wav'),
+                          (0x5A6F6, 'mag_shout_elementalfury_enchantment_lp.wav')):
+        check(descriptor_files[fid] == [prefix+'stormvoice/'+filename],
+              'Elemental Fury routes to the verified Storm Voice recording '+filename)
     thunder = {rank: named['YSMR_SFX_UnrelentingForce'+rank] for rank in 'ABC'}
+    fury_hit = sound(byid[0x2C56F], 5)
+    check(fury_hit == thunder['B']['fid'] and
+          descriptor_files[fury_hit] == [prefix+'skyrim/voc_shout_fx_unrelentingforce_b_01.wav'],
+          'Elemental Fury uses the dedicated Skyrim Thunder B recording on hit')
     for rank, private in thunder.items():
         private_files = descriptor_files[private['fid']]
         shared_files = descriptor_files[named['VOCShoutFXUnrelentingForceThunder'+rank]['fid']]
@@ -270,6 +311,8 @@ def main():
         checks.append(message)
     path=PKG/'Ysmir - Shout System Overhaul.esp'
     records=read_records(path); header=records[0]; rs=records[1:]
+    validate_model_data(rs)
+    check(True, "All modern model texture headers have valid lengths")
     byid={r['fid']:r for r in rs}; named={r['edid']:r for r in rs}
     check(len(byid)==len(rs),'All records unique; group/subrecord boundaries valid')
     masters=[v.rstrip(b'\0').decode() for v in fields(header,'MAST')]
@@ -307,20 +350,22 @@ def main():
     stock=json.loads((ROOT/'inputs'/'stock-scripts.json').read_text())
     own_scripts={p.stem.lower() for p in scripts};stock_scripts=set(stock)
     check('ysmr_storm' not in own_scripts and 'magicprojectilestormscript' not in own_scripts and 'magicprojectilestormscript' in stock_scripts,'Storm script is supplied by the original game, not bundled or overridden')
-    check('ysmr_firebreath' not in own_scripts and 'dlc2voicefirebreathscript' not in own_scripts and 'dlc2voicefirebreathscript' in stock_scripts,'Fire-wyrm script is supplied by Dragonborn, not bundled or overridden')
+    overrides={'dlc2voicefirebreathscript','freeformhighhrothgarbscript'}
+    check('ysmr_firebreath' not in own_scripts and overrides<=own_scripts and 'dlc2voicefirebreathscript' in stock_scripts,'Fire Breath and the meditation quest keep their original script classes')
     bindings={n.lower() for r in rs for n,_ in vmad(r)}
     word_walls={'wordwalltriggerscript','dlc1wordwalltriggerscript','dlc2wordwalltriggerscript','dbsanctuarywordwalltriggerscript'}
     legacy={'ysmr_frostbreath','ysmr_shrine','ysmr_speedrefresh'}
     active={name for name in bindings if name.startswith('ysmr_')}
-    check(not active & legacy and own_scripts==set(script_sources)==active|word_walls|legacy,
-          'Packaged scripts match plugin and alias bindings, four vanilla word-wall overrides, and the three older save dependencies')
+    check(not active & legacy and own_scripts==set(script_sources)==active|word_walls|legacy|overrides,
+          'Packaged scripts match plugin and alias bindings, six official script overrides, and three older save dependencies')
     script_hashes={p.relative_to(PKG).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(scripts)}
     check(bindings<=own_scripts|stock_scripts,'Every bound script resolves to package or verified original-game inventory')
     for p in scripts:
         check(p.read_bytes()[:4]==bytes.fromhex('fa57c0de'),'Valid Skyrim PEX header: '+p.name)
     decompiled=ROOT/'verify-decompiled'
     cooldown=next(p for p in decompiled.glob('*.psc') if p.stem.lower()=='ysmr_shoutcooldown').read_text().lower()
-    check('extends referencealias' in cooldown and set(re.findall(r'\bevent\s+(\w+)\(',cooldown))=={'oninit','onplayerloadgame','onspellcast'},'Player alias handles initialization, existing saves and native casts')
+    check('extends referencealias' in cooldown and set(re.findall(r'\bevent\s+(\w+)\(',cooldown))=={'oninit','onplayerloadgame','onspellcast','ontrackedstatsevent'},'Player alias handles initialization, existing saves and native casts')
+    verify_soul_healing(cooldown, check)
     replacements=named['YSMR_NPCShoutReplacements']
     check((replacements['fid']&0xffffff)==0x87b and not fields(replacements,'LNAM') and
           'getformfromfile(2171, "ysmir - shout system overhaul.esp")' in cooldown and
@@ -356,11 +401,11 @@ def main():
     check('if signal' in start and
           'if signals' in start and 'artbymask.getat(0)' in start and start.index('artbymask.getat(0)')<start.index('"hitframe"')
           and 'return' in start.split('self.updatehands()',1)[1].split('"hitframe"',1)[0]
-          and all(x in fury for x in ('event onmagiceffectapply','signals.hasform(akeffect','artbymask.getat(mask)',
-                  'getequippedweapon(left)','curvedweapons.hasform','haskeyword(warhammer','rightfx.play(','leftfx.play(',
+          and all(x in fury for x in ('event onmagiceffectapply','signals.hasform(akeffect','artbymask.getat(mask)', 'handart.getat(side)',
+                  'getequippeditemtype(hand)','rightfx.play(','leftfx.play(',
                   'rightfx.stop(','leftfx.stop(','"weapondraw"','"weaponsheathe"','event onobjectequipped','event onobjectunequipped'))
-          and not any(x in fury for x in ('.addspell(','.removespell(','registerforupdate','utility.wait(')),
-          'The carrier alone owns both hand visuals, starts on wind, responds to the native signal and equipment, and cleans up both at expiry without installing abilities')
+          and not any(x in fury for x in ('.registerforupdate(','.registerforsingleupdate(', 'firstperson','viewability','utility.wait(')),
+          'The carrier alone owns both hand visuals, starts on wind, responds to the native signal and equipment, and cleans up both hands at expiry without camera polling')
     push=(decompiled/'YSMR_VoicePush.psc').read_text().lower()
     check(all(x in push for x in ['caster.pushactoraway(target','getactorvalue("dragonsouls")','0.025','game.getplayer()','force += 5.0']),
           'Compiled Voice Push retains native knockback and player soul scaling')
@@ -385,10 +430,10 @@ def main():
           'The other 19 art files match the paths and bytes in the 1.4.3 installation archive')
     fury_art={row['path'].lower():row['sha256'] for row in assets if '/ysmir/fury/' in row['path'].lower()}
     built_art=json.loads((ROOT/'builder/obj/fury-art/files.json').read_bytes())
-    check(fury_art=={n.lower():h for n,h in built_art.items()} and len(fury_art)==95 and
-          sum(n.endswith('.nif') for n in fury_art)==93 and sum(n.endswith('.dds') for n in fury_art)==2
-          and len(assets)==119 and sum(a['path'].lower().endswith('.nif') for a in assets)==113,
-          'All 91 original EAE particle models, two vanilla wind node variants, two EAE textures and the previous 24 art files are shipped')
+    check(fury_art=={n.lower():h for n,h in built_art.items()} and len(fury_art)==23 and
+          sum(n.endswith('.nif') for n in fury_art)==16 and sum(n.endswith('.dds') for n in fury_art)==7
+          and len(assets)==47 and sum(a['path'].lower().endswith('.nif') for a in assets)==36,
+          'Seven elemental pairs and the vanilla gust use sixteen hand models, four V.A.E.R. textures, three paired atlases and the 24 baseline assets')
     menu_paths={0x10ea48:'inventory/maginvshoutselfwhite',0x10ea47:'inventory/maginvshoutpinkmagic',
                 0x10f0fc:'inventory/maginvshoutfrost',named['YSMR_MAGINVShoutThrowVoice']['fid']:'resources/maginvshoutthrowvoice'}
     for static_id,expected in menu_paths.items():
@@ -437,7 +482,7 @@ def main():
     result=dict(status='PASS',verification='Offline only; no in-game execution',records=len(rs),
                 newRecords=sum(r['fid']>>24==own for r in rs),shouts=len(shouts),shoutSlots=sum(len(fields(r,'SNAM')) for r in shouts),
                 scripts=len(scripts),scriptSHA256=script_hashes,
-                scriptUsage=dict(bound=sorted(active),wordWallOverrides=sorted(word_walls),legacySaveDependencies=sorted(legacy)),
+                scriptUsage=dict(bound=sorted(active),wordWallOverrides=sorted(word_walls),gameplayOverrides=sorted(overrides),legacySaveDependencies=sorted(legacy)),
                 assets=len(assets),native=native,checks=checks,playerCooldownSamples=cooldown_samples,
                 pluginSHA256=hashlib.sha256(path.read_bytes()).hexdigest())
     result['shoutAudio'] = shout_audio

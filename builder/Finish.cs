@@ -127,6 +127,9 @@ sealed partial class YsmirBuild
         AssetsAndModels();
         ShoutAudio();
         FuryAttackSpeed();
+        MiraakSoulPower();
+        ShoutRepairs();
+        ConjureAncients();
         // These six original forms supply all of their own game data and presentation.
         // References to them resolve through the load order, including the USSEP school fix.
         mod.Remove(new uint[]{0x3EA30,0x44255,0xA44C0,0xEA075,0xFEAD2,0x46B85}.Select(id=>K("Skyrim",id)).ToArray());
@@ -139,7 +142,7 @@ sealed partial class YsmirBuild
         File.WriteAllLines(Path.Combine(root,"reports","unresolved.txt"),errors);
         if(errors.Length>0)throw new InvalidDataException("Unresolved links: "+string.Join("; ",errors.Take(15)));
         mod.ModHeader.Author="dickmna";
-        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.4.19. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
+        mod.ModHeader.Description="Ysmir - Shout System Overhaul 1.7.0. Original shout mechanics with selected enhancements and Ysmir audio. Dragon souls grant 2.5% shout growth. Player shouts use 5-second base recovery with native modifiers. Nord heroes level 150. Requires only official masters.";
         mod.ModHeader.Flags|=SkyrimModHeader.HeaderFlag.Small;
         var path=Path.Combine(root,"package",output.FileName.String);
         var masters=new[]{"Skyrim","Update","Dawnguard","Dragonborn"}.Select(n=>K(n,0).ModKey).ToArray();
@@ -153,8 +156,7 @@ sealed partial class YsmirBuild
         Directory.CreateDirectory(Path.Combine(root,"package","SEQ"));
         // SEQ is an array of file-relative uint32 FormIDs, with no count/header.
         using(var w=new BinaryWriter(File.Create(Path.Combine(root,"package","SEQ",Path.GetFileNameWithoutExtension(output.FileName.String)+".seq"))))w.Write(((uint)masterCount<<24)|questKey.ID);
-        // The engine starts the SEQ quest, and the player alias looks up the optional
-        // NPC replacement list by ID. Other private records are reached through ESP links.
+        // The engine starts the SEQ quest. The player alias looks up the NPC replacement list by ID.
         var roots = all.Keys.Where(key => key.ModKey != output).Append(questKey)
             .Append(Named("YSMR_NPCShoutReplacements").FormKey);
         var reachable = new HashSet<FormKey>();

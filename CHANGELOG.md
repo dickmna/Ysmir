@@ -1,5 +1,62 @@
 # Changelog
 
+## 1.7.0 — 2026-12-17
+
+- Learn all three meditations from Paarthurnax separately and keep the benefits together.
+- Dragonborn Flame summons 2–8 Fire Wyrms per qualifying death. Wyrms can wander, are less aggressive and no longer have the two frost shouts. Their original stats are unchanged. Dragon Aspect summons 1–5 Ancient Dragonborn in combat at the third word. Both counts increase every five unspent dragon souls.
+- Protected Call of Valor and Summon Durnehviir against spell absorption. Removed the unconfigured Become Ethereal visual script. Corrected Fire Breath flags and the third Frost Breath effect's skill association.
+- Removed stray Cyclone sounds and limited the weapon wind loop to drawn weapons with an active speed effect. Restored the shout keyword on Cyclone and Battle Fury delivery effects without broadening dispels.
+
+## 1.6.2 — 2026-12-17
+
+- Removed Healing from Gormlaith in the Elder Scroll vision. She still knows it in Sovngarde and Call of Valor.
+
+## 1.6.1 — 2026-12-17
+
+- The heroes in Sovngarde and the Elder Scroll vision now match their Call of Valor counterparts in class, skills, spells and combat shouts. Felldir uses the same mage combat style and thirteen spells in both story appearances.
+- The USSEP patch forwards the same changes. Quest scenes still direct scripted actions and shouts. The heroes in the vision retain their living appearance.
+
+## 1.6.0 — 2026-12-17
+
+- The three heroes use their Forceful Tongue equipment in Call of Valor, Sovngarde and the Elder Scroll vision. Felldir carries no weapon. Gormlaith and Hakon wear Ancient Nord armor without helmets. Gormlaith has a Nord Hero Sword and Bow, 30 Nord Hero Arrows and a steel shield. Hakon has a Nord Hero Battle Axe.
+- Each summon has its own inventory. The vision still inherits equipment from Sovngarde. The USSEP patch forwards the same gear and retains the original pickpocket protection.
+
+## 1.5.5 — 2026-12-17
+
+- Call of Valor summons use Forceful Tongue's classes, skills and spells while retaining level 150, eleven perks each and their golden Sovngarde glow. Felldir uses the human Frost Breath. Hakon uses Fire Breath and Dismay in place of two shouts without recordings in his voice.
+- Their equipment, Sovngarde and Elder Scroll scenes are unchanged.
+
+## 1.5.4 — 2026-12-16
+
+- Absorbing a soul from a slain dragon fully restores Health, Magicka and Stamina. The existing player alias listens for the game's soul statistic and checks the dragon absorption counter.
+- Each held soul grants 2.5% to eligible effects, including Fury speed bonuses, Unrelenting Force knockback and Durnehviir's stay. Miraak's three starting souls grant 7.5%.
+
+## 1.5.3 — 2026-12-13
+
+- All three ranks of Elemental Fury use Skyrim's original Thunder B recording and mix on hit. Haknir's buff uses the same effect. The activation sound and looping wind are unchanged.
+
+## 1.5.2 — 2026-12-13
+
+- Call of Valor now gives each summoned hero the golden Sovngarde glow used by Forceful Tongue. All three ranks retain its golden arrival effect and Ysmir's 60-second base summon time.
+- Each held dragon soul now grants 5% to eligible effects, including both Fury speed bonuses, Unrelenting Force knockback and Durnehviir's stay. Miraak's three starting souls grant 15%.
+
+## 1.5.1 — 2026-12-13
+
+- Each Elemental Fury rank now carries its release sound, screen effect and the 1.4.15 self burst on the first effect. The shared speed effect retains the single OnHit thunder.
+- Restored the original enchantment shader that supplies the looping wind sound. The hand models and all seven elemental combinations are unchanged.
+
+## 1.5.0 — 2026-12-13
+
+- Elemental Fury now uses Skyrim's original wind radius, particle speed, size, lifetime and emission timing for all seven elemental looks. The wide opening gust subsides while the inner wind keeps spiralling around the weapon.
+- Each dual-element combination has a dedicated texture that keeps both elements visible in the sustained spiral. First and third person share the same effects.
+
+## 1.4.29 — 2026-12-13
+
+- Rebuilt from 1.4.15. Elemental Fury and Battle Fury now use temporary weapon enchantments based on the original effects. Dragon souls scale the attack speed bonus. Elemental Fury rolls fire, frost and shock on each hit at zero charge cost.
+- Elemental Fury shows the rolled elements in two wind spirals that share the same model across both camera views. The seven combinations use V.A.E.R. artwork. Plain wind returns when no element triggers.
+- Drain Vitality uses the Dawnguard effects to transfer the drained attributes to the caster. Miraak's eligible shouts scale with his retained dragon souls.
+- Storm Call's random bolts leave brief arcs on scenery. This flash has no damage or force. Direct hits keep their 1.4.15 effects and use the same dedicated lightning mesh.
+
 ## 1.4.19 — 2026-12-08
 
 - Storm Call checks a 600-foot radius around its original outdoor cast point every 3–6 seconds. Later arrivals can be struck after the caster moves away. The original stray lightning continues to fall around the moving caster. The three ranks retain their weather, release thunder, sky lightning, dragon soul scaling and Companion's Insight damage rules.

@@ -3,14 +3,18 @@ Form durnehviirShout
 Form durnehviirSpell
 DLC1VQDragonScript durnehviirQuest
 Bool legacySprintEventsCleared
+GlobalVariable dragonsAbsorbed
+Int lastAbsorbed
 
 Event OnInit()
+    BindDragonAbsorption()
     RemoveNPCShouts()
     BindDurnehviir()
     legacySprintEventsCleared = True
 EndEvent
 
 Event OnPlayerLoadGame()
+    BindDragonAbsorption()
     RemoveNPCShouts()
     BindDurnehviir()
     ; Retire the registrations held by the 1.4.2/1.4.3 player alias on existing saves.
@@ -27,6 +31,40 @@ Event OnPlayerLoadGame()
         legacySprintEventsCleared = True
     EndIf
 EndEvent
+
+; MQKillDragon increments this counter immediately before granting the player a soul.
+; Snapshot it on install and load so existing souls never trigger a heal.
+Function BindDragonAbsorption()
+    dragonsAbsorbed = Game.GetFormFromFile(0x01C0F2, "Skyrim.esm") as GlobalVariable
+    If dragonsAbsorbed
+        lastAbsorbed = dragonsAbsorbed.GetValueInt()
+        RegisterForTrackedStatsEvent()
+    EndIf
+EndFunction
+
+Event OnTrackedStatsEvent(String arStatName, Int aiStatValue)
+    If arStatName != "Dragon Souls Collected" || !dragonsAbsorbed
+        Return
+    EndIf
+    Int count = dragonsAbsorbed.GetValueInt()
+    If count <= lastAbsorbed
+        Return
+    EndIf
+    lastAbsorbed = count
+    Actor player = GetActorReference()
+    If player && !player.IsDead()
+        RestorePool(player, "Health")
+        RestorePool(player, "Magicka")
+        RestorePool(player, "Stamina")
+    EndIf
+EndEvent
+
+Function RestorePool(Actor player, String pool)
+    Float missing = player.GetActorValueMax(pool) - player.GetActorValue(pool)
+    If missing > 0.0
+        player.RestoreActorValue(pool, missing)
+    EndIf
+EndFunction
 
 Function RemoveNPCShouts()
     ; Each provider owns its list, so optional patches never overwrite one another.

@@ -1,4 +1,4 @@
-Ysmir - Shout System Overhaul 1.4.19
+Ysmir - Shout System Overhaul 1.7.0
 
 Installation
 
@@ -12,19 +12,21 @@ Fragments of Akatosh 1.0.2 separates its own dragon and player words. Disable th
 
 Shouts and dragon souls
 
-All 27 player shouts use their official words and rank spells. Every rank has a five-second base cooldown, modified by ShoutRecoveryMult. Reading a word wall teaches and unlocks the word. Each unspent dragon soul adds 2.5% to eligible magnitudes and durations. At 40 souls the multiplier is 2. Eligible spells from other mods can also scale through the MagicShout keyword. Range, base dash distance, world time scale, hero levels and Dragon Aspect's cooldown reduction stay fixed.
+All 27 player shouts use their official words and rank spells. Every rank has a five-second base cooldown, modified by ShoutRecoveryMult. Reading a word wall teaches and unlocks the word. Absorbing a soul from a slain dragon fully restores your Health, Magicka and Stamina. Each unspent dragon soul adds 2.5% to eligible magnitudes and durations. At 40 souls the multiplier is 2. Eligible spells from other mods can also scale through the MagicShout keyword. Range, base dash distance, world time scale, hero levels and Dragon Aspect's cooldown reduction stay fixed.
+
+Miraak starts with three souls for shout scaling (+7.5%). Each additional soul he keeps adds 2.5% to eligible magnitudes and durations. Reclaiming a stolen soul reduces his bonus accordingly.
 
 The following values are for a player with no unspent dragon souls or other bonuses.
 
 Aura Whisper shows friendly and hostile targets in different colors and detects undead, Daedra and Dwarven automatons. It uses the original exterior and interior ranges of 500 and 300. Duration is 10, 20 or 30 seconds.
 
-Call of Valor summons the original Nord heroes for 60 seconds. In Sovngarde, in the Elder Scroll vision and when summoned, each hero uses the same level-150 stats and the same eleven Forceful Tongue perks. Equipment, shouts and scripted events follow each scene.
+Call of Valor summons the original Nord heroes for 60 seconds with their golden Sovngarde glow. Each hero remains level 150 with eleven perks. Each hero uses the same class, skills and combat shouts in Call of Valor, Sovngarde and the Elder Scroll vision. Gormlaith knows Healing only in Sovngarde and Call of Valor. Felldir casts thirteen spells and uses the human Frost Breath, and Hakon specializes in two-handed combat. Hakon uses Fire Breath and Dismay in place of Whirlwind Sprint and Elemental Fury so all three heroes have recorded lines for every shout they use. In all three appearances, including Sovngarde and the Elder Scroll vision, Felldir wears Greybeard robes and boots and carries no weapon. Gormlaith and Hakon wear Ancient Nord armor without helmets. Gormlaith carries a Nord Hero Sword, a steel shield, a Nord Hero Bow and 30 Nord Hero Arrows. Hakon carries a Nord Hero Battle Axe. Quest scenes still direct scripted shouts and actions. The living heroes in the vision have no Sovngarde glow.
 
 Dismay retains the original stagger and its level limits of 7, 15 and 24 for 30 seconds. The player can also frighten hostile undead, Daedra, dragons and Dwarven automatons.
 
-Elemental Fury uses the original temporary weapon enchantment for 30%, 50% or 70% attack speed for 15 seconds. On a weapon hit, fire, frost and shock roll independently using the Dragonborn Chaos Damage conditions. Each triggered element deals 10, 20 or 30 base Health damage at the respective word rank. Frost also deals twice that amount to Stamina, and shock deals half to Magicka. Each unspent dragon soul adds 2.5% to eligible damage. The weapon displays the combination rolled on the last hit. It shows the original wind effect when the shout begins or all three rolls miss. Weapon models are adapted from Vibrant Weapons EAE 1.2.0 by jg1.
+Elemental Fury uses Skyrim's temporary weapon enchantment and grants 30%, 50% or 70% attack speed for 15 seconds. Each hit rolls fire, frost and shock independently at 50% each. Each successful element deals 10, 20 or 30 base Health damage at the respective rank. Frost also drains twice that amount of Stamina, and shock drains half that amount of Magicka. The enchantment costs no charge. The original wind spirals carry the elements that triggered on the last hit. All seven combinations use the same artwork in first and third person. A hit with no elemental damage restores the plain wind effect.
 
-Battle Fury applies the original Dragonborn temporary weapon enchantment to eligible nonhostile melee combatants within 25 feet, including eligible commanded actors. It grants the same speed bonuses for 60, 120 or 180 seconds. Both shouts follow the original temporary weapon enchantment restrictions.
+Battle Fury uses Dragonborn's temporary weapon enchantment for the same speed bonuses. It affects eligible nonhostile melee combatants within 25 feet, including commanded actors, for 60, 120 or 180 seconds. Both shouts follow the original restrictions on enchanted weapons.
 
 For both shouts, dragon souls scale the bonus to attack speed. With 40 unspent souls, the third word gives a 140% bonus, bringing normal attack speed to 2.40 times its original value. Elemental Fury then deals 60 base damage per triggered element.
 
@@ -34,7 +36,7 @@ Marked for Death retains the original Health damage of 1, 2 or 3 per second and 
 
 Slow Time reduces world speed to 30%, 20% or 10% for 8, 12 or 16 seconds. The player's time multiplier stays at 1. Dragon souls extend the duration.
 
-While Storm Call lasts outdoors, lightning can strike actors who enter its 600-foot radius around the spot where the shout was cast, including bystanders. The original stray lightning also continues to strike near the moving caster. Companion's Insight protects followers fighting an enemy under its original conditions. The area is checked every 3 to 6 seconds. Lightning uses the original sky strike and impact. Targeted strikes deal 40, 60 or 80 Health damage and half as much Magicka damage. Stray bolts use the first-rank lightning spell at all three ranks. The storm lasts 60, 120 or 180 seconds.
+Storm Call acquires targets within 600 units. A dedicated mesh makes the bolt visible when looking straight at the target. Lightning falls from the original emission positions. Random strikes on scenery leave a brief electrical flash with no damage or knockback. Direct strikes keep their original impact and deal 40, 60 or 80 Health damage and half as much Magicka damage. The storm lasts 60, 120 or 180 seconds.
 
 All three words of Throw Voice use the original impact wave and distraction voice at the aimed surface. The optional patch uses Immersive Illusion Spells' invisible projectile to carry blindness to nearby targets on the second and third words. Their base magnitudes are 40 and 80, with an area of 250 and durations of 15 and 30 seconds.
 
@@ -42,11 +44,11 @@ Unrelenting Force retains the original stagger on the first two words. The playe
 
 Whirlwind Sprint retains all three original dashes. A nine-foot cloak pushes nearby hostile targets away from the caster for one second with a fixed force of 10 and zero extra damage.
 
-Drain Vitality absorbs Stamina at rank one, adds Magicka at rank two and Health at rank three. Each drains 5 points per second for 30 seconds on the player shout. The three Dawnguard effects return the corresponding resource to the caster. Dragons using these effects absorb at their own original magnitudes and durations. The original stagger is preserved.
+Drain Vitality absorbs Stamina at rank one, adds Magicka at rank two and Health at rank three. Each drains 5 points per second for 30 seconds and returns them to the caster. The original stagger remains. Dragons using the same effects absorb at their original magnitudes and durations.
 
 Soul Tear uses the 300-damage version of Overpowered Soul Tear with Dawnguard visuals. The first two ranks use their original projectiles and a stagger magnitude of 0.5. The third pierces targets, deals 300 damage and traps souls for two seconds. Its reanimation spell raises targets up to level 99 for 60 seconds and carries a perk granting 100 extra command slots.
 
-Dragon Aspect retains its armor, power attacks and shout bonus. Destruction and Restoration spells gain 25% magnitude from the first word. From the second word, Fire, Frost and Magic Resistance each increase by 25 points at base. The third summons a level-100 Ancient Dragonborn in combat for 20 seconds and grants the fixed 20% shout cooldown reduction.
+Dragon Aspect retains its armor, power attacks and shout bonus. Destruction and Restoration spells gain 25% magnitude from the first word. From the second word, Fire, Frost and Magic Resistance each increase by 25 points at base. In combat, the third word summons one level-100 Ancient Dragonborn for 20 seconds and one more at each of 5, 10, 15 and 20 unspent dragon souls. The shout cooldown reduction stays at 20%.
 
 Fire Breath and Frost Breath leave a wall of their element wherever that rank originally left a fire or frost hazard. The walls use Skyrim's wall effects and last 30 seconds. Their base contact damage is 20 and gains 2.5% per unspent dragon soul. Frost walls carry the original five-second slow in the same contact spell, so its magnitude also benefits from the soul bonus.
 
@@ -54,9 +56,17 @@ Ice Form freezes targets for 15, 30 or 60 seconds at base. With the Dragonborn F
 
 The other nine shouts follow their original gameplay with dragon soul scaling. Durnehviir's quest controls his arrival, word teaching and departure. His stay lasts one in-game hour times the soul multiplier.
 
+Meditation and summons
+
+Paarthurnax can teach you all three meditations. Learn Fus, Feim and Yol individually in any order. Learning a new word keeps the other two benefits. If a previous version removed an ability, ask him to teach it again.
+
+With Dragonborn Flame, a target dying under your direct Fire Breath effect spawns two Fire Wyrms, plus one per five unspent dragon souls, up to eight at 30 souls. The fire wall alone does not trigger this reward. Wyrms can roam and are less aggressive toward neutral actors. They no longer have Frost Breath or Ice Storm. Their level, attack damage, fire resistance, weakness to frost and waterwalking are unchanged. Neither summon spends souls.
+
+This version supplies DLC2VoiceFireBreathScript.pex and FreeformHighHrothgarBScript.pex. If another mod replaces either script, only the winning copy runs. Check script conflicts when upgrading.
+
 Presentation
 
-Player shouts use their original English voice pitch. Two- and three-word releases add echo. Storm Call, Clear Skies, Unrelenting Force and Marked for Death use Skyrim's original release sounds at every rank. The inventory includes the corrected white, pink and frost models. Throw Voice keeps its striped texture on the corrected front wave.
+Player shouts use their original English voice pitch. Two- and three-word releases add echo. Storm Call, Clear Skies, Unrelenting Force and Marked for Death use Skyrim's original release sounds at every rank. Elemental Fury uses Skyrim's original thunder on hit. The inventory includes the corrected white, pink and frost models. Throw Voice keeps its striped texture on the corrected front wave.
 
 Recovering an old save's shout cooldown
 
