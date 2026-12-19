@@ -62,7 +62,7 @@ def verify_soul_healing(script, check):
           'lastabsorbed = dragonsabsorbed.getvalueint() self.registerfortrackedstatsevent()' in s,
           'New games and loaded saves snapshot Skyrim DragonsAbsorbed before registering for tracked stats')
     listener = s.split('event ontrackedstatsevent(', 1)[1].split('endevent', 1)[0]
-    check('if arstatname != "dragon souls collected" || !dragonsabsorbed return endif '
+    check('if !soulhealing || arstatname != "dragon souls collected" || !dragonsabsorbed return endif '
           'int count = dragonsabsorbed.getvalueint() if count <= lastabsorbed return endif '
           'lastabsorbed = count actor player = self.getactorreference() '
           'if player as bool && !player.isdead()' in listener and
@@ -350,14 +350,14 @@ def main():
     stock=json.loads((ROOT/'inputs'/'stock-scripts.json').read_text())
     own_scripts={p.stem.lower() for p in scripts};stock_scripts=set(stock)
     check('ysmr_storm' not in own_scripts and 'magicprojectilestormscript' not in own_scripts and 'magicprojectilestormscript' in stock_scripts,'Storm script is supplied by the original game, not bundled or overridden')
-    overrides={'dlc2voicefirebreathscript','freeformhighhrothgarbscript'}
+    overrides={'dlc2miraakaltaractivator','dlc2voicefirebreathscript','freeformhighhrothgarbscript'}
     check('ysmr_firebreath' not in own_scripts and overrides<=own_scripts and 'dlc2voicefirebreathscript' in stock_scripts,'Fire Breath and the meditation quest keep their original script classes')
     bindings={n.lower() for r in rs for n,_ in vmad(r)}
     word_walls={'wordwalltriggerscript','dlc1wordwalltriggerscript','dlc2wordwalltriggerscript','dbsanctuarywordwalltriggerscript'}
     legacy={'ysmr_frostbreath','ysmr_shrine','ysmr_speedrefresh'}
     active={name for name in bindings if name.startswith('ysmr_')}
     check(not active & legacy and own_scripts==set(script_sources)==active|word_walls|legacy|overrides,
-          'Packaged scripts match plugin and alias bindings, six official script overrides, and three older save dependencies')
+          'Packaged scripts match plugin and alias bindings, seven official script overrides, and three older save dependencies')
     script_hashes={p.relative_to(PKG).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(scripts)}
     check(bindings<=own_scripts|stock_scripts,'Every bound script resolves to package or verified original-game inventory')
     for p in scripts:
@@ -366,6 +366,10 @@ def main():
     cooldown=next(p for p in decompiled.glob('*.psc') if p.stem.lower()=='ysmr_shoutcooldown').read_text().lower()
     check('extends referencealias' in cooldown and set(re.findall(r'\bevent\s+(\w+)\(',cooldown))=={'oninit','onplayerloadgame','onspellcast','ontrackedstatsevent'},'Player alias handles initialization, existing saves and native casts')
     verify_soul_healing(cooldown, check)
+    check(all(k in cooldown for k in ('fiveseconds = self.optionenabled(2554)','soulscaling = self.optionenabled(2555)',
+        'soulhealing = self.optionenabled(2556)','if !soulhealing','self.unregisterfortrackedstatsevent()',
+        'if fiveseconds && (akspell as shout)','if soulscaling','getformfromfile(localid, "ysmir - shout system overhaul.esp")')),
+        'Compiled alias reads installation constants and gates cooldown, healing and Durnehviir')
     replacements=named['YSMR_NPCShoutReplacements']
     check((replacements['fid']&0xffffff)==0x87b and not fields(replacements,'LNAM') and
           'getformfromfile(2171, "ysmir - shout system overhaul.esp")' in cooldown and

@@ -1,113 +1,61 @@
-"""Build the English installer from the verified Ysmir main mod and compatibility patches."""
-import argparse
-import hashlib
-import json
-from pathlib import Path
-from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+"""Package the verified default and the other 15 main plugin variants."""
+from build_release import *
+from zipfile import ZIP_DEFLATED
+DIST=ROOT/'dist'
+OUT=DIST/'Ysmir - Shout System Overhaul v2.0.0 - FOMOD.zip'
+ADDON=DIST/(BCE+'.zip')
+ART=['meshes/ysmir/summit/dragonborn.nif','textures/ysmir/summit/dragonborn.dds']
+EXCHANGE='Scripts/DLC2MiraakAltarActivator.pex'
+README='Ysmir - Readme.txt'
 
-ROOT = Path(__file__).resolve().parent
-PACKAGE = ROOT / "package"
-INSTALLER = ROOT / "installer"
-DIST = ROOT / "dist"
-MAIN = "Ysmir - Shout System Overhaul.esp"
-PATCH = "Ysmir - Immersive Illusion Spells Patch.esp"
-CHINESE_README = "Ysmir - 说明.txt"
-VERSION = "1.7.0"
-
-
-def digest(data):
-    return hashlib.sha256(data).hexdigest()
-
-
-def verified_main():
-    report = json.loads((ROOT / "reports/verification.json").read_bytes())
-    assets = json.loads((ROOT / "reports/assets.json").read_bytes())
-    audio = json.loads((ROOT / "reports/shout-audio.json").read_bytes())
-    pinned = json.loads((ROOT / "inputs/shout-audio-sha256.json").read_bytes())
-    files = {MAIN: (PACKAGE / MAIN).read_bytes()}
-    assert report["status"] == "PASS" and digest(files[MAIN]) == report["pluginSHA256"]
-    assert audio["voices"]["sha256"] == pinned["voiceBsa"]
-    assert {s["path"]: s["sha256"] for s in audio["samples"]} == {
-        "sound/fx/ysmir/" + k: v for k, v in pinned["samples"].items()}
-    assert report["shoutAudio"]["samples"] == len(audio["samples"]) and report["shoutAudio"]["releaseSlots"] == 81
-
-    scripts = sorted((PACKAGE / "Scripts").glob("*.pex"))
-    seq = sorted((PACKAGE / "SEQ").glob("*.seq"))
-    assert len(seq) == 1
-    for path in [*scripts, *seq]:
-        files[path.relative_to(PACKAGE).as_posix()] = path.read_bytes()
-    assert {key: digest(data) for key, data in files.items() if key.startswith("Scripts/")} == report["scriptSHA256"]
-    for asset in [*assets, audio["voices"], *audio["samples"]]:
-        name = asset["path"]
-        data = (PACKAGE / name).read_bytes()
-        assert name not in files and digest(data) == asset["sha256"]
-        files[name] = data
-    assert len(files) == len(scripts) + 3 + report["assets"] + report["shoutAudio"]["samples"]
+def payload():
+    meta=json.loads((ROOT/'reports/verification.json').read_bytes())
+    assert meta['status']=='PASS' and meta['pluginSHA256']==sha((PKG/MAIN_NAME).read_bytes())
+    files={}
+    with archive('1.7.1') as z:
+        for name in z.namelist():
+            if name.startswith('Optional/'):
+                files[name]=(PKG/'USSEP'/Path(name).name).read_bytes() if name==USSEP else z.read(name)
+            if not name.startswith('Core/') or name==MAIN: continue
+            path=Path(name).relative_to('Core')
+            folder='Core'
+            if path.stem.lower() in WALLS: folder='Walls'
+            if path.stem in SCALED:
+                folder='Scaled'
+                files['Fixed/'+path.as_posix()]=(OBJ/'fixed'/path.name).read_bytes()
+            data=(ROOT/'installer'/README if path.name==README else PKG/path).read_bytes()
+            if path.name!=README and path.stem!=SCRIPT: assert data==z.read(name),name
+            files[folder+'/'+path.as_posix()]=data
+    patch='Ysmir - Immersive Illusion Spells Patch.esp'
+    files['Optional/Official/'+patch]=(OBJ/patch).read_bytes()
+    for name in ART+[EXCHANGE]:
+        files['Exchange/'+name]=(PKG/name).read_bytes()
+    for i in range(16):
+        n=f'{i:X}/'+MAIN_NAME
+        files['Variants/'+n]=(OBJ/'variants'/n).read_bytes()
+    for n in ('info.xml','ModuleConfig.xml'):
+        files['fomod/'+n]=(ROOT/'installer/fomod'/n).read_bytes()
+    files['fomod/dragonborn.png']=(ROOT/'reports/dragonborn-preview.png').read_bytes()
+    assert files['Variants/F/'+MAIN_NAME]==(PKG/MAIN_NAME).read_bytes()
     return files
 
+def write(path,files):
+    path.parent.mkdir(exist_ok=True,parents=True)
+    with ZipFile(path,'w',ZIP_DEFLATED,compresslevel=9) as z:
+        for name,data in sorted(files.items()): z.writestr(name,data)
+    with ZipFile(path) as z:
+        assert len(z.infolist())==len(files)
+        assert all(z.read(n)==data for n,data in files.items())
+    print(path.name,path.stat().st_size,sha(path.read_bytes()))
 
-def verified_patch():
-    directory = ROOT / "patches/immersive-illusion/dist"
-    report = json.loads((directory / "verification.json").read_bytes())
-    source = directory / report["package"]
-    assert report["status"] == "PASS" and report["patchVersion"] == "1.2.2" and report["ysmirVersion"] == VERSION
-    build = json.loads((directory / "build.json").read_bytes())
-    assert next(i["sha256"] for i in build["inputs"] if i["file"] == MAIN) == digest((PACKAGE / MAIN).read_bytes())
-    assert digest(source.read_bytes()) == report["packageSHA256"]
-    with ZipFile(source) as archive:
-        assert set(archive.namelist()) == {PATCH, "README - Ysmir Illusion Patch.txt"}
-        files = {n: archive.read(n) for n in archive.namelist()}
-    assert digest(files[PATCH]) == report["pluginSHA256"]
-    return files
-
-
-def write_verified_zip(filename, files):
-    target = DIST / filename
-    with TemporaryDirectory(dir=DIST) as temp:
-        candidate = Path(temp) / filename
-        with ZipFile(candidate, "w") as archive:
-            for name, data in files.items():
-                archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED, compresslevel=9)
-        with ZipFile(candidate) as archive:
-            assert len(archive.namelist()) == len(files) and set(archive.namelist()) == set(files)
-            for name, data in files.items():
-                assert archive.read(name) == data
-        candidate.replace(target)
-    print(target)
-    print("SHA256:", digest(target.read_bytes()))
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--playtest", action="store_true", help="Also reproduce the previous flat main and playtest packages")
-    args = parser.parse_args()
-    DIST.mkdir(exist_ok=True)
-    core, patch = verified_main(), verified_patch()
-    report = json.loads((ROOT / "reports/verification.json").read_bytes())
-    ussep = report["native"]["ussepPatch"]
-    if not ussep:
-        raise ValueError("The FOMOD requires a verified USSEP patch. Set YSMIR_USSEP_PLUGIN and rebuild.")
-    ussep_data = (PACKAGE / "USSEP" / ussep["file"]).read_bytes()
-    assert digest(ussep_data) == ussep["sha256"]
-    files = {"Core/" + n: data for n, data in core.items()}
-    files["Core/Ysmir - Readme.txt"] = (INSTALLER / "Ysmir - Readme.txt").read_bytes()
-    files["Optional/" + ussep["file"]] = ussep_data
-    files["Optional/" + PATCH] = patch[PATCH]
-    for name in ("fomod/info.xml", "fomod/ModuleConfig.xml"):
-        files[name] = (INSTALLER / name).read_bytes()
-    from audit_release import prepare_release
-    audit = prepare_release(files)
-    filename = f"Ysmir - Shout System Overhaul v{VERSION} - FOMOD.zip"
-    write_verified_zip(filename, files)
-    audit["packageSHA256"] = digest((DIST / filename).read_bytes())
-    (ROOT / "reports/release-diff.json").write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
-
-    if args.playtest:
-        flat = {**core, CHINESE_README: (PACKAGE / CHINESE_README).read_bytes()}
-        write_verified_zip(f"Ysmir - Shout System Overhaul v{VERSION}.zip", flat)
-        write_verified_zip(f"Ysmir {VERSION} - Playtest with Immersive Illusion patch.zip", {**flat, **patch})
-
-
-if __name__ == "__main__":
-    main()
+if __name__=='__main__':
+    files=payload()
+    if '--summit-art-only' in sys.argv:
+        with ZipFile(OUT) as z:
+            assert set(files)==set(z.namelist())
+            changed={name for name,value in files.items() if z.read(name)!=value}
+            assert changed <= {'Exchange/'+ART[0], 'Exchange/'+ART[1], 'fomod/dragonborn.png'}, changed
+    write(OUT,files)
+    if '--bce' in sys.argv:
+        write(ADDON,{f'{d}/{SCRIPT}.{ext}':(OBJ/'academy'/f'{SCRIPT}.{ext}').read_bytes()
+                     for d,ext in [('Scripts','pex'),('Source/Scripts','psc')]})

@@ -1,0 +1,384 @@
+{
+  "package": "34157f71214ec7020214669935e0b12d14bbf7bf5d5e23d6f69332316c5121c6",
+  "projection": "Orthographic, 4 pixels/unit. Perspective spacing from ring centre. Static phase, approximate light and ripple. No game capture.",
+  "positions": {
+    "enchanting": [
+      712,
+      307.9748416005191
+    ],
+    "alteration": [
+      712,
+      273.68909513699595
+    ],
+    "restoration": [
+      712,
+      256.5461945844777
+    ],
+    "destruction": [
+      712,
+      239.40340331498618
+    ],
+    "conjuration": [
+      712,
+      222.26050276246792
+    ],
+    "illusion": [
+      712,
+      205.1177114929764
+    ],
+    "alchemy": [
+      712,
+      187.97483826121484
+    ],
+    "speech": [
+      712,
+      170.83189672756157
+    ],
+    "pickpocket": [
+      712,
+      153.68910545807006
+    ],
+    "lockpicking": [
+      712,
+      136.5462049055518
+    ],
+    "sneak": [
+      712,
+      119.40339997568195
+    ],
+    "lightarmor": [
+      712,
+      102.26049942316371
+    ],
+    "archery": [
+      712,
+      67.97483492191061
+    ],
+    "onehanded": [
+      712,
+      50.83190021844653
+    ],
+    "twohanded": [
+      712,
+      33.68909870367125
+    ],
+    "block": [
+      712,
+      359.4034066542904
+    ],
+    "heavyarmor": [
+      712,
+      342.26050610177214
+    ],
+    "smithing": [
+      712,
+      325.1177148322806
+    ],
+    "sorcery": [
+      712,
+      290.8319137272441
+    ],
+    "handtohand": [
+      712,
+      16.546199858700298
+    ],
+    "athletics": [
+      712,
+      85.11770132348302
+    ],
+    "dragonborn": [
+      399.9999769944691,
+      299.4000035504316
+    ]
+  },
+  "materials": {
+    "illusion": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "conjuration": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "destruction": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "restoration": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "alteration": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "enchanting": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "smithing": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "heavyarmor": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "block": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "twohanded": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "onehanded": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "archery": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "lightarmor": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "sneak": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "lockpicking": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "pickpocket": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "speech": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "alchemy": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    },
+    "athletics": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 255,
+      "multiplier": 2.0
+    },
+    "handtohand": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 255,
+      "multiplier": 2.0
+    },
+    "sorcery": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 255,
+      "multiplier": 2.0
+    },
+    "dragonborn": {
+      "rgb": [
+        0,
+        133,
+        53
+      ],
+      "peakAlpha": 165,
+      "multiplier": 2.0
+    }
+  },
+  "physicalBoundsAtGreen022": {
+    "illusion": [
+      54.2,
+      52.2
+    ],
+    "conjuration": [
+      41.8,
+      67.2
+    ],
+    "destruction": [
+      44.5,
+      66.5
+    ],
+    "restoration": [
+      89.0,
+      73.0
+    ],
+    "alteration": [
+      43.5,
+      46.0
+    ],
+    "enchanting": [
+      29.5,
+      58.0
+    ],
+    "smithing": [
+      95.5,
+      37.0
+    ],
+    "heavyarmor": [
+      53.2,
+      65.2
+    ],
+    "block": [
+      59.2,
+      59.0
+    ],
+    "twohanded": [
+      39.0,
+      97.5
+    ],
+    "onehanded": [
+      43.8,
+      72.5
+    ],
+    "archery": [
+      34.0,
+      67.8
+    ],
+    "lightarmor": [
+      41.0,
+      56.0
+    ],
+    "sneak": [
+      58.5,
+      68.2
+    ],
+    "lockpicking": [
+      32.2,
+      60.8
+    ],
+    "pickpocket": [
+      43.8,
+      66.5
+    ],
+    "speech": [
+      55.0,
+      70.0
+    ],
+    "alchemy": [
+      40.0,
+      73.0
+    ],
+    "athletics": [
+      89.2,
+      60.8
+    ],
+    "handtohand": [
+      67.0,
+      58.8
+    ],
+    "sorcery": [
+      51.2,
+      80.2
+    ],
+    "dragonborn": [
+      63.8,
+      77.5
+    ]
+  }
+}

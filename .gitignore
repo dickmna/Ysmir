@@ -25,3 +25,10 @@ dist/
 baselines/
 reports/*.log
 reports/unresolved.txt
+inputs/TESV_Papyrus_Flags.flg
+package/Scripts/trace/
+reports/dragonborn-preview.png
+reports/summit-*.png
+reports/summit-viewer.html
+reports/Ysmir-*-motion-*.gif
+reports/Ysmir-*-motion-*.webp

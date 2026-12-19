@@ -5,17 +5,74 @@
     <folder source="Core" destination="" priority="0" />
   </requiredInstallFiles>
   <installSteps order="Explicit">
-    <installStep name="Compatibility">
+    <installStep name="Gameplay and compatibility">
       <optionalFileGroups order="Explicit">
+        <group name="Gameplay" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="5-Second Base Cooldown at Every Word Level">
+              <description>Use five seconds for each word level. Cooldown modifiers still apply. Leave unchecked for official recovery times.</description>
+              <files />
+              <conditionFlags>
+                <flag name="Cooldown">on</flag>
+              </conditionFlags>
+              <typeDescriptor>
+                <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="Dragon Souls Empower Your Voice">
+              <description>Each unspent dragon soul boosts eligible shout effects by 2.5%. Includes soul-based summons, knockback, duration, attack speed and Miraak scaling.</description>
+              <files />
+              <conditionFlags>
+                <flag name="Scaling">on</flag>
+              </conditionFlags>
+              <typeDescriptor>
+                <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="Read a Word Wall and Use Its Word">
+              <description>Unlock each word as soon as the wall teaches it. No dragon soul is spent. Leave unchecked to omit the four word wall scripts.</description>
+              <files>
+                <folder source="Walls" destination="" />
+              </files>
+              <typeDescriptor>
+                <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="Heal upon Absorbing a Dragon Soul">
+              <description>Fully restore Health, Magicka and Stamina when absorbing a soul from a slain dragon.</description>
+              <files />
+              <conditionFlags>
+                <flag name="Healing">on</flag>
+              </conditionFlags>
+              <typeDescriptor>
+                <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="Exchange Dragon Souls at the Summit of Apocrypha">
+              <description>After defeating Miraak, open Waking Dreams and activate the twin dragons on the inner arc. Spend one soul for one perk point or a permanent +10 to Health, Magicka or Stamina.</description>
+              <image path="fomod\dragonborn.png" />
+              <files>
+                <folder source="Exchange" destination="" />
+              </files>
+              <conditionFlags>
+                <flag name="Exchange">on</flag>
+              </conditionFlags>
+              <typeDescriptor>
+                <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
         <group name="Optional patch" type="SelectAny">
           <plugins order="Explicit">
             <plugin name="Immersive Illusion Spells">
-              <description>All three words use Skyrim's original Throw Voice impact and distraction. The second and third words also apply Immersive Illusion Spells' blindness with Ysmir's dragon soul scaling.
+              <description>All three words use Skyrim's original Throw Voice impact and distraction. The second and third words also apply Immersive Illusion Spells' blindness with optional dragon soul scaling.
 
-Requires Immersive Illusion Spells and its Throw Voice add-on. Enable GTS Spells Addon.esp and GTS Spells Throw Voice Tweak.esp before playing. Leave this box unchecked to install Ysmir alone.</description>
-              <files>
-                <file source="Optional\Ysmir - Immersive Illusion Spells Patch.esp" destination="Ysmir - Immersive Illusion Spells Patch.esp" priority="0" />
-              </files>
+Requires Immersive Illusion Spells and its Throw Voice add-on. Enable GTS Spells Addon.esp and GTS Spells Throw Voice Tweak.esp before playing. Leave unchecked to omit this patch.</description>
+              <files />
+              <conditionFlags>
+                <flag name="Illusion">on</flag>
+              </conditionFlags>
               <typeDescriptor>
                 <dependencyType>
                   <defaultType name="NotUsable" />
@@ -57,6 +114,216 @@ Requires Immersive Illusion Spells and its Throw Voice add-on. Enable GTS Spells
         </dependencies>
         <files>
           <file source="Optional\Ysmir - USSEP Patch.esp" destination="Ysmir - USSEP Patch.esp" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="" />
+          <flagDependency flag="Scaling" value="" />
+          <flagDependency flag="Healing" value="" />
+          <flagDependency flag="Exchange" value="" />
+        </dependencies>
+        <files>
+          <file source="Variants\0\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Fixed" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="on" />
+          <flagDependency flag="Scaling" value="" />
+          <flagDependency flag="Healing" value="" />
+          <flagDependency flag="Exchange" value="" />
+        </dependencies>
+        <files>
+          <file source="Variants\1\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Fixed" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="" />
+          <flagDependency flag="Scaling" value="on" />
+          <flagDependency flag="Healing" value="" />
+          <flagDependency flag="Exchange" value="" />
+        </dependencies>
+        <files>
+          <file source="Variants\2\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Scaled" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="on" />
+          <flagDependency flag="Scaling" value="on" />
+          <flagDependency flag="Healing" value="" />
+          <flagDependency flag="Exchange" value="" />
+        </dependencies>
+        <files>
+          <file source="Variants\3\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Scaled" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="" />
+          <flagDependency flag="Scaling" value="" />
+          <flagDependency flag="Healing" value="on" />
+          <flagDependency flag="Exchange" value="" />
+        </dependencies>
+        <files>
+          <file source="Variants\4\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Fixed" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="on" />
+          <flagDependency flag="Scaling" value="" />
+          <flagDependency flag="Healing" value="on" />
+          <flagDependency flag="Exchange" value="" />
+        </dependencies>
+        <files>
+          <file source="Variants\5\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Fixed" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="" />
+          <flagDependency flag="Scaling" value="on" />
+          <flagDependency flag="Healing" value="on" />
+          <flagDependency flag="Exchange" value="" />
+        </dependencies>
+        <files>
+          <file source="Variants\6\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Scaled" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="on" />
+          <flagDependency flag="Scaling" value="on" />
+          <flagDependency flag="Healing" value="on" />
+          <flagDependency flag="Exchange" value="" />
+        </dependencies>
+        <files>
+          <file source="Variants\7\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Scaled" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="" />
+          <flagDependency flag="Scaling" value="" />
+          <flagDependency flag="Healing" value="" />
+          <flagDependency flag="Exchange" value="on" />
+        </dependencies>
+        <files>
+          <file source="Variants\8\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Fixed" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="on" />
+          <flagDependency flag="Scaling" value="" />
+          <flagDependency flag="Healing" value="" />
+          <flagDependency flag="Exchange" value="on" />
+        </dependencies>
+        <files>
+          <file source="Variants\9\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Fixed" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="" />
+          <flagDependency flag="Scaling" value="on" />
+          <flagDependency flag="Healing" value="" />
+          <flagDependency flag="Exchange" value="on" />
+        </dependencies>
+        <files>
+          <file source="Variants\A\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Scaled" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="on" />
+          <flagDependency flag="Scaling" value="on" />
+          <flagDependency flag="Healing" value="" />
+          <flagDependency flag="Exchange" value="on" />
+        </dependencies>
+        <files>
+          <file source="Variants\B\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Scaled" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="" />
+          <flagDependency flag="Scaling" value="" />
+          <flagDependency flag="Healing" value="on" />
+          <flagDependency flag="Exchange" value="on" />
+        </dependencies>
+        <files>
+          <file source="Variants\C\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Fixed" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="on" />
+          <flagDependency flag="Scaling" value="" />
+          <flagDependency flag="Healing" value="on" />
+          <flagDependency flag="Exchange" value="on" />
+        </dependencies>
+        <files>
+          <file source="Variants\D\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Fixed" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="" />
+          <flagDependency flag="Scaling" value="on" />
+          <flagDependency flag="Healing" value="on" />
+          <flagDependency flag="Exchange" value="on" />
+        </dependencies>
+        <files>
+          <file source="Variants\E\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Scaled" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Cooldown" value="on" />
+          <flagDependency flag="Scaling" value="on" />
+          <flagDependency flag="Healing" value="on" />
+          <flagDependency flag="Exchange" value="on" />
+        </dependencies>
+        <files>
+          <file source="Variants\F\Ysmir - Shout System Overhaul.esp" destination="Ysmir - Shout System Overhaul.esp" />
+          <folder source="Scaled" destination="" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Illusion" value="on" />
+          <flagDependency flag="Cooldown" value="on" />
+        </dependencies>
+        <files>
+          <file source="Optional\Ysmir - Immersive Illusion Spells Patch.esp" destination="Ysmir - Immersive Illusion Spells Patch.esp" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="Illusion" value="on" />
+          <flagDependency flag="Cooldown" value="" />
+        </dependencies>
+        <files>
+          <file source="Optional\Official\Ysmir - Immersive Illusion Spells Patch.esp" destination="Ysmir - Immersive Illusion Spells Patch.esp" priority="0" />
         </files>
       </pattern>
     </patterns>

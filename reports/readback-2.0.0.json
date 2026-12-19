@@ -1,0 +1,407 @@
+{
+  "version": "2.0.0",
+  "sha256": "34157f71214ec7020214669935e0b12d14bbf7bf5d5e23d6f69332316c5121c6",
+  "inputs": {
+    "1.7.1": "35dccd1614ee0b59239e8654b0818fef60bf4048bb7be87638f9e04e70a473fe",
+    "1.8.0": "35b310a676ae6431a4678e8cf73ae36a6998dc172408b2a1eb6624e3ae75f11f"
+  },
+  "variants": {
+    "0": {
+      "sha256": "12c9ddfa59b96b89bf8e09f121fe5f3c923bf1a1ca21cac3d456b8a6b059c292",
+      "records": 482
+    },
+    "1": {
+      "sha256": "4eb36f0cbf74559d68adaa59e38ef1a79f97dfdf832f355a9b8b2d998b36a522",
+      "records": 482
+    },
+    "2": {
+      "sha256": "26495ee060b581d0a968e33bf7c35bd7f3bb94f19aaaf6b7e2cee0a478acefac",
+      "records": 484
+    },
+    "3": {
+      "sha256": "c1dbe117f01b88468b7172d446e9167b2c074a13c697f6e530e4028852d4c828",
+      "records": 484
+    },
+    "4": {
+      "sha256": "edcedb1d96addb59e4bc084e13a3a05bec40c1fb8c9f26cdac9859de48fea679",
+      "records": 482
+    },
+    "5": {
+      "sha256": "7a1286d3d9aaa647741b227915d62ce7e8f13a0e4c398d3fa3705154258b46ab",
+      "records": 482
+    },
+    "6": {
+      "sha256": "9bc2ac8d0cbd40fd81265c58a1fc67c1603e0092ffa95afe3f86a812f1814030",
+      "records": 484
+    },
+    "7": {
+      "sha256": "845d7a998254a6bb6d7ceaafb00f62284bf90ef605e049b3ded827a9727ff213",
+      "records": 484
+    },
+    "8": {
+      "sha256": "427b5eebbda9ac8219083c5f137224bd71c9d8d70e91475b03cdb121f948fe63",
+      "records": 494
+    },
+    "9": {
+      "sha256": "45f67cf0f937317bddb87a9333e583ff68c37f9630418277b2d9d8ab25a8aa78",
+      "records": 494
+    },
+    "A": {
+      "sha256": "4bc539ca551702b7fc08b497b46d03639c5a08c20de47d46a710327377d0d837",
+      "records": 496
+    },
+    "B": {
+      "sha256": "3a6d3d530c8e3b5a215e7cb6ae004b152dc7635697c8429d953969bc1c52f0aa",
+      "records": 496
+    },
+    "C": {
+      "sha256": "de0748bf984253142cfdb1877c1cd4e33c41e60153175b82375858feaad45858",
+      "records": 494
+    },
+    "D": {
+      "sha256": "5b0e5a263f06a411f1b9f7480b21172a0c0957e617cc4d1c97fa7a771384662e",
+      "records": 494
+    },
+    "E": {
+      "sha256": "7474a02b0319671794f57f634b06b6d0cdc0fb298e13227c0f21034f859c5859",
+      "records": 496
+    },
+    "F": {
+      "sha256": "c27f4f93f40d732e7702a9e80d07228e5f36e057295c67e01c9d14da11153c76",
+      "records": 496
+    }
+  },
+  "gameTested": false,
+  "art": {
+    "mesh": "e811adee96987fa667a1ec93fa8494de1b681db0ecb3e0191c40dc189e99903a",
+    "texture": "6388ef7b5b5e757dc3824d51691c596266a15826ce443f711df33a362e15a32b",
+    "nodes": 188,
+    "collisionRadius": 48.0,
+    "starCount": 6,
+    "stars": [
+      "BillboardStar175",
+      "BillboardStar176",
+      "BillboardStar177",
+      "BillboardStar178",
+      "BillboardStar179",
+      "BillboardStar180"
+    ],
+    "nativeStarAnimation": true,
+    "closedProfiles": [
+      [
+        164,
+        92,
+        501,
+        936
+      ],
+      [
+        448,
+        616,
+        576,
+        880
+      ],
+      [
+        523,
+        92,
+        859,
+        936
+      ]
+    ],
+    "shaftMipsTested": 5,
+    "stockMaterial": true,
+    "whiteMaskMips": 11,
+    "tintRGB": [
+      0,
+      133,
+      53
+    ],
+    "vertexAlpha": 165,
+    "effectMultiplier": 2.0
+  },
+  "heroes": {
+    "level": 100,
+    "ancientDragonbornLevel": 100,
+    "removedMasterSpells": [
+      "Blizzard",
+      "Dragonhide",
+      "FireStorm",
+      "LightningStorm"
+    ],
+    "remainingSpells": [
+      "ChainLightning",
+      "Ebonyflesh",
+      "Fireball",
+      "IceStorm",
+      "IcySpear",
+      "Incinerate",
+      "Ironflesh",
+      "Thunderbolt",
+      "WardGreater"
+    ],
+    "shouts": 7,
+    "ussepOverrides": [
+      "FelldirTheOld",
+      "GormlaithGoldenHilt",
+      "HakonOneEye"
+    ],
+    "updatedRecords": [
+      "FelldirTheOld",
+      "GormlaithGoldenHilt",
+      "HakonOneEye",
+      "MQ206Felldir",
+      "MQ206Gormlaith",
+      "MQ206Hakon",
+      "SummonFelldir",
+      "SummonGormlaith",
+      "SummonHakon",
+      "YSMR_Valor_FelldirTheOld",
+      "YSMR_Valor_GormlaithGoldenHilt",
+      "YSMR_Valor_HakonOneEye"
+    ]
+  },
+  "preserved171": 469,
+  "summit": {
+    "position": [
+      2158.86181640625,
+      17313.556640625,
+      10638.00390625
+    ],
+    "radius": 400,
+    "outerRadius": 712,
+    "stockNearest": 322.04,
+    "constellationsNearest": 322.03,
+    "constellationsCount": 21,
+    "worldFieldsMatch": true
+  },
+  "exchangeScenarios": [
+    {
+      "case": "Health",
+      "pages": [
+        1,
+        2,
+        6
+      ],
+      "awards": [
+        "Health"
+      ],
+      "remaining": 0
+    },
+    {
+      "case": "cancel Health",
+      "pages": [
+        1,
+        2,
+        1
+      ],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "Magicka",
+      "pages": [
+        1,
+        3,
+        6
+      ],
+      "awards": [
+        "Magicka"
+      ],
+      "remaining": 0
+    },
+    {
+      "case": "cancel Magicka",
+      "pages": [
+        1,
+        3,
+        1
+      ],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "Stamina",
+      "pages": [
+        1,
+        4,
+        6
+      ],
+      "awards": [
+        "Stamina"
+      ],
+      "remaining": 0
+    },
+    {
+      "case": "cancel Stamina",
+      "pages": [
+        1,
+        4,
+        1
+      ],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "Perk",
+      "pages": [
+        1,
+        5,
+        6
+      ],
+      "awards": [
+        "Perk"
+      ],
+      "remaining": 0
+    },
+    {
+      "case": "cancel Perk",
+      "pages": [
+        1,
+        5,
+        1
+      ],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "repeat",
+      "pages": [
+        1,
+        2,
+        6,
+        1,
+        5,
+        6
+      ],
+      "awards": [
+        "Health",
+        "Perk"
+      ],
+      "remaining": 0
+    },
+    {
+      "case": "empty after purchase",
+      "pages": [
+        1,
+        3,
+        6,
+        "NoSouls"
+      ],
+      "awards": [
+        "Magicka"
+      ],
+      "remaining": 0
+    },
+    {
+      "case": "normal book",
+      "pages": [],
+      "awards": [
+        "book"
+      ],
+      "remaining": 3
+    },
+    {
+      "case": "completed save",
+      "pages": [
+        1,
+        5,
+        6
+      ],
+      "awards": [
+        "Perk"
+      ],
+      "remaining": 2
+    },
+    {
+      "case": "before defeat",
+      "pages": [],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "no souls",
+      "pages": [
+        "NoSouls"
+      ],
+      "awards": [],
+      "remaining": 0
+    },
+    {
+      "case": "dead",
+      "pages": [],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "in combat",
+      "pages": [
+        "Combat"
+      ],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "distant",
+      "pages": [],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "disabled",
+      "pages": [],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "blocked second activation",
+      "pages": [],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "follower",
+      "pages": [],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "leave",
+      "pages": [
+        1
+      ],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "close",
+      "pages": [
+        1
+      ],
+      "awards": [],
+      "remaining": 3
+    },
+    {
+      "case": "lost last soul",
+      "pages": [
+        1,
+        4,
+        "NoSouls"
+      ],
+      "awards": [],
+      "remaining": 0
+    },
+    {
+      "case": "combat after confirmation",
+      "pages": [
+        1,
+        2,
+        "Combat"
+      ],
+      "awards": [],
+      "remaining": 3
+    }
+  ],
+  "aliasScenarios": 8,
+  "academyScenarios": 24,
+  "academySHA256": "3d4de31e520d335a4e94782eb36aedd17ba8a0eab092c8a24305cec2559c8624",
+  "status": "PASS"
+}

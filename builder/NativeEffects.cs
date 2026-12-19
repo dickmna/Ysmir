@@ -313,8 +313,7 @@ sealed partial class YsmirBuild
         resist.EditorID="YSMR_DragonAspectMagicResistance";
         resist.Keywords?.RemoveAll(k=>k.FormKey.ModKey==ft.ModKey);
         resist.RemapLinks(remap);
-        // These official records also drive Miraak's conjuration attack. FT's combat
-        // ability must own its four records and its summoned actor.
+        // These official records also drive Miraak's attack. Keep the player summon private.
         var helpers=new Dictionary<FormKey,FormKey>();
         foreach(var id in new uint[]{0x31853,0x31854,0x31855,0x31856,0x265AA})
             helpers[K("Dragonborn",id)]=NewKey();
@@ -335,11 +334,14 @@ sealed partial class YsmirBuild
         }
         var headKey=K("Dragonborn",0x1DF9B);
         var head=(Perk)Copy(official[headKey],headKey);
-        var combat=ft.Perks[headKey].Effects.OfType<IPerkAbilityEffectGetter>().Single().DeepCopy();
-        combat.RemapLinks(helpers);
-        head.Effects.Add(combat);
+        var support=ft.Perks[headKey].Effects.OfType<IPerkAbilityEffectGetter>().Single().DeepCopy();
+        support.RemapLinks(helpers);
+        head.Effects.Add(support);
         var ability=mod.Spells[helpers[K("Dragonborn",0x31853)]];
-        ability.Effects.Single().Conditions.Add(Cond(Is(K("Skyrim",7))));
+        // Keep the hit listener active for the whole third word, including combat gaps.
+        var conditions=ability.Effects.Single().Conditions;
+        conditions.Remove(conditions.Single(c=>c.Data is IsInCombatConditionData));
+        conditions.Add(Cond(Is(K("Skyrim",7))));
 
         foreach(var voice in Words("Dragonborn",0x1DF92).Skip(1)) {
             var entry=voice.Effects[0];

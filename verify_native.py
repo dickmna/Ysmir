@@ -268,6 +268,8 @@ def verify_valor_ft(source, arrival, byid, check):
         called = byid[hero['fid']]
         # Compare against the actual FT summon, not a similarly named story NPC.
         expected = [U32(v) for v in fields(hero, 'SPLO')]
+        if hero['fid'] == 0x923F9:
+            expected = [k for k in expected if k not in {0x7E8E5,0x7E8E4,0x7A82B,0xCDB70}]
         if hero['fid'] == 0x923FB:
             expected = [{0x2F7BA:0x3F9EA, 0x32921:0x2395A}.get(k,k) for k in expected]
         assert [U32(v) for v in fields(called,'SPLO')] == expected
@@ -275,7 +277,7 @@ def verify_valor_ft(source, arrival, byid, check):
         assert fields(called,'CNAM') == fields(hero,'CNAM')
         assert fields(called,'ZNAM') == fields(hero,'ZNAM')
         assert sorted(fields(called,'PRKR')) == sorted(fields(hero,'PRKR'))
-        check(True, called['edid']+' matches FT skills, class, combat style, spells and perk ranks with voiced shout substitutions')
+        check(True, called['edid']+' matches FT skills, class, combat style, perk ranks and combat loadout after the Felldir and Hakon adjustments')
         art = ft[form(ref, U32(data,96))]
         assert art['edid'] == 'FT_SummonCallOfValorTargetFX'
         assert field(art,'DNAM') == field(arrival,'DNAM')
@@ -953,48 +955,59 @@ def audit_native(plugin, byid, named, check):
     reference_name='Soul Tear Area Of Effect Vanilla Damage.esp'
     reference_path=Path(os.environ.get('YSMIR_SOUL_TEAR_PLUGIN', plugin.parent.parent/'inputs'/reference_name))
     if not reference_path.is_file(): reference_path=game/reference_name
-    assert hashlib.sha256(reference_path.read_bytes()).hexdigest()=='6fec9ea24e93d3eae54a916d9b351bdf0d4fb8092950d2cc6dae3beb1ffd66f5'
-    reference=read_groups(reference_path)
     names={0xaa01:'YSMR_SoulTearPiercing',0xfb02:'YSMR_SoulTearCommandLimit',
            0xfb03:'YSMR_SoulTearReanimate',0xfb04:'YSMR_SoulTearReanimateSpell'}
-    def imported(row,fid):
-        owner,local=form(row,fid).split(':')
-        if owner==reference_path.name: return named[names[int(local,16)]]['fid']
-        return owners.index(owner)<<24 | int(local,16)
-    assert len(reference)==11
-    for ref in reference.values():
-        rec=byid[imported(ref,ref['fid'])]
-        assert ref['tag']==rec['tag']
-        if rec['tag']=='SPEL':
-            assert field(ref,'SPIT')==field(rec,'SPIT') and fields(ref,'CTDA')==fields(rec,'CTDA')
-            assert fields(ref,'EFIT')==fields(rec,'EFIT')
-            assert [imported(ref,e['id']) for e in effects(ref)]==[e['id'] for e in effects(rec)]
-        elif rec['tag']=='MGEF':
-            vanilla=original['Dawnguard.esm:007CB4'] if rec['edid']==names[0xfb03] else original[key(rec['fid'])]
-            expected_data=bytearray(field(ref,'DATA'))
-            for offset in (72,136):
-                link=U32(expected_data,offset)
-                if link: struct.pack_into('<I',expected_data,offset,imported(ref,link))
-            for offset in (96,100,132):
-                expected_data[offset:offset+4]=field(vanilla,'DATA')[offset:offset+4]
-            assert field(rec,'DATA')==expected_data
-            for tag in ('KWDA','CTDA'): assert fields(rec,tag)==fields(ref,tag)
-            expected_scripts=[(s,sorted((p,t,imported(ref,v) if t==1 else v) for p,t,v in ps)) for s,ps in vmad(ref)]
-            assert [(s,sorted(ps)) for s,ps in vmad(rec)]==expected_scripts
-            if rec['edid']==names[0xfb03]: assert fields(rec,'SNDD')==fields(vanilla,'SNDD')
-        elif rec['tag']=='PROJ':
-            vanilla=original['Dawnguard.esm:007CBB']
-            d=bytearray(field(ref,'DATA')); d[44:52]=field(vanilla,'DATA')[44:52]
-            assert field(rec,'DATA')==d and field(rec,'OBND')==field(ref,'OBND')
-            for tag in ('MODL','MODT','NAM1'): assert fields(rec,tag)==fields(vanilla,tag)
-        else:
-            assert rec['tag']=='PERK' and entries(rec)==entries(ref)
+    if not reference_path.is_file():
+        # The release build takes all shipped records from the hash-pinned English package.
+        from build_release import archive, MAIN
+        from audit_release import records
+        with archive('1.7.1') as reference_zip:
+            pinned=records(reference_zip.read(MAIN))
+        soul_ids={0x2007cb3,0x2007cb4,0x2007cb5,0x2016874,0x2015716,0x2015715,0x20038bd}
+        soul_ids.update(named[x]['fid'] for x in names.values())
+        check(len(soul_ids)==11 and all(all(byid[k][t]==val for t,val in pinned[k].items()) for k in soul_ids),
+              'All eleven Soul Tear records match the original verified 1.7.1 FOMOD')
+    else:
+        assert hashlib.sha256(reference_path.read_bytes()).hexdigest()=='6fec9ea24e93d3eae54a916d9b351bdf0d4fb8092950d2cc6dae3beb1ffd66f5'
+        reference=read_groups(reference_path)
+        def imported(row,fid):
+            owner,local=form(row,fid).split(':')
+            if owner==reference_path.name: return named[names[int(local,16)]]['fid']
+            return owners.index(owner)<<24 | int(local,16)
+        assert len(reference)==11
+        for ref in reference.values():
+            rec=byid[imported(ref,ref['fid'])]
+            assert ref['tag']==rec['tag']
+            if rec['tag']=='SPEL':
+                assert field(ref,'SPIT')==field(rec,'SPIT') and fields(ref,'CTDA')==fields(rec,'CTDA')
+                assert fields(ref,'EFIT')==fields(rec,'EFIT')
+                assert [imported(ref,e['id']) for e in effects(ref)]==[e['id'] for e in effects(rec)]
+            elif rec['tag']=='MGEF':
+                vanilla=original['Dawnguard.esm:007CB4'] if rec['edid']==names[0xfb03] else original[key(rec['fid'])]
+                expected_data=bytearray(field(ref,'DATA'))
+                for offset in (72,136):
+                    link=U32(expected_data,offset)
+                    if link: struct.pack_into('<I',expected_data,offset,imported(ref,link))
+                for offset in (96,100,132):
+                    expected_data[offset:offset+4]=field(vanilla,'DATA')[offset:offset+4]
+                assert field(rec,'DATA')==expected_data
+                for tag in ('KWDA','CTDA'): assert fields(rec,tag)==fields(ref,tag)
+                expected_scripts=[(s,sorted((p,t,imported(ref,v) if t==1 else v) for p,t,v in ps)) for s,ps in vmad(ref)]
+                assert [(s,sorted(ps)) for s,ps in vmad(rec)]==expected_scripts
+                if rec['edid']==names[0xfb03]: assert fields(rec,'SNDD')==fields(vanilla,'SNDD')
+            elif rec['tag']=='PROJ':
+                vanilla=original['Dawnguard.esm:007CBB']
+                d=bytearray(field(ref,'DATA')); d[44:52]=field(vanilla,'DATA')[44:52]
+                assert field(rec,'DATA')==d and field(rec,'OBND')==field(ref,'OBND')
+                for tag in ('MODL','MODT','NAM1'): assert fields(rec,tag)==fields(vanilla,tag)
+            else:
+                assert rec['tag']=='PERK' and entries(rec)==entries(ref)
     for fid in (0x2015714,0x201aa33):
         assert U32(field(winning[key(fid)],'DATA'),72)==U32(field(original[key(fid)],'DATA'),72)
     limit,=entries(named[names[0xfb02]])
     assert (limit['entry'],limit['function'],limit['values'],limit['conditions'])==(68,2,[100.0],[])
     assert key(named[names[0xfb04]]['fid']) in eligible and 'Dawnguard.esm:007CBA' not in eligible
-    check(True,'All eleven records match the 300-damage Overpowered Soul Tear gameplay, including its private corpse cast and single +100 perk, with Dawnguard visual references')
+    check(True,'Soul Tear retains the private reanimation spell and +100 command perk')
     stock_damage=original['Skyrim.esm:0E4CB6']
     damage=named['YSMR_Shout_ShockDamageBoltStormAimed']
     beam=named['YSMR_StormLightningProjectile']
@@ -1113,7 +1126,7 @@ def audit_native(plugin, byid, named, check):
     memories={0x923f9:0xcda00,0x923fa:0xcd9f7,0x923fb:0xcda01}
     # Class, ordinary spells, spoken shouts. The Sovngarde ability is checked separately.
     summons={
-        0x923f9:(0x1317A,'10F7EE 7E8E5 1C789 211F0 CDB70 10F7ED 7E8E4 7A82B 10F7EC 45F9C 45F9D 51B16 5AD5E',
+        0x923f9:(0x1317A,'10F7EE 1C789 211F0 10F7ED 10F7EC 45F9C 45F9D 51B16 5AD5E',
                  '13E07 2395A 32920 3F9EA 44250 5D16B 70980'),
         0x923fa:(0x13176,'12FCC','13E07 2395A 32920 44250 5D16B 70980'),
         0x923fb:(0x1CE15,'','13E07 3F9EA 2395A 44250 5D16B 70981')}
@@ -1125,12 +1138,11 @@ def audit_native(plugin, byid, named, check):
             mask=0x112 if actor['fid']==0x923f9 else 0x102
             struct.pack_into('<H',config,18,U16(config,18)&~mask)
             assert not U16(config,18)&0x10a
-            struct.pack_into('<3H',config,8,150,150,150)
         elif root:
             assert not U32(config)&128 and not fields(source,'TPLT')
-            struct.pack_into('<3H',config,8,150,150,150)
         else:
             assert U16(config,18)&0x0a==2  # Use Stats, own spell/perk list.
+        struct.pack_into('<3H',config,8,100,100,100)
         assert field(actor,'ACBS')==config
         assert [(U32(v),v[4]) for v in fields(actor,'PRKR')]==[(int(p,16),1) for p in ft_perks[summon].split()]
         # The master stores localized string IDs; Mutagen normalizes face float precision.
@@ -1176,7 +1188,7 @@ def audit_native(plugin, byid, named, check):
             if actor_id!=base: assert U32(field(actor,'TPLT'))==base
         legacy=named['YSMR_Valor_'+byid[base]['edid']]
         assert field(legacy,'ACBS')==field(byid[base],'ACBS') and not fields(legacy,'PRKR')
-        check(True,byid[base]['edid']+' shares level 150, 11 perks, class, skills and combat shouts across all three appearances. Only the living hero lacks the glow')
+        check(True,byid[base]['edid']+' shares level 100, 11 perks, class, skills and combat shouts across all three appearances. Only the living hero lacks the glow')
     check([fields(byid[i],'SPLO').count(struct.pack('<I',0x12FCC)) for i in (0xCD9F7,0x44236,0x923FA)] == [0,1,1],
           'Gormlaith knows Healing in Sovngarde and Call of Valor only. MQ206 retains all six combat shouts')
     verify_valor_equipment(byid, memories, 'Main', check)
@@ -1239,12 +1251,19 @@ def audit_native(plugin, byid, named, check):
           'Slow Time matches Slow Time Edit: temporary unconditional 1.0 player clock precedes the world Voice cast')
     head=entries(byid[0x301df9b]);base_head=entries(original['Dragonborn.esm:01DF9B'])
     assert len(head)==len(base_head)+2 and [p['entry'] for p in head[:-2]]==[p['entry'] for p in base_head]
-    combat=byid[head[-2]['ability']];trigger=byid[effects(combat)[0]['id']]
+    support=byid[head[-2]['ability']]
+    listener,=effects(support)
+    trigger=byid[listener['id']]
     summon=byid[vmad(trigger)[0][1][0][2]];summon_effect=byid[effects(summon)[0]['id']]
     actor=byid[U32(field(summon_effect,'DATA'),8)]
     assert vmad(trigger)==[('YSMR_AncientDragonborn',[('YSMR_DragonAspectSummon',1,summon['fid'])])]
-    assert U16(field(actor,'ACBS'),8)==100 and not U32(field(actor,'ACBS'))&128
-    assert [U16(c,8) for c in effects(combat)[0]['conditions']]==[289,214,72]
+    assert struct.unpack_from('<3H',field(actor,'ACBS'),8)==(100,100,100) and not U32(field(actor,'ACBS'))&128
+    assert [(c[0],F32(c,4),U16(c,8),U32(c,12),U32(c,20)) for c in listener['conditions']]==[
+        (0,1.0,214,0x301df9a,0), (0,1.0,72,7,0)]
+    stock_props=next(props for name,props in vmad(original['Dragonborn.esm:021731'])
+                     if name.lower()=='dlc2dbsummonancientscript')
+    stock={name.lower():val for name,kind,val in stock_props if kind==4}
+    assert (stock['healthpct'],stock['waittimer'])==(.5,30.0)
     slow_bonus=next(p for p in head[:-2] if any(U32(c,12)==0x48ad0 for _,c in p['conditions']))
     assert slow_bonus['values']==[1.5] and {U32(c,12) for _,c in slow_bonus['conditions']}==(
         {0x48ad0,0x48ad1,0x48ad2}|{named[f'YSMR_SlowTimeWorldSpell{i}']['fid'] for i in (1,2,3)})
@@ -1257,7 +1276,7 @@ def audit_native(plugin, byid, named, check):
     assert [(p['entry'],p['values']) for p in entries(byid[0x301df8f])]==[(35,[1.25]),(29,[1.25])]
     recovery=named['YSMR_DragonAspectRecovery']
     assert key(recovery['fid']) in fixed&eligible and math.isclose(effects(recovery)[0]['mag'],.2,rel_tol=1e-6)
-    check(True,'Dragon Aspect keeps elemental defenses, armor, native shouts/perks and fixed 20% cooldown; adds the two schools, magic resistance and FT combat summon')
+    check(True,'Dragon Aspect keeps elemental defenses, armor, native shouts/perks and fixed 20% cooldown. The player-only hit listener requires the third word and ignores combat state')
     legacy = named['YSMR_BattleFurySoulBuff']
     check(vmad(byid[0x303cecd])[0][0]=='YSMR_BattleFury' and key(legacy['fid']) in eligible and
           quantities(legacy)==quantities(original['Dragonborn.esm:03CECF']),
@@ -1284,12 +1303,19 @@ def audit_native(plugin, byid, named, check):
           has_soul_rate(knockback, 'force *= 1.0 + RATE * caster.getactorvalue("dragonsouls")'),
           'The shipped effect syncs the NPC base to the current quest counter and reads the souls held by the caster for knockback')
     ancient = (decompiled/'YSMR_AncientDragonborn.psc').read_text().lower()
-    check('ysmr_dragonaspectsummon.cast(aktarget' in ancient
-          and 'aktarget.dispelspell(ysmr_dragonaspectsummon)' in ancient
-          and all(t not in ancient for t in ('storm','strike','placeatme','remotecast','registerfor','onupdate','xmarker'))
+    hit=ancient.split('event onhit(',1)[1].split('endevent',1)[0]
+    finish=ancient.split('event oneffectfinish(',1)[1].split('endevent',1)[0]
+    gate=f'aktarget.getactorvaluepercentage("health") <= {stock["healthpct"]} && !coolingdown'
+    delay=f'utility.wait({stock["waittimer"]})'
+    cast='ysmr_dragonaspectsummon.cast(aktarget'
+    check('bool coolingdown = false' in ancient and 'aktarget == game.getplayer()' in hit
+          and hit.index(gate)<hit.index('coolingdown = true')<hit.index(cast)<hit.index(delay)<hit.index('coolingdown = false')
+          and ancient.count('.cast(')==1 and ancient.count('.dispelspell(')==1
+          and 'aktarget.dispelspell(ysmr_dragonaspectsummon)' in finish
+          and all(t not in ancient for t in ('oneffectstart','isincombat','storm','strike','placeatme','remotecast','registerfor','onupdate','xmarker'))
           and [r['fid'] for r in byid.values() for name,_ in vmad(r)
                if name.lower() == 'ysmr_ancientdragonborn'] == [trigger['fid']],
-          'Ancient Dragonborn only handles its summon and has no storm markers, timers or casting logic')
+          'Ancient Dragonborn casts only on a hit at or below 50% health, locks for 30 seconds and dispels on effect finish')
     check(all(t not in pex+movement for t in ('sprintpath','sprinttracker','beginsprint','registerforsingleupdate',
               'event onupdate','getposition','utility.wait','placeatme','getheadingangle','crosshair','getcombattarget')),
           'The compiled player alias and shout push script contain no movement sampling, marker spawning or target polling')

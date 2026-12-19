@@ -495,5 +495,18 @@
   "YSMR_ConjureAncient2": 2542,
   "YSMR_ConjureAncient3": 2543,
   "YSMR_ConjureAncient4": 2544,
-  "YSMR_ConjureAncient5": 2545
+  "YSMR_ConjureAncient5": 2545,
+  "YSMR_SoulExchangePages": 2546,
+  "YSMR_SoulExchangePortal": 2547,
+  "YSMR_SoulExchangeGifts": 2548,
+  "YSMR_SoulExchangeHealth": 2549,
+  "YSMR_SoulExchangeMagicka": 2550,
+  "YSMR_SoulExchangeStamina": 2551,
+  "YSMR_SoulExchangePerk": 2552,
+  "YSMR_SoulExchangeReceipt": 2553,
+  "YSMR_FiveSecondCooldown": 2554,
+  "YSMR_SoulScaling": 2555,
+  "YSMR_SoulHealing": 2556,
+  "YSMR_DragonbornConstellation": 2557,
+  "YSMR_DragonbornConstellationRef": 2558
 }

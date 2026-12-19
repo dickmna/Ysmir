@@ -1,4 +1,4 @@
-Ysmir - Shout System Overhaul 1.7.0
+Ysmir - Shout System Overhaul 2.0.0
 
 Installation
 
@@ -10,17 +10,36 @@ Select Immersive Illusion Spells in the installer if you use that mod and its Th
 
 Fragments of Akatosh 1.0.2 separates its own dragon and player words. Disable the old Ysmir - Fragments of Akatosh Patch.esp when upgrading to that version. Ysmir includes the player speed correction from Slow Time Edit and the mechanics of Kotoy's 300-damage Overpowered Soul Tear. If you installed Slow Time Edit.esp, disable it or load it before Ysmir. Disable Soul Tear Area Of Effect Vanilla Damage.esp to use Ysmir's Dawnguard visuals.
 
-Shouts and dragon souls
+Five gameplay options
 
-All 27 player shouts use their official words and rank spells. Every rank has a five-second base cooldown, modified by ShoutRecoveryMult. Reading a word wall teaches and unlocks the word. Absorbing a soul from a slain dragon fully restores your Health, Magicka and Stamina. Each unspent dragon soul adds 2.5% to eligible magnitudes and durations. At 40 souls the multiplier is 2. Eligible spells from other mods can also scale through the MagicShout keyword. Range, base dash distance, world time scale, hero levels and Dragon Aspect's cooldown reduction stay fixed.
+Choose any combination. All five start checked. Reinstall with Replace to change them. This clears obsolete copies of loose scripts. Changing options does not undo a word you unlocked or a gift you bought.
 
-Miraak starts with three souls for shout scaling (+7.5%). Each additional soul he keeps adds 2.5% to eligible magnitudes and durations. Reclaiming a stolen soul reduces his bonus accordingly.
+5-Second Base Cooldown at Every Word Level
+All 27 shouts use their original words and rank spells. Every rank has a five-second base cooldown, modified by ShoutRecoveryMult. Turning this off restores the official recovery times and Dragon Aspect's once-a-day limit. Ysmir then leaves the player's recovery timer alone.
+
+Dragon Souls Empower Your Voice
+Each unspent dragon soul adds 2.5% to eligible magnitudes and durations. At 40 souls the multiplier is 2. Eligible spells from other mods can also scale through MagicShout. Range, base dash distance, world time scale, hero levels and Dragon Aspect's cooldown reduction stay fixed. Miraak starts with three souls for shout scaling (+7.5%). Each additional soul he keeps adds 2.5%. Reclaiming a stolen soul reduces his bonus accordingly.
+
+Turning this off also disables the extra push force, attack speed, summon duration and summon counts from held souls. Fire Breath still summons two Fire Wyrms on a qualifying kill and Dragon Aspect summons one Ancient Dragonborn on a qualifying hit. The shout descriptions below assume this option is enabled.
+
+Read a Word Wall and Use Its Word
+Reading a wall teaches and unlocks its word. Leave this unchecked to use the usual soul cost or your own word wall scripts.
+
+Heal upon Absorbing a Dragon Soul
+Absorbing a soul from a slain dragon fully restores Health, Magicka and Stamina.
+
+Exchange Dragon Souls at the Summit of Apocrypha
+After defeating Miraak, open Waking Dreams at the summit to reveal the constellations. Look for the two dragons facing each other on the inner arc, closer to the book than the skill resets. Activate Dragonborn, choose a gift and confirm. One soul buys one perk point or a permanent increase of 10 to maximum Health, Magicka or Stamina. Choose Exchange Again to continue. Only souls still held count for shout scaling. The central book takes you back to Solstheim as usual. The outer constellations refund perks as before.
+
+If upgrading from 1.8.0, replace the installation so the old book script cannot remain. The exchange option supplies DLC2MiraakAltarActivator.pex. Its book activators keep the original forwarding behavior.
+
+Shouts
 
 The following values are for a player with no unspent dragon souls or other bonuses.
 
 Aura Whisper shows friendly and hostile targets in different colors and detects undead, Daedra and Dwarven automatons. It uses the original exterior and interior ranges of 500 and 300. Duration is 10, 20 or 30 seconds.
 
-Call of Valor summons the original Nord heroes for 60 seconds with their golden Sovngarde glow. Each hero remains level 150 with eleven perks. Each hero uses the same class, skills and combat shouts in Call of Valor, Sovngarde and the Elder Scroll vision. Gormlaith knows Healing only in Sovngarde and Call of Valor. Felldir casts thirteen spells and uses the human Frost Breath, and Hakon specializes in two-handed combat. Hakon uses Fire Breath and Dismay in place of Whirlwind Sprint and Elemental Fury so all three heroes have recorded lines for every shout they use. In all three appearances, including Sovngarde and the Elder Scroll vision, Felldir wears Greybeard robes and boots and carries no weapon. Gormlaith and Hakon wear Ancient Nord armor without helmets. Gormlaith carries a Nord Hero Sword, a steel shield, a Nord Hero Bow and 30 Nord Hero Arrows. Hakon carries a Nord Hero Battle Axe. Quest scenes still direct scripted shouts and actions. The living heroes in the vision have no Sovngarde glow.
+Call of Valor summons the original Nord heroes for 60 seconds with their golden Sovngarde glow. All three heroes are level 100 and retain their eleven perks. Each hero uses the same class, skills and combat shouts in Call of Valor, Sovngarde and the Elder Scroll vision. Gormlaith knows Healing only in Sovngarde and Call of Valor. Felldir retains nine spells and the human version of Frost Breath. He no longer casts Lightning Storm, Blizzard, Fire Storm or Dragonhide. Hakon specializes in two-handed combat. Hakon uses Fire Breath and Dismay in place of Whirlwind Sprint and Elemental Fury so all three heroes have recorded lines for every shout they use. In all three appearances, including Sovngarde and the Elder Scroll vision, Felldir wears Greybeard robes and boots and carries no weapon. Gormlaith and Hakon wear Ancient Nord armor without helmets. Gormlaith carries a Nord Hero Sword, a steel shield, a Nord Hero Bow and 30 Nord Hero Arrows. Hakon carries a Nord Hero Battle Axe. Quest scenes still direct scripted shouts and actions. The living heroes in the vision have no Sovngarde glow.
 
 Dismay retains the original stagger and its level limits of 7, 15 and 24 for 30 seconds. The player can also frighten hostile undead, Daedra, dragons and Dwarven automatons.
 
@@ -48,7 +67,7 @@ Drain Vitality absorbs Stamina at rank one, adds Magicka at rank two and Health 
 
 Soul Tear uses the 300-damage version of Overpowered Soul Tear with Dawnguard visuals. The first two ranks use their original projectiles and a stagger magnitude of 0.5. The third pierces targets, deals 300 damage and traps souls for two seconds. Its reanimation spell raises targets up to level 99 for 60 seconds and carries a perk granting 100 extra command slots.
 
-Dragon Aspect retains its armor, power attacks and shout bonus. Destruction and Restoration spells gain 25% magnitude from the first word. From the second word, Fire, Frost and Magic Resistance each increase by 25 points at base. In combat, the third word summons one level-100 Ancient Dragonborn for 20 seconds and one more at each of 5, 10, 15 and 20 unspent dragon souls. The shout cooldown reduction stays at 20%.
+Dragon Aspect retains its armor, power attacks and shout bonus. Destruction and Restoration spells gain 25% magnitude from the first word. From the second word, Fire, Frost and Magic Resistance each increase by 25 points at base. While the third word is active, taking a hit at 50% health or less summons one level-100 Ancient Dragonborn for 20 seconds. You summon one more for every five unspent dragon souls, up to five at 20 souls. This costs no souls. After 30 seconds, another hit at 50% health or less can trigger the summon again. The shout cooldown reduction stays at 20%.
 
 Fire Breath and Frost Breath leave a wall of their element wherever that rank originally left a fire or frost hazard. The walls use Skyrim's wall effects and last 30 seconds. Their base contact damage is 20 and gains 2.5% per unspent dragon soul. Frost walls carry the original five-second slow in the same contact spell, so its magnitude also benefits from the soul bonus.
 

@@ -8,6 +8,7 @@ using Mutagen.Bethesda.Strings;
 using System.Text.Json;
 using System.Security.Cryptography;
 
+if (args.Length == 2 && args[1] == "--v2") { Release20.Build(args[0]); return; }
 using var build = new YsmirBuild(args.Length>0?Path.GetFullPath(args[0]):Path.GetFullPath(".."));
 build.Run();
 

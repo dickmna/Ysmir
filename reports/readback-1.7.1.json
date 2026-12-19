@@ -1,0 +1,123 @@
+{
+  "release": "1.7.1",
+  "packageSHA256": "35dccd1614ee0b59239e8654b0818fef60bf4048bb7be87638f9e04e70a473fe",
+  "offlineOnly": true,
+  "zipCRC": "PASS",
+  "zipMembers": 120,
+  "unmodifiedFiles": 116,
+  "scriptCount": 14,
+  "unchangedPex": 13,
+  "actorLevel": 100,
+  "baseDurationSeconds": 20,
+  "compiledCountSamples": [
+    {
+      "souls": 0,
+      "summons": 1
+    },
+    {
+      "souls": 4,
+      "summons": 1
+    },
+    {
+      "souls": 5,
+      "summons": 2
+    },
+    {
+      "souls": 9,
+      "summons": 2
+    },
+    {
+      "souls": 10,
+      "summons": 3
+    },
+    {
+      "souls": 14,
+      "summons": 3
+    },
+    {
+      "souls": 15,
+      "summons": 4
+    },
+    {
+      "souls": 19,
+      "summons": 4
+    },
+    {
+      "souls": 20,
+      "summons": 5
+    },
+    {
+      "souls": 21,
+      "summons": 5
+    },
+    {
+      "souls": 40,
+      "summons": 5
+    },
+    {
+      "souls": 1000,
+      "summons": 5
+    }
+  ],
+  "scriptSHA256": "0e5725c5013193101165e09e970f13f6d8278d8b1feae46cd374a558ff0299dd",
+  "hitCheck": "Simulated the disassembled OnHit instructions with mocked actor, health and time. No game execution.",
+  "hpBoundary": [
+    {
+      "healthRatio": 0.4999,
+      "casts": 1
+    },
+    {
+      "healthRatio": 0.5,
+      "casts": 1
+    },
+    {
+      "healthRatio": 0.5001,
+      "casts": 0
+    }
+  ],
+  "nonPlayerCasts": 0,
+  "competingHitCasts": 0,
+  "cooldownSeconds": 30,
+  "hitSequence": [
+    {
+      "seconds": 0,
+      "healthRatio": 0.75,
+      "casts": 0
+    },
+    {
+      "seconds": 1,
+      "healthRatio": 0.5,
+      "casts": 1
+    },
+    {
+      "seconds": 1,
+      "healthRatio": 0.45,
+      "casts": 0
+    },
+    {
+      "seconds": 21,
+      "healthRatio": 0.3,
+      "casts": 0
+    },
+    {
+      "seconds": 30.99,
+      "healthRatio": 0.1,
+      "casts": 0
+    },
+    {
+      "seconds": 31,
+      "healthRatio": 0.2,
+      "casts": 1
+    },
+    {
+      "seconds": 61,
+      "healthRatio": 0.6,
+      "casts": 0
+    },
+    {
+      "seconds": 62,
+      "healthRatio": 0.5,
+      "casts": 1
+    }
+  ]
+}

@@ -5,6 +5,15 @@ DLC1VQDragonScript durnehviirQuest
 Bool legacySprintEventsCleared
 GlobalVariable dragonsAbsorbed
 Int lastAbsorbed
+Bool fiveSeconds
+Bool soulScaling
+Bool soulHealing
+
+; Re-read the selected ESP on every load. Constant globals never store the choice in a save.
+Bool Function OptionEnabled(Int localID)
+    GlobalVariable option = Game.GetFormFromFile(localID, "Ysmir - Shout System Overhaul.esp") as GlobalVariable
+    Return option && option.GetValueInt() == 1
+EndFunction
 
 Event OnInit()
     BindDragonAbsorption()
@@ -35,6 +44,14 @@ EndEvent
 ; MQKillDragon increments this counter immediately before granting the player a soul.
 ; Snapshot it on install and load so existing souls never trigger a heal.
 Function BindDragonAbsorption()
+    fiveSeconds = OptionEnabled(0x9FA)
+    soulScaling = OptionEnabled(0x9FB)
+    soulHealing = OptionEnabled(0x9FC)
+    If !soulHealing
+        UnregisterForTrackedStatsEvent()
+        dragonsAbsorbed = None
+        Return
+    EndIf
     dragonsAbsorbed = Game.GetFormFromFile(0x01C0F2, "Skyrim.esm") as GlobalVariable
     If dragonsAbsorbed
         lastAbsorbed = dragonsAbsorbed.GetValueInt()
@@ -43,7 +60,7 @@ Function BindDragonAbsorption()
 EndFunction
 
 Event OnTrackedStatsEvent(String arStatName, Int aiStatValue)
-    If arStatName != "Dragon Souls Collected" || !dragonsAbsorbed
+    If !soulHealing || arStatName != "Dragon Souls Collected" || !dragonsAbsorbed
         Return
     EndIf
     Int count = dragonsAbsorbed.GetValueInt()
@@ -92,13 +109,17 @@ Function RemoveShoutPairs(FormList replacements)
 EndFunction
 
 Event OnSpellCast(Form akSpell)
-    If akSpell as Shout
+    If fiveSeconds && (akSpell as Shout)
         Actor player = GetActorReference()
         player.SetVoiceRecoveryTime(5.0 * player.GetActorValue("ShoutRecoveryMult"))
     EndIf
     If durnehviirQuest && (akSpell == durnehviirShout || akSpell == durnehviirSpell)
         ; EndSummonWait starts the original timer after a successful landing and word scene.
-        durnehviirQuest.fSummonTime = 1.0 + 0.025 * GetActorReference().GetActorValue("DragonSouls")
+        If soulScaling
+            durnehviirQuest.fSummonTime = 1.0 + 0.025 * GetActorReference().GetActorValue("DragonSouls")
+        Else
+            durnehviirQuest.fSummonTime = 1.0
+        EndIf
     EndIf
 EndEvent
 

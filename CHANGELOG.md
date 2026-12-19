@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0
+
+- Set the three Nord heroes to level 100 in Call of Valor, Sovngarde and the Elder Scroll vision. Ancient Dragonborn summons remain level 100.
+- Removed Lightning Storm, Blizzard, Fire Storm and Dragonhide from Felldir in all three appearances. He retains nine spells and seven shouts. The USSEP patch carries the same changes.
+
+- Based on the 1.7.1 release. Move the 1.8.0 soul exchange to a separate twin-dragon outline inside the skill ring at the Summit of Apocrypha. One soul buys a perk point or 10 permanent Health, Magicka or Stamina.
+- The installer offers independent choices for recovery, scaling, word walls, healing and the exchange. Throw Voice follows the selected recovery option.
+
+## 1.7.1 — 2026-12-17
+
+- With all three words of Dragon Aspect active, taking a hit at 50% health or less summons Ancient Dragonborn. Another qualifying hit can trigger the effect after 30 seconds. Each summon still lasts 20 seconds and brings one to five level-100 allies based on unspent dragon souls.
+
 ## 1.7.0 — 2026-12-17
 
 - Learn all three meditations from Paarthurnax separately and keep the benefits together.
